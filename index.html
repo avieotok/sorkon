@@ -180,6 +180,7 @@ dialog::backdrop{background:#1d1b5499}
 .sug button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:9px 13px;text-align:start;flex-wrap:wrap}
 .sug button+button{border-top:1px solid var(--line)}
 .sug .on,.sug button:hover{background:#ECEBFF}.sug span{color:var(--muted);overflow-wrap:anywhere}
+.quick{margin-top:7px}.quick button::before{display:none}.quick button[aria-pressed=true]{background:var(--mail);border-color:var(--mail);color:#fff}
 .who{color:var(--wa);font-weight:700}
 .clist>div{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);padding:7px 0}
 .clist p{flex:1;min-width:0}.clist b,.clist small{display:block;overflow-wrap:anywhere}.clist small{color:var(--muted);text-align:right}
@@ -905,25 +906,28 @@ async function waDlg(d){
 }
 const mailRe=/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 async function mailDlg(d,ini={}){
-  const f=await asFile(d,false),sh=canShare(f);let direct=!!S.url&&S.auto1!==false;
+  const f=await asFile(d,false),sh=canShare(f);let direct=!!S.url&&!ini.other;
   const body='שלום,\n\nמצורף המסמך: '+nameOf(d)+'\n\nתודה'+(S.sender?'\n'+S.sender:'');
   const D=openDlg('שליחה במייל',`
    <div class="fileline">${ic('folder')}<span>${esc(f.name)}</span></div>
-   <div><div class="lrow"><label class="lbl" for="mT">אל</label><button class="link" id="mC">${ic('people')}אנשי קשר</button></div><input class="inp" id="mT" type="text" inputmode="email" dir="auto" autocomplete="off" placeholder="הקלד שם או כתובת מייל" value="${esc(ini.to||'')}"><div class="sug" id="mTs" hidden></div><small class="who" id="mW"></small></div>
+   <div><div class="lrow"><label class="lbl" for="mT">אל</label><button class="link" id="mC">${ic('people')}אנשי קשר</button></div><input class="inp" id="mT" type="text" inputmode="email" dir="auto" autocomplete="off" placeholder="הקלד שם או כתובת מייל" value="${esc(ini.to||'')}"><div class="sug" id="mTs" hidden></div><small class="who" id="mW"></small><div class="cats quick" id="mQ" role="group" aria-label="נמענים אחרונים"></div></div>
    <div><label class="lbl" for="mS">נושא</label><input class="inp" id="mS" value="${esc(ini.su??nameOf(d))}"></div>
    <div><label class="lbl" for="mB">הודעה</label><textarea class="inp" id="mB" rows="${S.url?4:5}">${esc(ini.bo??body)}</textarea></div>
-   <div class="seg" id="mV">${S.url?'<button data-v="auto">אוטומטי מ־Gmail</button>':''}<button data-v="gmail">Gmail</button><button data-v="outlook">Outlook בדפדפן</button><button data-v="app">תוכנת מייל</button></div>
+   <div class="seg" id="mV" hidden><button data-v="gmail">Gmail</button><button data-v="outlook">Outlook בדפדפן</button><button data-v="app">תוכנת מייל</button></div>
    <ol class="how" id="mH"><li>לחץ "פתח מייל". ההודעה נפתחת מוכנה.</li>${d.pages.length===1?`<li>לחץ בתוך ההודעה ואז <kbd>${PASTE}</kbd>. המסמך ייכנס להודעה.</li><li>לחץ שלח. ה־PDF גם יורד להורדות, אם תרצה לצרף אותו כקובץ.</li>`:'<li>גרור את קובץ ה־PDF מההורדות אל ההודעה ולחץ שלח.</li>'}</ol>
    <p class="err" id="mE" hidden></p>
    <div class="df"><button class="btn mail" id="mGo">${ic('mail')}<span></span></button>${sh?`<button class="btn alt" id="mSh">${ic('share')}שיתוף</button>`:''}</div>
-   ${S.url?'':'<button class="btn alt" id="mSet">הפעל שליחה אוטומטית עם הקובץ מצורף</button>'}`,'var(--mail)');
+   ${S.url?'<button class="link" id="mOther" style="align-self:center"></button>':'<button class="btn alt" id="mSet">הפעל שליחה אוטומטית עם הקובץ מצורף</button>'}`,'var(--mail)');
   const err=t=>{$('mE').textContent=t;$('mE').hidden=!t};
-  const dv=()=>{D.querySelectorAll('#mV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(direct?'auto':S.mailVia)));$('mH').hidden=direct;$('mGo').querySelector('span').textContent=direct?'שלח עכשיו':'פתח מייל'};dv();
+  const dv=()=>{D.querySelectorAll('#mV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(direct?'auto':S.mailVia)));$('mH').hidden=direct;$('mV').hidden=direct;if($('mOther'))$('mOther').textContent=direct?'לשלוח ממייל אחר (Outlook ועוד)':'חזור לשליחה ישירה בלחיצה אחת';if($('mSh'))$('mSh').hidden=direct;$('mGo').querySelector('span').textContent=direct?'שלח עכשיו':'פתח מייל'};dv();
   const toks=()=>$('mT').value.split(/[,;]+/).map(t=>t.trim()).filter(Boolean);
   const who=()=>{$('mW').textContent=toks().map(t=>contacts.find(c=>c.e.some(m=>m.toLowerCase()===t.toLowerCase()))?.n).filter(Boolean).join(', ')};who();
-  suggest($('mT'),$('mTs'),'e',who);
-  $('mC').onclick=()=>{const k={to:$('mT').value,su:$('mS').value,bo:$('mB').value};contactsDlg(()=>mailDlg(d,k))};
-  if($('mV'))$('mV').onclick=e=>{const b=e.target.closest('button');if(b){direct=b.dataset.v==='auto';S.auto1=direct;if(!direct)S.mailVia=b.dataset.v;saveS();dv()}};
+  suggest($('mT'),$('mTs'),'e',()=>{who();qk()});
+  const qk=()=>{const on=toks().map(t=>t.toLowerCase());$('mQ').innerHTML=S.mails.slice(0,6).map(m=>`<button data-m="${esc(m)}" title="${esc(m)}" aria-pressed="${on.includes(m.toLowerCase())}">${esc(contacts.find(c=>c.e.some(x=>x.toLowerCase()===m.toLowerCase()))?.n||m)}</button>`).join('')};qk();
+  $('mQ').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;const l=toks(),i=l.findIndex(t=>t.toLowerCase()===m.toLowerCase());i<0?l.push(m):l.splice(i,1);$('mT').value=l.length?l.join(', ')+', ':'';who();qk();err('')};
+  if($('mOther'))$('mOther').onclick=()=>{direct=!direct;dv();err('')};
+  $('mC').onclick=()=>{const k={to:$('mT').value,su:$('mS').value,bo:$('mB').value,other:!direct&&!!S.url};contactsDlg(()=>mailDlg(d,k))};
+  if($('mV'))$('mV').onclick=e=>{const b=e.target.closest('button');if(b){S.mailVia=b.dataset.v;saveS();dv()}};
   if($('mSet'))$('mSet').onclick=()=>directDlg();
   if($('mSh'))$('mSh').onclick=async()=>{if(await share(f))D.close()};
   $('mGo').onclick=async()=>{
