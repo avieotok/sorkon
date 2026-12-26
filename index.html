@@ -97,6 +97,14 @@ main{flex:1;min-height:0;display:flex}
 .view canvas,.view img.res{max-width:100%;max-height:100%;display:block}
 #live{border-radius:6px;background:#0A544E}
 img.res{background:#fff;box-shadow:7px 9px 0 #0A544E}
+#stc{touch-action:none;cursor:grab;border-radius:2px;box-shadow:7px 9px 0 #0A544E}
+.stickp{overflow-y:auto;padding:3px}
+.stickp textarea{resize:none;font:600 19px/1.25 var(--head)}
+#kQ button::before{display:none}
+.dots{display:flex;gap:9px}.dots button{width:38px;height:38px;border-radius:50%;background:var(--c);border:3px solid var(--ink)}
+.dots button[aria-pressed=true]{outline:4px solid var(--indigo);outline-offset:2px}
+.rng{display:flex;align-items:center;gap:12px}.rng b{width:104px}.rng input{flex:1;accent-color:var(--indigo);min-height:30px;min-width:0}
+.stickp .btn{padding:8px 10px}.stickp .df .btn{flex-basis:120px}
 #cropc{touch-action:none;cursor:grab;border-radius:4px}
 .status{position:absolute;top:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:6px 16px;border-radius:30px;font-weight:700;white-space:nowrap;pointer-events:none}
 .status.ok{background:var(--sun);color:var(--ink)}
@@ -108,6 +116,7 @@ img.res{background:#fff;box-shadow:7px 9px 0 #0A544E}
 .shutter svg{width:32px;height:32px}
 .shutter:hover:enabled{background:#FFCF57}
 .shutter:active:enabled{transform:translateY(4px);box-shadow:0 1px 0 var(--sun-d)}
+.tool.sun{background:var(--sun);color:var(--ink)}.tool.sun:hover{background:#FFCF57}
 .msg{max-width:470px;background:#fff;color:var(--ink);border-radius:14px;padding:26px 28px;text-align:center}
 .msg h2{font-size:24px;margin-bottom:8px}
 .msg p{margin:0 0 16px}
@@ -222,7 +231,7 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
 </header>
 <main>
 <section id="scan">
-  <div class="panel">
+  <div class="panel" id="panel">
     <div>
       <label class="lbl" for="name">שם המסמך</label>
       <input class="inp" id="name" autocomplete="off" maxlength="90">
@@ -241,6 +250,15 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
       </div>
     </div>
   </div>
+  <div class="panel stickp" id="stickP" hidden>
+    <div><label class="lbl" for="kT">מה כתוב על הפתקית</label><textarea class="inp" id="kT" rows="2" maxlength="120" placeholder="כתוב מה שתרצה"></textarea></div>
+    <div class="cats" id="kQ" role="group" aria-label="כיתובים מוכנים"></div>
+    <div><span class="lbl">צבע</span><div class="dots" id="kC" role="group" aria-label="צבע"></div></div>
+    <label class="rng"><b>גודל הפתקית</b><input type="range" id="kZ" min="12" max="95"></label>
+    <label class="rng"><b>גודל הכיתוב</b><input type="range" id="kF" min="25" max="100"></label>
+    <label class="rng"><b>הטיה</b><input type="range" id="kR" min="-45" max="45"></label>
+    <div class="df"><button class="btn alt" id="kAdd"><svg class="i"><use href="#plus"/></svg>עוד פתקית</button><button class="btn alt" id="kDel"><svg class="i"><use href="#trash"/></svg>מחק פתקית</button></div>
+  </div>
   <div class="stage" id="stage">
     <div class="bar" id="barLive">
       <select id="camSel" hidden aria-label="בחירת מצלמה"></select>
@@ -253,16 +271,19 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
     <div class="bar" id="barEdit" hidden>
       <div class="seg0" id="filters" style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="מראה הדף"></div>
       <span class="sp"></span>
+      <button class="tool sun" id="bStick"><svg class="i"><use href="#sticker"/></svg>הוסף פתקית</button>
       <button class="tool" id="bCrop"><svg class="i"><use href="#crop"/></svg>תקן פינות</button>
       <button class="tool" id="bRot"><svg class="i"><use href="#rot"/></svg>סובב</button>
       <button class="tool" id="bMove"><svg class="i"><use href="#move"/></svg>הקדם דף</button>
       <button class="tool red" id="bDel"><svg class="i"><use href="#trash"/></svg>מחק דף</button>
     </div>
     <div class="bar" id="barCrop" hidden><b>גרור את ארבע הנקודות לפינות המסמך</b></div>
+    <div class="bar" id="barStick" hidden><b>גרור את הפתקית למקום שלה</b></div>
     <div class="view" id="view">
       <canvas id="live" hidden></canvas>
       <img class="res" id="res" alt="הדף הסרוק" hidden>
       <canvas id="cropc" hidden tabindex="0" aria-label="בחירת פינות המסמך"></canvas>
+      <canvas id="stc" hidden aria-label="הדף עם הפתקיות"></canvas>
       <div class="msg" id="camMsg"></div>
       <div class="status" id="status" hidden></div>
       <div class="flash" id="flash"></div>
@@ -273,6 +294,8 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
     <div class="shoot" id="shCrop" hidden>
       <button class="shutter" id="bCropOk"><svg class="i"><use href="#check"/></svg>אישור</button>
       <button class="tool" id="bCropAll">כל התמונה</button><button class="tool" id="bCropNo">ביטול</button></div>
+    <div class="shoot" id="shStick" hidden>
+      <button class="shutter" id="kOk"><svg class="i"><use href="#check"/></svg>הדבק על המסמך</button><button class="tool" id="kNo">ביטול</button></div>
   </div>
 </section>
 <section id="archive" hidden>
@@ -303,6 +326,7 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
 <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></symbol>
 <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M16 5a3.300 3.300 0 0 1 0 6.500M18 14.500c2 .8 3 2.700 3 5.500"/></symbol>
+<symbol id="sticker" viewBox="0 0 24 24"><path d="M4 4h16v16H10l-6-6zM4 14h6v6M9 9h7"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H4v10h16V11h-2"/></symbol>
 </defs></svg>
@@ -454,7 +478,7 @@ function clean(c,mode){
 }
 function rotCanvas(src,w,h,deg){
   deg=((deg%360)+360)%360;const sw=deg%180!==0,c=mkCanvas(sw?h:w,sw?w:h),x=c.getContext('2d');
-  x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(src,-w/2,-h/2,w,h);return c;
+  x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(src,-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);return c;
 }
 const toBlob=(c,t='image/jpeg',q=.88)=>new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('blob')),t,q));
 async function blobCanvas(b){
@@ -633,14 +657,16 @@ async function render(p,c){
   c=c||await blobCanvas(p.orig);
   let o;if(p.quad)o=warp(c,p.quad);else{const m=Math.min(1,2480/Math.max(c.width,c.height));o=mkCanvas(c.width*m,c.height*m);o.getContext('2d').drawImage(c,0,0,o.width,o.height)}
   o=clean(o,p.filter);if(p.rot)o=rotCanvas(o,o.width,o.height,p.rot);
-  const b=await toBlob(o);if(my!==p.tok)return;p.out=b;p.ow=o.width;p.oh=o.height;
+  let cl=null;if(p.st?.length){cl=await toBlob(o);await fontReady();p.st.forEach(k=>drawSticker(o.getContext('2d'),k,o.width,o.height))}
+  const b=await toBlob(o);if(my!==p.tok)return;p.clean=cl;p.out=b;p.ow=o.width;p.oh=o.height;
 }
 async function redo(p){$('busy').hidden=false;await new Promise(r=>setTimeout(r,30));
   try{await render(p);dirty();drawPages();showCur()}catch(e){console.error(e);toast('העיבוד לא הצליח. נסה שוב',true)}finally{$('busy').hidden=true}}
 
 /* --- תצוגה --- */
 function setMode(m){
-  mode=m;const L=m==='live',E=m==='edit',C=m==='crop';
+  mode=m;const L=m==='live',E=m==='edit',C=m==='crop',K=m==='stick';
+  $('panel').hidden=K;$('stickP').hidden=$('barStick').hidden=$('shStick').hidden=$('stc').hidden=!K;
   $('barLive').hidden=$('shLive').hidden=!L;$('barEdit').hidden=$('shEdit').hidden=!E;$('barCrop').hidden=$('shCrop').hidden=!C;
   $('live').hidden=!L||!stream;$('camMsg').hidden=!L||!!stream;$('res').hidden=!E;$('cropc').hidden=!C;if(!L)$('status').hidden=true;
   if(L){autoArmed=!S.auto||!doc.pages.length;steadyQ=null;cur=-1}
@@ -659,14 +685,14 @@ $('cats').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)retu
 $('name').oninput=e=>{doc.name=e.target.value;if(doc.pages.length)dirty()};
 $('pages').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i==null)return;cur=+i;setMode('edit')};
 $('bShoot').onclick=()=>shoot();$('bMore').onclick=()=>setMode('live');
-$('bRot').onclick=()=>{const p=doc.pages[cur];if(p){p.rot=(p.rot+90)%360;redo(p)}};
+$('bRot').onclick=()=>{const p=doc.pages[cur];if(p){p.rot=(p.rot+90)%360;p.st?.forEach(k=>{[k.x,k.y]=[1-k.y,k.x]});redo(p)}};
 $('bMove').onclick=()=>{if(cur<1)return;const a=doc.pages;[a[cur-1],a[cur]]=[a[cur],a[cur-1]];cur--;dirty();drawPages();showCur()};
 $('bDel').onclick=async()=>{if(await ask('מחיקת דף',`למחוק את דף ${cur+1}?`,[['y','מחק דף','red'],['n','ביטול','alt']])!=='y')return;
   doc.pages.splice(cur,1);dirty();if(!doc.pages.length)setMode('live');else{cur=Math.min(cur,doc.pages.length-1);drawPages();showCur()}};
 $('bFile').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)try{await addPage(await blobCanvas(f))}catch(x){console.error(x);toast(`לא ניתן לפתוח את "${f.name}". בחר תמונת JPG או PNG`,true)}};
 addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',async e=>{e.preventDefault();if($('scan').hidden||mode==='crop')return;for(const f of e.dataTransfer.files)if(/^image\//.test(f.type))try{await addPage(await blobCanvas(f))}catch(x){toast('לא ניתן לפתוח את התמונה',true)}});
+addEventListener('drop',async e=>{e.preventDefault();if($('scan').hidden||mode==='crop'||mode==='stick')return;for(const f of e.dataTransfer.files)if(/^image\//.test(f.type))try{await addPage(await blobCanvas(f))}catch(x){toast('לא ניתן לפתוח את התמונה',true)}});
 addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||$('scan').hidden||$('dlg').open||/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement?.tagName))return;
   if(mode==='live'){e.preventDefault();shoot()}else if(mode==='edit'){e.preventDefault();setMode('live')}});
 
@@ -696,6 +722,73 @@ $('bCropOk').onclick=()=>{const p=doc.pages[cur],px=cq.map(a=>[a[0]*cimg.width,a
   p.quad=orderQuad(cq);setMode('edit');redo(p)};
 $('bCropAll').onclick=()=>{cq=[[0,0],[1,0],[1,1],[0,1]];drawCrop()};$('bCropNo').onclick=()=>setMode('edit');
 addEventListener('resize',()=>drawCrop());
+
+/* ===== פתקיות על המסמך ===== */
+const INK='#1D1B54',NASP=.78;
+const SCOL=[['#FFE45C','צהוב'],['#FFB25E','כתום'],['#9AD5FF','תכלת'],['#A5EBA8','ירוק'],['#FFB3DA','ורוד'],['#FFFFFF','לבן']];
+const fontReady=()=>document.fonts.load('700 40px "Fredoka Variable"','אבג abc').catch(()=>{});
+function fitText(x,t,w,h,f){
+  const paras=t.split('\n').map(l=>l.trim().split(/\s+/)),F=s=>`700 ${s}px "Fredoka Variable","Assistant Variable",Arial,sans-serif`;
+  const wrap=s=>{x.font=F(s);const o=[];for(const ws of paras){let l='';for(const q of ws){const n=l?l+' '+q:q;if(l&&x.measureText(n).width>w){o.push(l);l=q}else l=n}o.push(l)}return o};
+  let lo=2,hi=h,best=[2,wrap(2)];
+  for(let i=0;i<14;i++){const s=(lo+hi)/2,l=wrap(s);if(l.length*s*1.1<=h&&l.every(v=>x.measureText(v).width<=w)){best=[s,l];lo=s}else hi=s}
+  const s=best[0]*f,l=wrap(s);x.font=F(s);return[s,l]}
+function drawSticker(x,k,W,H){ // פתקית הודעה, מוטה לצד
+  const w=k.s*Math.min(W,H),h=w*NASP,f=h*.2,lw=Math.max(1,w*.012),a=w/2,b=h/2;
+  const p=new Path2D();p.moveTo(-a,-b);p.lineTo(a,-b);p.lineTo(a,b);p.lineTo(-a+f,b);p.lineTo(-a,b-f);p.closePath();
+  x.save();x.translate(k.x*W,k.y*H);x.rotate((k.r||0)*Math.PI/180);x.lineJoin='round';
+  x.save();x.translate(w*.02,w*.03);x.fillStyle='#1D1B5459';x.fill(p);x.restore();
+  x.fillStyle=k.c;x.fill(p);x.save();x.clip(p);x.fillStyle='#0000000f';x.fillRect(-a,-b,w,h*.15);x.restore();
+  x.strokeStyle=INK;x.lineWidth=lw;x.stroke(p);
+  x.beginPath();x.moveTo(-a,b-f);x.lineTo(-a+f*.92,b-f*.92);x.lineTo(-a+f,b);x.closePath();x.fillStyle='#fff';x.fill();x.fillStyle=k.c+'99';x.fill();x.stroke();
+  x.save();x.translate(0,-b);x.rotate(.05);x.fillStyle='#DDE6F2e0';x.fillRect(-w*.15,-h*.075,w*.3,h*.15);x.strokeStyle='#1D1B5440';x.lineWidth=lw*.6;x.strokeRect(-w*.15,-h*.075,w*.3,h*.15);x.restore();
+  const t=(k.t||'').trim();if(t){const[s,l]=fitText(x,t,w*.86,h*.68,k.f||1);
+    x.direction=/[\u0590-\u05FF]/.test(t)?'rtl':'ltr';x.textAlign='center';x.textBaseline='middle';x.fillStyle=INK;
+    l.forEach((v,i)=>x.fillText(v,0,h*.015+(i-(l.length-1)/2)*s*1.1+s*.05))}
+  x.restore();return[w,h]}
+
+let ks=[],ki=-1,kimg=null,kdrag=null;
+const QUICK=['התקבל!','דחוף!','חסר בסחורה','נופק','לטיפול','תודה!'];
+const newK=()=>({t:'',c:S.stColor||'#FFE45C',x:.5,y:.22+.16*(ks.length%4),s:S.stSize||.42,f:S.stFont||.75,r:S.stTilt??-8});
+$('bStick').onclick=async()=>{const p=doc.pages[cur];if(!p||!$('busy').hidden)return;await fontReady();kimg=await blobCanvas(p.st?.length&&p.clean?p.clean:p.out);
+  ks=(p.st?.length&&p.clean?p.st:[]).map(k=>({...k}));if(!ks.length)ks.push(newK());ki=ks.length-1;setMode('stick');kPanel();drawStick();scrollTo(0,0);if(!isTouch)$('kT').focus()};
+function kPanel(){const k=ks[ki],on=!!k;
+  $('kT').value=k?.t||'';for(const i of['kT','kZ','kF','kR','kDel'])$(i).disabled=!on;if(k){$('kZ').value=k.s*100;$('kR').value=k.r;$('kF').value=(k.f||1)*100}
+  $('kQ').innerHTML=[...new Set([...(S.stTexts||[]),...QUICK])].slice(0,8).map(t=>`<button data-t="${esc(t)}">${esc(t.length>16?t.slice(0,15)+'…':t)}</button>`).join('');
+  $('kC').innerHTML=SCOL.map(c=>`<button data-c="${c[0]}" style="--c:${c[0]}" title="${c[1]}" aria-label="${c[1]}" aria-pressed="${k?.c===c[0]}"></button>`).join('')}
+function drawStick(){
+  if(mode!=='stick')return;const c=$('stc'),v=$('view'),f=Math.min((v.clientWidth-28)/kimg.width,(v.clientHeight-28)/kimg.height),r=Math.min(2,devicePixelRatio||1),W=kimg.width*f,H=kimg.height*f;
+  c.style.width=W+'px';c.style.height=H+'px';c.width=W*r;c.height=H*r;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.scale(r,r);x.drawImage(kimg,0,0,W,H);
+  ks.forEach(k=>drawSticker(x,k.t.trim()?k:{...k,t:'הכיתוב שלך'},W,H));
+  const k=ks[ki];if(k){const w=k.s*Math.min(W,H),h=w*NASP;x.save();x.translate(k.x*W,k.y*H);x.rotate(k.r*Math.PI/180);x.setLineDash([7,5]);x.lineWidth=2;x.strokeStyle='#2F2B8F';x.strokeRect(-w/2-7,-h/2-7,w+14,h+14);x.setLineDash([]);x.beginPath();x.arc(w/2+7,h/2+7,11,0,7);x.fillStyle='#2F2B8F';x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke();x.restore()}}
+const kset=o=>{if(!ks[ki])ki=ks.push(newK())-1;Object.assign(ks[ki],o);kPanel();drawStick()};
+$('kT').oninput=e=>{if(ks[ki]){ks[ki].t=e.target.value;drawStick()}};
+$('kQ').onclick=e=>{const b=e.target.closest('[data-t]');if(b)kset({t:b.dataset.t})};
+$('kC').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.stColor=b.dataset.c;saveS();kset({c:b.dataset.c})}};
+$('kF').oninput=e=>{if(ks[ki]){ks[ki].f=e.target.value/100;drawStick()}};
+$('kZ').oninput=e=>{if(ks[ki]){ks[ki].s=e.target.value/100;drawStick()}};
+$('kR').oninput=e=>{if(ks[ki]){ks[ki].r=+e.target.value;drawStick()}};
+$('kAdd').onclick=()=>{ki=ks.push(newK())-1;kPanel();drawStick();$('kT').focus()};
+$('kDel').onclick=()=>{ks.splice(ki,1);ki=ks.length-1;kPanel();drawStick()};
+{const c=$('stc'),loc=(e,k)=>{const b=c.getBoundingClientRect(),W=b.width,H=b.height,dx=e.clientX-b.left-k.x*W,dy=e.clientY-b.top-k.y*H,a=-k.r*Math.PI/180,w=k.s*Math.min(W,H);return{u:dx*Math.cos(a)-dy*Math.sin(a),v:dx*Math.sin(a)+dy*Math.cos(a),w,h:w*NASP,W,H}};
+c.onpointerdown=e=>{let hit=-1,size=false;const k=ks[ki];
+  if(k){const l=loc(e,k);if(Math.hypot(l.u-l.w/2-7,l.v-l.h/2-7)<24){hit=ki;size=true}}
+  if(hit<0)for(let i=ks.length-1;i>=0;i--){const l=loc(e,ks[i]);if(Math.abs(l.u)<l.w/2+6&&Math.abs(l.v)<l.h/2+6){hit=i;break}}
+  if(hit<0)return;if(hit!==ki){ki=hit;kPanel()}const q=ks[ki],l=loc(e,q);kdrag={size,sx:e.clientX,sy:e.clientY,x:q.x,y:q.y,s:q.s,d:Math.hypot(l.u,l.v)||1,W:l.W,H:l.H};c.setPointerCapture(e.pointerId);drawStick()};
+c.onpointermove=e=>{if(!kdrag)return;const k=ks[ki],g=kdrag;
+  if(g.size){const l=loc(e,k);k.s=Math.min(.95,Math.max(.12,g.s*Math.hypot(l.u,l.v)/g.d));$('kZ').value=k.s*100}
+  else{k.x=Math.min(1,Math.max(0,g.x+(e.clientX-g.sx)/g.W));k.y=Math.min(1,Math.max(0,g.y+(e.clientY-g.sy)/g.H))}drawStick()};
+c.onpointerup=c.onpointercancel=()=>kdrag=null}
+$('kNo').onclick=()=>setMode('edit');
+$('kOk').onclick=async()=>{const p=doc.pages[cur],l=ks.filter(k=>k.t.trim());if(ks.length&&!l.length)return toast('כתוב משהו על הפתקית, או לחץ "ביטול"',true);
+  $('kOk').disabled=true;
+  try{const had=p.st?.length&&p.clean;
+    if(!l.length){if(had){p.out=p.clean;p.clean=null;p.st=[];dirty()}}
+    else{const clean=had?p.clean:p.out,o=await blobCanvas(clean);l.forEach(k=>drawSticker(o.getContext('2d'),k,o.width,o.height));const b=await toBlob(o,'image/jpeg',.9);p.tok=(p.tok||0)+1;p.clean=clean;p.out=b;p.st=l;
+      const z=l[l.length-1];S.stSize=z.s;S.stFont=z.f;S.stTilt=z.r;S.stTexts=[...new Set([...l.map(k=>k.t.trim()),...(S.stTexts||[])])].slice(0,4);saveS();dirty()}
+    setMode('edit')}
+  catch(e){console.error(e);toast('ההדבקה לא הצליחה. נסה שוב',true)}finally{$('kOk').disabled=false}};
+addEventListener('resize',()=>drawStick());
 
 /* --- מסמך: חדש / שמירה --- */
 async function okToLeave(){
@@ -946,7 +1039,7 @@ $('shelf').onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(
     try{await dbDel(d.id);if(doc.id===d.id)load(blank(),true);await refresh();toast('המסמך נמחק')}catch(x){toast('המחיקה לא הצליחה. נסה שוב',true)}}};
 function go(s){const A=s==='archive';$('archive').hidden=!A;$('scan').hidden=A;$('tArch').setAttribute('aria-selected',A);$('tScan').setAttribute('aria-selected',!A);
   if(A){stopCam();drawArch()}else{setMode(mode);if(!stream)startCam()}}
-$('tScan').onclick=()=>{if(!$('archive').hidden)go('scan')};$('tArch').onclick=()=>{if($('archive').hidden){if(mode==='crop')setMode('edit');go('archive')}};
+$('tScan').onclick=()=>{if(!$('archive').hidden)go('scan')};$('tArch').onclick=()=>{if($('archive').hidden){if(mode==='crop'||mode==='stick')setMode('edit');go('archive')}};
 
 /* --- הגדרות וגיבוי --- */
 async function setDlg(){
