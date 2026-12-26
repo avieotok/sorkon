@@ -762,10 +762,10 @@ async function mailDlg(d){
    <div><label class="lbl" for="mS">נושא</label><input class="inp" id="mS" value="${esc(nameOf(d))}"></div>
    <div><label class="lbl" for="mB">הודעה</label><textarea class="inp" id="mB" rows="5">${esc(body)}</textarea></div>
    ${direct?'':`<div class="seg" id="mV"><button data-v="gmail">Gmail</button><button data-v="outlook">Outlook בדפדפן</button><button data-v="app">תוכנת מייל</button></div>
-   <ol class="how"><li>לחץ "פתח מייל". ההודעה נפתחת מוכנה וה־PDF יורד למחשב.</li><li>גרור את הקובץ מההורדות אל ההודעה ולחץ שלח.</li></ol>`}
+   <ol class="how"><li>לחץ "פתח מייל". ההודעה נפתחת מוכנה.</li>${d.pages.length===1?`<li>לחץ בתוך ההודעה ואז <kbd>${PASTE}</kbd>. המסמך ייכנס להודעה.</li><li>לחץ שלח. ה־PDF גם יורד להורדות, אם תרצה לצרף אותו כקובץ.</li>`:'<li>גרור את קובץ ה־PDF מההורדות אל ההודעה ולחץ שלח.</li>'}</ol>`}
    <p class="err" id="mE" hidden></p>
    <div class="df"><button class="btn mail" id="mGo">${ic('mail')}<span>${direct?'שלח עכשיו':'פתח מייל'}</span></button>${sh?`<button class="btn alt" id="mSh">${ic('share')}שיתוף</button>`:''}</div>
-   ${direct?'':'<button class="link" id="mSet" style="align-self:center">רוצה שהקובץ יישלח לבד בלחיצה אחת? להגדרה</button>'}`,'var(--mail)');
+   ${direct?'':'<button class="btn alt" id="mSet">הפעל שליחה אוטומטית עם הקובץ מצורף</button>'}`,'var(--mail)');
   const err=t=>{$('mE').textContent=t;$('mE').hidden=!t};
   const dv=()=>D.querySelectorAll('#mV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mailVia));dv();
   if($('mV'))$('mV').onclick=e=>{const b=e.target.closest('button');if(b){S.mailVia=b.dataset.v;saveS();dv()}};
@@ -775,7 +775,7 @@ async function mailDlg(d){
     const to=$('mT').value.split(/[,;\s]+/).filter(Boolean),su=$('mS').value.trim(),bo=$('mB').value;err('');
     if((direct&&!to.length)||to.some(m=>!mailRe.test(m)))return err('כתובת המייל לא תקינה. בדוק ונסה שוב.');
     to.slice().reverse().forEach(m=>remember('mails',m));
-    if(!direct){download(f,f.name);const e=encodeURIComponent,t=to.join(',');
+    if(!direct){if(d.pages.length===1)try{await copyImg(d)}catch(e){console.error(e);toast('ההעתקה לא הצליחה. גרור את הקובץ מההורדות אל ההודעה',true)}download(f,f.name);const e=encodeURIComponent,t=to.join(',');
       if(S.mailVia==='gmail')window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${e(t)}&su=${e(su)}&body=${e(bo)}`,'_blank');
       else if(S.mailVia==='outlook')window.open(`https://outlook.office.com/mail/deeplink/compose?to=${e(t)}&subject=${e(su)}&body=${e(bo)}`,'_blank');
       else location.href=`mailto:${to.map(e).join(',')}?subject=${e(su)}&body=${e(bo.replace(/\n/g,'\r\n'))}`;return}
@@ -808,22 +808,27 @@ function doPost(e) {
   }
   return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
 }`;
+const connCode=()=>'SRK1.'+btoa(JSON.stringify([S.url,S.key]));
+const gasRe=/^https:\/\/script\.google\.com\/.+\/exec$/;
+function readCode(t){try{const[u,k]=JSON.parse(atob(t.slice(5)));return gasRe.test(u)&&/^[0-9a-f]{20,}$/.test(k)?{u,k}:null}catch(e){return null}}
 function directDlg(){
   if(!S.key){S.key=[...crypto.getRandomValues(new Uint8Array(18))].map(b=>b.toString(16).padStart(2,'0')).join('');saveS()}
   const D=openDlg('שליחת מייל בלחיצה אחת',`<p>הגדרה חד־פעמית של כחמש דקות. אחריה המייל יוצא לבד מה־Gmail שלך, עם הקובץ מצורף.</p>
   <ol class="how"><li>לחץ "העתק קוד".</li><li>פתח את <a href="https://script.new" target="_blank" rel="noopener">script.new</a>, מחק את מה שכתוב והדבק.</li><li>לחץ על הדיסקט לשמירה.</li><li>למעלה: Deploy, ואז New deployment.</li><li>לחץ על גלגל השיניים ובחר Web app.</li><li>ב־Execute as בחר Me, ב־Who has access בחר Anyone.</li><li>לחץ Deploy, אשר את הגישה, והעתק את הכתובת (Web app URL).</li><li>הדבק אותה כאן ולחץ "בדוק ושמור".</li></ol>
   <textarea class="code" readonly id="gC"></textarea><button class="btn alt" id="gCopy">העתק קוד</button>
-  <div><label class="lbl" for="gU">הכתובת מ־Google</label><input class="inp" id="gU" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(S.url)}"></div>
-  <p class="err" id="gE" hidden></p><div class="df"><button class="btn" id="gOk">בדוק ושמור</button>${S.url?'<button class="btn red" id="gOff">בטל שליחה ישירה</button>':''}</div>
+  <div><label class="lbl" for="gU">הכתובת מ־Google, או קוד חיבור ממחשב אחר</label><input class="inp" id="gU" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(S.url)}"></div>
+  <p class="err" id="gE" hidden></p><div class="df"><button class="btn" id="gOk">בדוק ושמור</button>${S.url?'<button class="btn alt" id="gConn">העתק קוד חיבור למחשב נוסף</button><button class="btn red" id="gOff">בטל שליחה ישירה</button>':''}</div>
   <p><small>הקוד הסודי שבתוך הקוד שומר שרק האפליקציה שלך תוכל לשלוח. אל תעביר אותו לאחרים.</small></p>`,'var(--mail)');
   $('gC').value=gasCode();
   $('gCopy').onclick=async()=>{try{await navigator.clipboard.writeText(gasCode())}catch(e){$('gC').select();document.execCommand('copy')}toast('הקוד הועתק')};
+  if($('gConn'))$('gConn').onclick=async()=>{try{await navigator.clipboard.writeText(connCode());toast('קוד החיבור הועתק. הדבק אותו בהגדרות במחשב השני')}catch(e){toast('ההעתקה לא הצליחה. נסה שוב',true)}};
   if($('gOff'))$('gOff').onclick=()=>{S.url='';saveS();D.close();toast('השליחה הישירה בוטלה')};
-  $('gOk').onclick=async()=>{const u=$('gU').value.trim(),E=t=>{$('gE').textContent=t;$('gE').hidden=!t};E('');
-    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u))return E('הכתובת צריכה להתחיל ב־script.google.com ולהסתיים ב־exec.');
-    const old=S.url,b=$('gOk');b.disabled=true;S.url=u;
+  $('gOk').onclick=async()=>{let u=$('gU').value.trim(),nk=S.key;const E=t=>{$('gE').textContent=t;$('gE').hidden=!t};E('');
+    if(u.startsWith('SRK1.')){const c=readCode(u);if(!c)return E('קוד החיבור לא שלם. העתק אותו שוב מהמחשב השני.');u=c.u;nk=c.k}
+    if(!gasRe.test(u))return E('הכתובת צריכה להתחיל ב־script.google.com ולהסתיים ב־exec.');
+    const old=S.url,ok=S.key,b=$('gOk');b.disabled=true;S.url=u;S.key=nk;
     try{const r=await gas({ping:true});if(!r.ok)throw Error(r.error);saveS();D.close();toast('מוכן. מעכשיו המייל נשלח בלחיצה אחת')}
-    catch(e){S.url=old;if(b.isConnected){b.disabled=false;E(e.message==='key'?'הקוד ב־Google ישן. העתק והדבק אותו שוב, ופרוס מחדש.':'אין תשובה מ־Google. בדוק שבחרת Anyone בשלב 6.')}}};
+    catch(e){S.url=old;S.key=ok;if(b.isConnected){b.disabled=false;E(e.message==='key'?'הקוד ב־Google ישן. העתק והדבק אותו שוב, ופרוס מחדש.':'אין תשובה מ־Google. בדוק שבחרת Anyone בשלב 6.')}}};
 }
 
 /* --- המסמכים שלי --- */
