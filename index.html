@@ -165,6 +165,15 @@ dialog::backdrop{background:#1d1b5499}
 .sw{width:54px;height:31px;border-radius:20px;background:#8D93B8;position:relative;flex:none}
 .sw::after{content:"";position:absolute;width:23px;height:23px;border-radius:50%;background:#fff;top:4px;right:4px;transition:right .15s}
 .sw[aria-checked=true]{background:var(--wa)}.sw[aria-checked=true]::after{right:27px}
+.lrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}.lrow .lbl{margin:0}
+.sug{border:2px solid var(--indigo);border-radius:10px;margin-top:4px;overflow:hidden}
+.sug button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:9px 13px;text-align:start;flex-wrap:wrap}
+.sug button+button{border-top:1px solid var(--line)}
+.sug .on,.sug button:hover{background:#ECEBFF}.sug span{color:var(--muted);overflow-wrap:anywhere}
+.who{color:var(--wa);font-weight:700}
+.clist>div{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);padding:7px 0}
+.clist p{flex:1;min-width:0}.clist b,.clist small{display:block;overflow-wrap:anywhere}.clist small{color:var(--muted);text-align:right}
+.cform{display:flex;flex-direction:column;gap:8px;background:var(--sky);padding:12px;border-radius:12px}
 textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;width:100%;height:92px;border:2px solid var(--line);border-radius:10px;padding:8px;resize:vertical}
 .err{color:var(--coral);font-weight:700}
 .credit{text-align:center;color:var(--muted);font-weight:600;padding-top:6px}
@@ -293,6 +302,7 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
 <symbol id="move" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M16 5a3.300 3.300 0 0 1 0 6.500M18 14.500c2 .8 3 2.700 3 5.500"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H4v10h16V11h-2"/></symbol>
 </defs></svg>
@@ -733,7 +743,7 @@ async function waDlg(d){
   const D=openDlg('שליחה בוואטסאפ',`
    <div class="fileline">${ic('folder')}<span id="wF"></span></div>
    ${d.pages.length===1?'<div class="seg" id="wT"><button data-t="1">כתמונה</button><button data-t="">כקובץ PDF</button></div>':''}
-   ${isTouch&&sh?'':`<div><label class="lbl" for="wP">מספר טלפון (לא חובה)</label><input class="inp" id="wP" type="tel" dir="ltr" list="wL" placeholder="050-1234567" autocomplete="off"><datalist id="wL">${S.phones.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div>
+   ${isTouch&&sh?'':`<div><div class="lrow"><label class="lbl" for="wP">שם או מספר טלפון (לא חובה)</label><button class="link" id="wC">${ic('people')}אנשי קשר</button></div><input class="inp" id="wP" type="text" dir="auto" autocomplete="off" placeholder="הקלד שם או 050-1234567"><div class="sug" id="wPs" hidden></div></div>
    <div class="seg" id="wV"><button data-v="web">וואטסאפ בדפדפן</button><button data-v="app">תוכנת וואטסאפ במחשב</button></div>
    <ol class="how" id="wH"></ol>`}
    <div class="df">${isTouch&&sh?'':`<button class="btn wa" id="wGo">${ic('chat')}פתח וואטסאפ</button>`}${sh?`<button class="btn ${isTouch?'wa':'alt'}" id="wS">${ic('share')}${isTouch?'שלח בוואטסאפ':'שיתוף'}</button>`:''}</div>`,'var(--wa)');
@@ -742,38 +752,44 @@ async function waDlg(d){
   draw();
   if($('wT'))$('wT').onclick=e=>{const b=e.target.closest('button');if(b){img=!!b.dataset.t;draw()}};
   if($('wV'))$('wV').onclick=e=>{const b=e.target.closest('button');if(b){S.waVia=b.dataset.v;saveS();draw()}};
+  if($('wP')){suggest($('wP'),$('wPs'),'p');$('wC').onclick=()=>contactsDlg(()=>waDlg(d))}
   if($('wS'))$('wS').onclick=async()=>{if(await share(files[img]))D.close()};
   if($('wGo'))$('wGo').onclick=async()=>{
     const raw=$('wP').value.trim();let n=raw.replace(/\D/g,'');
     if(n.startsWith('00'))n=n.slice(2);else if(n.startsWith('0'))n='972'+n.slice(1);
-    if(raw&&(n.length<10||n.length>15))return toast('מספר הטלפון לא תקין',true);remember('phones',raw);
+    if(raw&&(n.length<10||n.length>15))return toast(/[א-תa-z]/i.test(raw)?`בחר את "${raw}" מהרשימה, או רשום מספר טלפון`:'מספר הטלפון לא תקין',true);remember('phones',raw);
     try{if(img)await copyImg(d);else download(files[false],files[false].name)}catch(e){console.error(e);download(files[img],files[img].name);toast('ההעתקה לא הצליחה, לכן הקובץ ירד למחשב. גרור אותו לשיחה',true)}
     if(S.waVia==='app')location.href='whatsapp://send'+(n?'?phone='+n:'');
     else window.open('https://web.whatsapp.com/'+(n?'send?phone='+n:''),'sorkon_wa');
     }
 }
 const mailRe=/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
-async function mailDlg(d){
-  const f=await asFile(d,false),sh=canShare(f),direct=!!S.url;
+async function mailDlg(d,ini={}){
+  const f=await asFile(d,false),sh=canShare(f);let direct=!!S.url&&S.auto1!==false;
   const body='שלום,\n\nמצורף המסמך: '+nameOf(d)+'\n\nתודה'+(S.sender?'\n'+S.sender:'');
   const D=openDlg('שליחה במייל',`
    <div class="fileline">${ic('folder')}<span>${esc(f.name)}</span></div>
-   <div><label class="lbl" for="mT">אל</label><input class="inp" id="mT" type="email" multiple dir="ltr" list="mL" autocomplete="off" placeholder="name@example.com"><datalist id="mL">${S.mails.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div>
-   <div><label class="lbl" for="mS">נושא</label><input class="inp" id="mS" value="${esc(nameOf(d))}"></div>
-   <div><label class="lbl" for="mB">הודעה</label><textarea class="inp" id="mB" rows="5">${esc(body)}</textarea></div>
-   ${direct?'':`<div class="seg" id="mV"><button data-v="gmail">Gmail</button><button data-v="outlook">Outlook בדפדפן</button><button data-v="app">תוכנת מייל</button></div>
-   <ol class="how"><li>לחץ "פתח מייל". ההודעה נפתחת מוכנה.</li>${d.pages.length===1?`<li>לחץ בתוך ההודעה ואז <kbd>${PASTE}</kbd>. המסמך ייכנס להודעה.</li><li>לחץ שלח. ה־PDF גם יורד להורדות, אם תרצה לצרף אותו כקובץ.</li>`:'<li>גרור את קובץ ה־PDF מההורדות אל ההודעה ולחץ שלח.</li>'}</ol>`}
+   <div><div class="lrow"><label class="lbl" for="mT">אל</label><button class="link" id="mC">${ic('people')}אנשי קשר</button></div><input class="inp" id="mT" type="text" inputmode="email" dir="auto" autocomplete="off" placeholder="הקלד שם או כתובת מייל" value="${esc(ini.to||'')}"><div class="sug" id="mTs" hidden></div><small class="who" id="mW"></small></div>
+   <div><label class="lbl" for="mS">נושא</label><input class="inp" id="mS" value="${esc(ini.su??nameOf(d))}"></div>
+   <div><label class="lbl" for="mB">הודעה</label><textarea class="inp" id="mB" rows="${S.url?4:5}">${esc(ini.bo??body)}</textarea></div>
+   <div class="seg" id="mV">${S.url?'<button data-v="auto">אוטומטי מ־Gmail</button>':''}<button data-v="gmail">Gmail</button><button data-v="outlook">Outlook בדפדפן</button><button data-v="app">תוכנת מייל</button></div>
+   <ol class="how" id="mH"><li>לחץ "פתח מייל". ההודעה נפתחת מוכנה.</li>${d.pages.length===1?`<li>לחץ בתוך ההודעה ואז <kbd>${PASTE}</kbd>. המסמך ייכנס להודעה.</li><li>לחץ שלח. ה־PDF גם יורד להורדות, אם תרצה לצרף אותו כקובץ.</li>`:'<li>גרור את קובץ ה־PDF מההורדות אל ההודעה ולחץ שלח.</li>'}</ol>
    <p class="err" id="mE" hidden></p>
-   <div class="df"><button class="btn mail" id="mGo">${ic('mail')}<span>${direct?'שלח עכשיו':'פתח מייל'}</span></button>${sh?`<button class="btn alt" id="mSh">${ic('share')}שיתוף</button>`:''}</div>
-   ${direct?'':'<button class="btn alt" id="mSet">הפעל שליחה אוטומטית עם הקובץ מצורף</button>'}`,'var(--mail)');
+   <div class="df"><button class="btn mail" id="mGo">${ic('mail')}<span></span></button>${sh?`<button class="btn alt" id="mSh">${ic('share')}שיתוף</button>`:''}</div>
+   ${S.url?'':'<button class="btn alt" id="mSet">הפעל שליחה אוטומטית עם הקובץ מצורף</button>'}`,'var(--mail)');
   const err=t=>{$('mE').textContent=t;$('mE').hidden=!t};
-  const dv=()=>D.querySelectorAll('#mV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mailVia));dv();
-  if($('mV'))$('mV').onclick=e=>{const b=e.target.closest('button');if(b){S.mailVia=b.dataset.v;saveS();dv()}};
+  const dv=()=>{D.querySelectorAll('#mV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(direct?'auto':S.mailVia)));$('mH').hidden=direct;$('mGo').querySelector('span').textContent=direct?'שלח עכשיו':'פתח מייל'};dv();
+  const toks=()=>$('mT').value.split(/[,;]+/).map(t=>t.trim()).filter(Boolean);
+  const who=()=>{$('mW').textContent=toks().map(t=>contacts.find(c=>c.e.some(m=>m.toLowerCase()===t.toLowerCase()))?.n).filter(Boolean).join(', ')};who();
+  suggest($('mT'),$('mTs'),'e',who);
+  $('mC').onclick=()=>{const k={to:$('mT').value,su:$('mS').value,bo:$('mB').value};contactsDlg(()=>mailDlg(d,k))};
+  if($('mV'))$('mV').onclick=e=>{const b=e.target.closest('button');if(b){direct=b.dataset.v==='auto';S.auto1=direct;if(!direct)S.mailVia=b.dataset.v;saveS();dv()}};
   if($('mSet'))$('mSet').onclick=()=>directDlg();
   if($('mSh'))$('mSh').onclick=async()=>{if(await share(f))D.close()};
   $('mGo').onclick=async()=>{
-    const to=$('mT').value.split(/[,;\s]+/).filter(Boolean),su=$('mS').value.trim(),bo=$('mB').value;err('');
-    if((direct&&!to.length)||to.some(m=>!mailRe.test(m)))return err('כתובת המייל לא תקינה. בדוק ונסה שוב.');
+    const to=[...new Set(toks().flatMap(t=>t.split(/\s+/).every(x=>mailRe.test(x))?t.split(/\s+/):[t]))],su=$('mS').value.trim(),bo=$('mB').value;err('');
+    if(direct&&!to.length)return err('רשום למי לשלוח.');
+    const bad=to.find(m=>!mailRe.test(m));if(bad)return err(bad.includes('@')?`הכתובת "${bad}" לא תקינה. בדוק ונסה שוב.`:findC(bad,'e').length?`בחר את "${bad}" מהרשימה שנפתחת מתחת לשדה.`:`"${bad}" לא נמצא באנשי הקשר. הוסף אותו או רשום כתובת מייל.`);
     to.slice().reverse().forEach(m=>remember('mails',m));
     if(!direct){if(d.pages.length===1)try{await copyImg(d)}catch(e){console.error(e);toast('ההעתקה לא הצליחה. גרור את הקובץ מההורדות אל ההודעה',true)}download(f,f.name);const e=encodeURIComponent,t=to.join(',');
       if(S.mailVia==='gmail')window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${e(t)}&su=${e(su)}&body=${e(bo)}`,'_blank');
@@ -831,6 +847,85 @@ function directDlg(){
     catch(e){S.url=old;S.key=ok;if(b.isConnected){b.disabled=false;E(e.message==='key'?'הקוד ב־Google ישן. העתק והדבק אותו שוב, ופרוס מחדש.':'אין תשובה מ־Google. בדוק שבחרת Anyone בשלב 6.')}}};
 }
 
+/* --- אנשי קשר --- */
+let contacts=[];
+const saveC=()=>{contacts.sort((a,b)=>a.n.localeCompare(b.n,'he'));return kvSet('contacts',contacts)};
+const digits=p=>{const d=String(p).replace(/\D/g,'');return d.startsWith('972')?'0'+d.slice(3):d};
+function findC(q,k){q=q.trim().toLowerCase();if(!q)return[];const w=q.split(/\s+/),qd=digits(q),out=[];
+  for(const c of contacts)for(const v of c[k]){const n=c.n.toLowerCase(),h=n+' '+v.toLowerCase();
+    if(w.every(x=>h.includes(x))||(k==='p'&&qd.length>2&&digits(v).includes(qd)))out.push({n:c.n,v,s:n.startsWith(w[0])?0:n.split(/\s+/).some(x=>x.startsWith(w[0]))?1:2})}
+  for(const v of S[k==='e'?'mails':'phones'])if(v.toLowerCase().includes(q)&&!out.some(o=>o.v.toLowerCase()===v.toLowerCase()))out.push({n:'',v,s:1});
+  return out.sort((a,b)=>a.s-b.s||a.n.localeCompare(b.n,'he')).slice(0,6)}
+/* הצעות תוך כדי הקלדה. במייל אפשר כמה נמענים, מופרדים בפסיק */
+function suggest(inp,box,k,after){
+  let l=[],at=0;const multi=k==='e';
+  const part=()=>multi?inp.value.slice(Math.max(inp.value.lastIndexOf(','),inp.value.lastIndexOf(';'))+1):inp.value;
+  const draw=()=>{box.hidden=!l.length;box.innerHTML=l.map((o,i)=>`<button type="button" tabindex="-1" data-i="${i}" class="${i===at?'on':''}"><b>${esc(o.n||'נשלח לאחרונה')}</b><span dir="ltr">${esc(o.v)}</span></button>`).join('')};
+  const pick=i=>{const o=l[i];if(!o)return;inp.value=multi?inp.value.slice(0,inp.value.length-part().length).trimEnd()+(inp.value.length>part().length?' ':'')+o.v+', ':o.v;l=[];draw();inp.focus();after?.()};
+  inp.oninput=()=>{const q=part().trim();l=findC(q,k);if(l.length===1&&l[0].v.toLowerCase()===q.toLowerCase())l=[];at=0;draw();after?.()};
+  inp.onkeydown=e=>{if(!l.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at=(at+(e.key==='ArrowDown'?1:l.length-1))%l.length;draw()}else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();pick(at)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();l=[];draw()}};
+  inp.onblur=()=>setTimeout(()=>{l=[];if(box.isConnected)draw()},150);
+  box.onpointerdown=e=>e.preventDefault();
+  box.onclick=e=>{const b=e.target.closest('[data-i]');if(b)pick(+b.dataset.i)};
+}
+function parseCsv(t){
+  const first=t.slice(0,(t.indexOf('\n')+1)||t.length),sep=[',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[];let row=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const h=t[i];
+    if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}
+    else if(h==='"')q=true;else if(h===sep){row.push(c);c=''}
+    else if(h==='\n'){row.push(c.replace(/\r$/,''));rows.push(row);row=[];c=''}else c+=h}
+  if(c||row.length){row.push(c);rows.push(row)}return rows}
+const goodPhone=v=>{const n=digits(v);return n.length>=9&&n.length<=15};
+function readContacts(t){
+  const out=[],split=v=>String(v||'').split(/\s*:::\s*/).map(x=>x.trim()).filter(Boolean);
+  if(/BEGIN:VCARD/i.test(t)){
+    t=t.replace(/=\r?\n(?=[=0-9A-F])/g,'').replace(/\r?\n[ \t]/g,'');
+    const qp=(k,v)=>/QUOTED-PRINTABLE/i.test(k)?new TextDecoder().decode(Uint8Array.from(v.replace(/=([0-9A-F]{2})|([\s\S])/gi,(m,h,c)=>h?String.fromCharCode(parseInt(h,16)):c),c=>c.charCodeAt(0))):v;
+    for(const b of t.split(/BEGIN:VCARD/i).slice(1)){const c={n:'',e:[],p:[]};
+      for(const l of b.split(/\r?\n/)){const i=l.indexOf(':');if(i<0)continue;const k=l.slice(0,i).replace(/^item\d+\./i,''),v=qp(k,l.slice(i+1)).replace(/\\([,;])/g,'$1').trim();
+        if(/^FN/i.test(k))c.n=v;else if(/^EMAIL/i.test(k)&&mailRe.test(v))c.e.push(v);else if(/^TEL/i.test(k)&&goodPhone(v))c.p.push(v.replace(/^tel:/i,''))}
+      out.push(c)}
+  }else{
+    const R=parseCsv(t);if(R.length<2)return[];const H=R[0].map(h=>h.trim().toLowerCase());
+    const col=(...n)=>{for(const x of n){const i=H.indexOf(x);if(i>=0)return i}return-1};
+    const fn=col('first name','given name','שם פרטי'),mn=col('middle name','additional name','שם אמצעי'),ln=col('last name','family name','שם משפחה'),full=col('name','display name','full name','שם','שם מלא','שם תצוגה'),org=col('organization name','organization 1 - name','company','חברה'),nick=col('nickname','כינוי');
+    const tel=H.map((h,i)=>/phone|mobile|טלפון|נייד/.test(h)&&!/type|label|fax/.test(h)?i:-1).filter(i=>i>=0);
+    for(const r of R.slice(1)){const g=i=>i<0?'':(r[i]||'').trim(),c={n:[g(fn),g(mn),g(ln)].filter(Boolean).join(' ')||g(full)||g(nick)||g(org),e:[],p:[]};
+      r.forEach(v=>split(v).forEach(x=>{if(mailRe.test(x))c.e.push(x)}));tel.forEach(i=>split(r[i]).forEach(x=>{if(goodPhone(x))c.p.push(x)}));out.push(c)}
+  }
+  return out.map(c=>({n:c.n||c.e[0]||'',e:[...new Set(c.e)],p:[...new Set(c.p)]})).filter(c=>c.n&&(c.e.length||c.p.length))}
+function mergeC(l){let add=0;
+  const byE=new Map(),byN=new Map();contacts.forEach(c=>{c.e.forEach(m=>byE.set(m.toLowerCase(),c));byN.set(c.n,c)});
+  for(const c of l){const o=c.e.map(m=>byE.get(m.toLowerCase())).find(Boolean)||byN.get(c.n);
+    const t=o||{id:uid(),n:c.n,e:[],p:[]};if(!o){contacts.push(t);add++}else if(!mailRe.test(c.n)&&mailRe.test(t.n))t.n=c.n;
+    c.e.forEach(m=>{if(!t.e.some(x=>x.toLowerCase()===m.toLowerCase()))t.e.push(m);byE.set(m.toLowerCase(),t)});c.p.forEach(m=>{if(!t.p.some(x=>digits(x)===digits(m)))t.p.push(m)});byN.set(t.n,t)}
+  return add}
+async function readText(f){const b=new Uint8Array(await f.arrayBuffer());
+  if(b[0]===255&&b[1]===254)return new TextDecoder('utf-16le').decode(b);
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return new TextDecoder('windows-1255').decode(b)}}
+function contactsDlg(back){
+  const D=openDlg('אנשי קשר',`
+   <div class="df"><button class="btn" id="cI">${ic('down')}ייבוא אנשי קשר</button><button class="btn alt" id="cN">${ic('plus')}הוסף</button>${back?'<button class="btn alt" id="cB">חזור לשליחה</button>':''}</div>
+   <input type="file" id="cF2" accept=".csv,.vcf,text/csv,text/vcard" hidden>
+   <ol class="how" id="cH"><li>פתח את <a href="https://contacts.google.com" target="_blank" rel="noopener">אנשי הקשר של Google</a>.</li><li>לחץ על סמל הייצוא (Export) ובחר Google CSV. הקובץ יורד להורדות.</li><li>לחץ כאן "ייבוא אנשי קשר" ובחר את הקובץ.</li></ol>
+   <div id="cE"></div><input class="inp" id="cQ" type="search" placeholder="חיפוש איש קשר" aria-label="חיפוש איש קשר"><div class="clist" id="cL"></div>`);
+  const list=()=>{const q=$('cQ').value.trim().toLowerCase(),l=contacts.filter(c=>!q||(c.n+' '+c.e.join(' ')+' '+c.p.join(' ')).toLowerCase().includes(q));$('cQ').hidden=!contacts.length;$('cH').hidden=contacts.length>0;
+    $('cL').innerHTML=l.slice(0,80).map(c=>`<div><p><b>${esc(c.n)}</b><small dir="ltr">${esc([...c.e,...c.p].join('  '))}</small></p><button class="link" data-e="${c.id}">ערוך</button><button class="link red" data-d="${c.id}">מחק</button></div>`).join('')+(l.length>80?`<p><small>ועוד ${l.length-80}. הקלד שם כדי למצוא.</small></p>`:'')+(contacts.length&&!l.length?'<p>לא נמצא איש קשר כזה.</p>':'')};
+  const edit=c=>{$('cE').innerHTML=`<form class="cform"><input class="inp" id="eN" placeholder="שם" aria-label="שם" value="${esc(c?.n||'')}"><input class="inp" id="eM" dir="ltr" placeholder="מייל" aria-label="מייל" value="${esc(c?.e.join(', ')||'')}"><input class="inp" id="eP" dir="ltr" placeholder="טלפון" aria-label="טלפון" value="${esc(c?.p.join(', ')||'')}"><div class="df"><button class="btn">שמור איש קשר</button><button type="button" class="btn alt" id="eX">ביטול</button></div></form>`;
+    $('eN').focus();$('eX').onclick=()=>$('cE').innerHTML='';
+    $('cE').querySelector('form').onsubmit=async e=>{e.preventDefault();const sp=v=>v.split(/[,;]+/).map(x=>x.trim()).filter(Boolean),n=$('eN').value.trim(),m=sp($('eM').value),p=sp($('eP').value);
+      if(!n)return toast('רשום שם',true);if(m.some(x=>!mailRe.test(x)))return toast('כתובת המייל לא תקינה',true);if(p.some(x=>!goodPhone(x)))return toast('מספר הטלפון לא תקין',true);if(!m.length&&!p.length)return toast('רשום מייל או טלפון',true);
+      if(c)Object.assign(c,{n,e:m,p});else contacts.push({id:uid(),n,e:m,p});await saveC();$('cE').innerHTML='';list();toast('איש הקשר נשמר')}};
+  list();$('cQ').oninput=list;$('cN').onclick=()=>edit();if(back)$('cB').onclick=back;
+  let arm='';$('cL').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)return edit(contacts.find(c=>c.id===b.dataset.e));
+    if(arm!==b.dataset.d){arm=b.dataset.d;list();const n=$('cL').querySelector(`[data-d="${arm}"]`);if(n){n.textContent='בטוח? מחק';n.focus()}return}
+    contacts=contacts.filter(c=>c.id!==arm);arm='';await saveC();list();toast('איש הקשר נמחק')};
+  $('cI').onclick=()=>$('cF2').click();
+  $('cF2').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const l=readContacts(await readText(f));if(!l.length)return toast('לא נמצאו אנשי קשר בקובץ. בחר קובץ CSV מ־Google או מ־Outlook',true);
+    const n=mergeC(l);await saveC();list();toast(n?`נוספו ${n} אנשי קשר`:'אנשי הקשר כבר מעודכנים')}catch(x){console.error(x);toast('הקובץ לא נקרא. ייצא אותו שוב ונסה',true)}};
+}
+
 /* --- המסמכים שלי --- */
 async function refresh(){docs=(await dbAll()).sort((a,b)=>(b.updated||b.created)-(a.updated||a.created));$('cnt').textContent=docs.length;if(!$('archive').hidden)drawArch()}
 function drawArch(){
@@ -862,17 +957,18 @@ async function setDlg(){
   ${pick?`<div class="set"><div><b>תיקיית הקבצים</b><small>${dn?esc(dn):'הורדות'}</small></div>${dn?'<button class="link" id="sD0">חזור להורדות</button>':''}<button class="btn alt" id="sD">בחר תיקייה</button></div>`:''}
   <div class="set"><div><b>צליל בזמן צילום</b></div><button class="sw" role="switch" id="sS" aria-label="צליל" aria-checked="${S.sound}"></button></div>
   <div class="set"><div><b>שליחת מייל בלחיצה אחת</b><small>${S.url?'פועלת':'לא הוגדרה'}</small></div><button class="btn alt" id="sM">${S.url?'שנה':'הגדר'}</button></div>
-  <div class="set"><div><b>גיבוי</b><small>קובץ אחד עם כל המסמכים</small></div><button class="btn alt" id="sB">גבה</button><button class="btn alt" id="sR">שחזר</button><input type="file" id="sRf" accept=".json,application/json" hidden></div></div>
+  <div class="set"><div><b>אנשי קשר</b><small>${contacts.length?contacts.length+' אנשי קשר':'עוד לא הוספו'}</small></div><button class="btn alt" id="sC">פתח</button></div>
+  <div class="set"><div><b>גיבוי</b><small>קובץ אחד עם המסמכים ואנשי הקשר</small></div><button class="btn alt" id="sB">גבה</button><button class="btn alt" id="sR">שחזר</button><input type="file" id="sRf" accept=".json,application/json" hidden></div></div>
   <div><label class="lbl" for="sN">השם שלי בחתימת המייל</label><input class="inp" id="sN" value="${esc(S.sender)}"></div>
   <p class="credit">סורקון, פותח ע״י אבידן קוטאי</p>`);
   const sw=(id,k)=>$(id).onclick=()=>{S[k]=!S[k];saveS();$(id).setAttribute('aria-checked',S[k])};sw('sF','fileToo');sw('sS','sound');
-  $('sN').oninput=e=>{S.sender=e.target.value.trim();saveS()};$('sM').onclick=directDlg;
+  $('sN').oninput=e=>{S.sender=e.target.value.trim();saveS()};$('sM').onclick=directDlg;$('sC').onclick=()=>contactsDlg();
   if($('sD'))$('sD').onclick=async()=>{try{const h=await showDirectoryPicker({mode:'readwrite',id:'sorkon'});await kvSet('dir',h);dirH=h;toast(`הקבצים יישמרו בתיקייה "${h.name}"`);setDlg()}catch(e){if(e.name!=='AbortError')toast('לא ניתן להשתמש בתיקייה הזו. בחר אחרת',true)}};
   if($('sD0'))$('sD0').onclick=async()=>{await kvSet('dir',null);dirH=null;setDlg()};
-  $('sB').onclick=async()=>{const all=await dbAll();if(!all.length)return toast('אין עדיין מסמכים לגיבוי',true);toast('מכין גיבוי…');
+  $('sB').onclick=async()=>{const all=await dbAll();if(!all.length&&!contacts.length)return toast('אין עדיין מה לגבות',true);toast('מכין גיבוי…');
     const parts=['{"app":"sorkon","v":1,"docs":['];
     for(let i=0;i<all.length;i++){const{id,name,cat,created,updated,sent,pages,thumb}=all[i],o={id,name,cat,created,updated,sent,thumb:await b64(thumb),pages:[]};for(const p of pages)o.pages.push({out:await b64(p.out),ow:p.ow,oh:p.oh});parts.push((i?',':'')+JSON.stringify(o))}
-    parts.push(']}');download(new Blob(parts,{type:'application/json'}),`גיבוי סורקון ${dstr(Date.now())}.json`);toast(`הגיבוי ירד למחשב (${all.length} מסמכים)`)};
+    parts.push('],"contacts":'+JSON.stringify(contacts)+'}');download(new Blob(parts,{type:'application/json'}),`גיבוי סורקון ${dstr(Date.now())}.json`);toast(`הגיבוי ירד למחשב (${all.length} מסמכים)`)};
   $('sR').onclick=()=>$('sRf').click();
   $('sRf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
     try{const j=JSON.parse(await f.text());if(j.app!=='sorkon'||!Array.isArray(j.docs))throw 0;
@@ -880,7 +976,8 @@ async function setDlg(){
       for(const d of j.docs){const h=have.get(d.id);if(h&&(h.updated||0)>=(d.updated||0))continue;if(!/^[a-z0-9]+$/.test(d.id))throw 0;
         // הגיבוי מחזיק את הדף המוכן, ולכן הוא משמש גם כמקור
         await dbPut({...d,name:String(d.name),thumb:bl(d.thumb),pages:d.pages.map(p=>{const b=bl(p.out);return{id:uid(),orig:b,out:b,ow:+p.ow,oh:+p.oh,quad:null,filter:'orig',rot:0}})});n++}
-      await refresh();D.close();toast(n?`שוחזרו ${n} מסמכים`:'כל המסמכים שבגיבוי כבר נמצאים כאן')}
+      let k=0;if(Array.isArray(j.contacts)){k=mergeC(j.contacts.map(c=>({n:String(c.n),e:(c.e||[]).map(String),p:(c.p||[]).map(String)})));await saveC()}
+      await refresh();D.close();toast(n||k?`שוחזרו ${n} מסמכים ו־${k} אנשי קשר`:'כל מה שבגיבוי כבר נמצא כאן')}
     catch(x){console.error(x);toast('זה לא קובץ גיבוי תקין של סורקון',true)}};
 }
 $('bSet').onclick=setDlg;
@@ -893,7 +990,7 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')
 /* --- התחלה --- */
 (async()=>{
   drawAuto();drawCats();setMode('live');loop();startCam();
-  try{await refresh();const d=await kvGet('draft');if(d?.pages?.length&&!doc.pages.length){load(d,false);toast('המשכנו מהמסמך שלא נשמר')}}
+  try{contacts=await kvGet('contacts')||[];await refresh();const d=await kvGet('draft');if(d?.pages?.length&&!doc.pages.length){load(d,false);toast('המשכנו מהמסמך שלא נשמר')}}
   catch(e){console.error(e);toast('הדפדפן חוסם שמירה. אל תשתמש בגלישה פרטית',true)}
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
