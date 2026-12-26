@@ -133,7 +133,7 @@ img.res{background:#fff;box-shadow:7px 9px 0 #0A544E}
 /* archive */
 #archive{flex:1;display:flex;flex-direction:column;padding:16px 20px 0;min-height:0}
 .search{display:flex;gap:10px;align-items:center;margin-bottom:14px}
-.search .inp{max-width:430px}
+.search .inp{max-width:430px;min-width:0}#bDelAll{margin-inline-start:auto;white-space:nowrap;background:#fff;border:2px solid var(--coral);padding:7px 13px;min-height:42px;border-radius:10px}#bDelAll:hover{background:var(--coral);color:#fff}
 .folders{display:flex;gap:4px;flex:none;padding:0 14px;overflow-x:auto;scrollbar-width:none}
 .folders button{background:var(--c);color:var(--t,#fff);font:600 17px var(--head);padding:8px 18px 10px;border-radius:12px 12px 0 0;margin-top:7px;white-space:nowrap}
 .folders button[aria-selected=true]{margin-top:0;padding-bottom:17px}
@@ -305,7 +305,8 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
 </section>
 <section id="archive" hidden>
   <div class="search"><input class="inp" id="q" type="search" placeholder="חיפוש לפי שם או תאריך" aria-label="חיפוש">
-    <button class="link" id="bClearQ" hidden>נקה</button></div>
+    <button class="link" id="bClearQ" hidden>נקה</button>
+    <button class="link red" id="bDelAll" hidden><svg class="i"><use href="#trash"/></svg><span></span></button></div>
   <div class="folders" id="folders" role="tablist"></div>
   <div class="shelf" id="shelf"></div>
 </section>
@@ -458,7 +459,7 @@ function warp(srcCanvas,quad){
 function clean(c,mode){
   if(mode==='orig')return c;
   const w=c.width,h=c.height,x=c.getContext('2d',{willReadFrequently:true}),im=x.getImageData(0,0,w,h),d=im.data;
-  const B=Math.max(12,Math.round(Math.max(w,h)/55)),bw=Math.ceil(w/B),bh=Math.ceil(h/B);
+  const B=Math.max(10,Math.round(Math.max(w,h)/115)),bw=Math.ceil(w/B),bh=Math.ceil(h/B);
   const bg=[0,1,2].map(ch=>{
     let a=new Float32Array(bw*bh),top=0;const hs=new Uint32Array(256);
     for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){ // אחוזון 90 בכל משבצת
@@ -468,7 +469,7 @@ function clean(c,mode){
     const pass=f=>{const r=new Float32Array(bw*bh);for(let y=0;y<bh;y++)for(let X=0;X<bw;X++)r[y*bw+X]=f(X,y);a=r};
     const at=(X,y)=>a[Math.min(bh-1,Math.max(0,y))*bw+Math.min(bw-1,Math.max(0,X))];
     const nb=(X,y)=>{const r=[];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)r.push(at(X+j,y+i));return r};
-    pass((X,y)=>Math.max(...nb(X,y)));pass((X,y)=>nb(X,y).reduce((s,v)=>s+v)/9);pass((X,y)=>nb(X,y).reduce((s,v)=>s+v)/9);
+    /* סגירה: מוחקת כתב אבל שומרת על קצה חד של צל */for(let i=0;i<3;i++)pass((X,y)=>Math.max(...nb(X,y)));for(let i=0;i<3;i++)pass((X,y)=>Math.min(...nb(X,y)));pass((X,y)=>(nb(X,y).reduce((s,v)=>s+v)+at(X,y)*3)/12);
     const lo=top*.42;for(let i=0;i<a.length;i++)a[i]=Math.max(lo,a[i],20);return a});
   const lut=new Uint8ClampedArray(1200); // יחס*1000 -> ערך
   for(let i=0;i<1200;i++){const r=i/1000;lut[i]=mode==='bw'?255*Math.min(1,Math.max(0,(r-.58)/.2)):255*Math.pow(Math.min(1,Math.max(0,(r-.16)/.75)),1.08)}
@@ -687,7 +688,7 @@ function drawPages(){
   $('bNew').hidden=!n;drawSave()}
 function drawSave(){const ok=saved&&doc.pages.length;$('bSave').classList.toggle('ok',!!ok);$('bSave').innerHTML=ic(ok?'check':'save')+`<span>${ok?'המסמך נשמר':'שמור מסמך'}</span>`;$('name').placeholder=autoName(doc)}
 function drawCats(){$('cats').innerHTML=CATS.map(c=>`<button data-c="${c[0]}" style="--c:${c[2]}" aria-pressed="${doc.cat===c[0]}">${c[1]}</button>`).join('')}
-$('cats').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;doc.cat=S.cat=c;saveS();drawCats();doc.pages.length?dirty():drawSave()};
+$('cats').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;const auto=doc.name===autoName(doc);doc.cat=S.cat=c;if(auto){doc.name=autoName(doc);$('name').value=doc.name}saveS();drawCats();doc.pages.length?dirty():drawSave()};
 $('name').oninput=e=>{doc.name=e.target.value;if(doc.pages.length)dirty()};
 $('pages').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i==null)return;cur=+i;setMode('edit')};
 $('bShoot').onclick=()=>shoot();$('bMore').onclick=()=>setMode('live');
@@ -1072,14 +1073,23 @@ function contactsDlg(back){
 
 /* --- המסמכים שלי --- */
 async function refresh(){docs=(await dbAll()).sort((a,b)=>(b.updated||b.created)-(a.updated||a.created));$('cnt').textContent=docs.length;if(!$('archive').hidden)drawArch()}
+let delList=[];
 function drawArch(){
   const F=[['all','הכל','#2F2B8F'],...CATS.map(c=>[c[0],c[1],c[2]])],c=F.find(f=>f[0]===folder),q=$('q').value.trim().toLowerCase();$('bClearQ').hidden=!q;
   $('folders').innerHTML=F.map(f=>{const n=f[0]==='all'?docs.length:docs.filter(d=>d.cat===f[0]).length;return`<button role="tab" data-f="${f[0]}" aria-selected="${f[0]===folder}" style="--c:${f[2]}">${f[1]}<span>${n}</span></button>`}).join('');
   $('shelf').style.setProperty('--c',c[2]);
   const l=docs.filter(d=>(folder==='all'||d.cat===folder)&&(!q||(d.name+' '+catOf(d.cat)[1]+' '+dstr(d.created)).toLowerCase().includes(q)));
-  $('shelf').innerHTML=l.length?l.map(d=>`<article class="doc" data-id="${d.id}" style="--c:${catOf(d.cat)[2]}"><button class="th" data-a="open" aria-label="פתח את ${esc(d.name)}"><img src="${urlOf(d.thumb)}" alt="">${d.pages.length>1?`<i>${d.pages.length} דפים</i>`:''}${d.sent?'<em>נשלח</em>':''}</button><h3>${esc(d.name)}</h3><small>${dstr(d.updated||d.created,true)}</small>
+  $('bDelAll').hidden=!l.length;$('bDelAll').querySelector('span').textContent=q?'מחק את התוצאות':folder==='all'?'מחק הכל':'מחק את התיקייה';delList=l;
+  $('shelf').innerHTML=l.length?l.map(d=>`<article class="doc" data-id="${d.id}" style="--c:${catOf(d.cat)[2]}"><button class="th" data-a="open" aria-label="פתח את ${esc(d.name)}"><img src="${urlOf(d.thumb)}" alt="">${d.pages.length>1?`<i>${d.pages.length} דפים</i>`:''}${d.sent?'<em>נשלח</em>':''}</button><h3>${esc(d.name).replace(/(\d)-(?=\d)/g,'$1\u2011')}</h3><small>${dstr(d.updated||d.created,true)}</small>
    <div class="r"><button data-a="mail" title="שלח במייל" aria-label="שלח במייל">${ic('mail')}</button><button data-a="wa" title="שלח בוואטסאפ" aria-label="שלח בוואטסאפ">${ic('chat')}</button><button data-a="pdf" title="הורד PDF" aria-label="הורד PDF">${ic('down')}</button><button data-a="del" class="d" title="מחק" aria-label="מחק">${ic('trash')}</button></div></article>`).join('')
    :`<div class="none"><h2>${q?'לא נמצא מסמך כזה':'אין כאן מסמכים עדיין'}</h2><p>${q?'נסה מילה אחרת או תאריך כמו 26.12':'צלם מסמך ולחץ "שמור מסמך", והוא יופיע כאן.'}</p>${q?'':'<button class="btn" data-a="scan">'+ic('cam')+'צלם מסמך</button>'}</div>`}
+$('bDelAll').onclick=()=>{
+  const l=delList.slice(),n=l.length;if(!n)return;const what=n===1?'מסמך אחד':n+' מסמכים',where=$('q').value.trim()?'שמופיעים בחיפוש':folder==='all'?'מכל התיקיות':`מהתיקייה "${catOf(folder)[1]}"`;
+  const D=openDlg('מחיקת מסמכים',`<p>${n===1?'יימחק':'יימחקו'} <b>${what}</b> ${esc(where)}. אי אפשר לשחזר אחרי המחיקה.</p><p>קובצי PDF שכבר ירדו למחשב לא יימחקו.</p><div class="df"><button class="btn red" id="dY">מחק ${what}</button><button class="btn alt" id="dB">גבה קודם</button><button class="btn alt" id="dN">ביטול</button></div>`,'var(--coral)');
+  let armed=0;$('dN').onclick=()=>D.close();$('dB').onclick=backup;$('dN').focus();
+  $('dY').onclick=async()=>{if(!armed){armed=Date.now();$('dY').textContent='בטוח? לחץ שוב למחיקה';return}if(Date.now()-armed<500)return;$('dY').disabled=true;
+    try{const ids=new Set(l.map(d=>d.id));await tx('docs','readwrite',s=>{ids.forEach(i=>s.delete(i))});if(ids.has(doc.id)){const a=$('archive').hidden;load(blank(),true);if(!a)$('live').hidden=true}await refresh();D.close();toast(n===1?'המסמך נמחק':`${n} מסמכים נמחקו`)}
+    catch(e){console.error(e);await refresh().catch(()=>{});D.close();toast('המחיקה לא הצליחה. נסה שוב',true)}}};
 $('folders').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f){folder=f;drawArch()}};
 $('q').oninput=drawArch;$('bClearQ').onclick=()=>{$('q').value='';drawArch();$('q').focus()};
 $('shelf').onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='scan')return go('scan');
@@ -1093,6 +1103,10 @@ function go(s){const A=s==='archive';$('archive').hidden=!A;$('scan').hidden=A;$
 $('tScan').onclick=()=>{if(!$('archive').hidden)go('scan')};$('tArch').onclick=()=>{if($('archive').hidden){if(mode==='crop'||mode==='stick')setMode('edit');go('archive')}};
 
 /* --- הגדרות וגיבוי --- */
+async function backup(){const all=await dbAll();if(!all.length&&!contacts.length)return toast('אין עדיין מה לגבות',true);toast('מכין גיבוי…');
+    const parts=['{"app":"sorkon","v":1,"docs":['];
+    for(let i=0;i<all.length;i++){const{id,name,cat,created,updated,sent,pages,thumb}=all[i],o={id,name,cat,created,updated,sent,thumb:await b64(thumb),pages:[]};for(const p of pages)o.pages.push({out:await b64(p.out),ow:p.ow,oh:p.oh});parts.push((i?',':'')+JSON.stringify(o))}
+    parts.push('],"contacts":'+JSON.stringify(contacts)+'}');download(new Blob(parts,{type:'application/json'}),`גיבוי סורקון ${dstr(Date.now())}.json`);toast(`הגיבוי ירד למחשב (${all.length} מסמכים)`)}
 async function setDlg(){
   let dn='';try{dirH=dirH===undefined?await kvGet('dir'):dirH;dn=dirH?.name||''}catch(e){}
   const pick='showDirectoryPicker'in window;
@@ -1109,10 +1123,7 @@ async function setDlg(){
   $('sN').oninput=e=>{S.sender=e.target.value.trim();saveS()};$('sM').onclick=directDlg;$('sC').onclick=()=>contactsDlg();
   if($('sD'))$('sD').onclick=async()=>{try{const h=await showDirectoryPicker({mode:'readwrite',id:'sorkon'});await kvSet('dir',h);dirH=h;toast(`הקבצים יישמרו בתיקייה "${h.name}"`);setDlg()}catch(e){if(e.name!=='AbortError')toast('לא ניתן להשתמש בתיקייה הזו. בחר אחרת',true)}};
   if($('sD0'))$('sD0').onclick=async()=>{await kvSet('dir',null);dirH=null;setDlg()};
-  $('sB').onclick=async()=>{const all=await dbAll();if(!all.length&&!contacts.length)return toast('אין עדיין מה לגבות',true);toast('מכין גיבוי…');
-    const parts=['{"app":"sorkon","v":1,"docs":['];
-    for(let i=0;i<all.length;i++){const{id,name,cat,created,updated,sent,pages,thumb}=all[i],o={id,name,cat,created,updated,sent,thumb:await b64(thumb),pages:[]};for(const p of pages)o.pages.push({out:await b64(p.out),ow:p.ow,oh:p.oh});parts.push((i?',':'')+JSON.stringify(o))}
-    parts.push('],"contacts":'+JSON.stringify(contacts)+'}');download(new Blob(parts,{type:'application/json'}),`גיבוי סורקון ${dstr(Date.now())}.json`);toast(`הגיבוי ירד למחשב (${all.length} מסמכים)`)};
+  $('sB').onclick=backup;
   $('sR').onclick=()=>$('sRf').click();
   $('sRf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
     try{const j=JSON.parse(await f.text());if(j.app!=='sorkon'||!Array.isArray(j.docs))throw 0;
