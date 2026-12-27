@@ -221,7 +221,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
   .view{padding:8px}.shutter{min-height:58px;padding:8px 26px;font-size:20px}.shoot{padding:7px 8px 12px;gap:8px}
   .search{flex-wrap:wrap}.search .inp{flex:1 1 100%;max-width:none}.btn.xl{margin:0}.btn.xl~#bDelAll{margin-inline-start:auto}
   #archive{padding:10px 8px 0;min-height:75vh}.folders{padding:0 6px}
-  .shelf{grid-template-columns:1fr 1fr;padding:12px;gap:16px 12px}.doc .th{height:150px}.doc .r button{width:32px}
+  .shelf{grid-template-columns:1fr 1fr;padding:12px;gap:16px 12px}.doc .th{height:150px}.doc .r{gap:0}.doc .r button{width:33px}
 }
 @media(max-height:720px) and (min-width:861px){#scan{padding:10px 16px}.panel{gap:8px}.big{min-height:44px}.big.save{min-height:48px}.shutter{min-height:54px}.mini .link{padding:1px 6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -1139,7 +1139,15 @@ async function toComputer(d){
   const w=await(await dir.getFileHandle(n,{create:true})).createWritable();await w.write(b);await w.close();d.file=n;await dbPut(d);return `בתיקייה "${dir.name}"`}
 function download(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 async function pdfOf(d){download(await makePdf(d.pages,nameOf(d)),fileName(d,'pdf'));toast('ה־PDF ירד לתיקיית ההורדות')}
-async function printDoc(d){const p=$('print');p.innerHTML=d.pages.map(g=>`<div><img src="${urlOf(g.out)}"></div>`).join('');await Promise.all([...p.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));window.print()}
+const isIOS=isTouch&&!/Android/i.test(navigator.userAgent);
+/* באייפון: ה־PDF עובר לחלון השיתוף, ושם בוחרים "הדפס" (AirPrint) */
+async function printIOS(d){
+  const f=await asFile(d,false);if(!canShare(f))return false;
+  const go=()=>navigator.share({files:[f]});
+  if(S.printSeen)try{await go();return true}catch(e){if(e.name==='AbortError')return true}
+  const D=openDlg('הדפסה מהטלפון',`<div class="fileline">${ic('print-i')}<span>${esc(f.name)}</span></div><ol class="how"><li>ודא שהמדפסת דולקת, ושהטלפון באותו <bdi style="white-space:nowrap">Wi-Fi</bdi>.</li><li>לחץ כאן "המשך להדפסה".</li><li>ברשימה שנפתחת גלול למטה ובחר <b>הדפס</b>.</li><li>בחר את המדפסת, ולחץ <b>הדפס</b> למעלה.</li></ol><button class="btn" id="pGo">${ic('print-i')}המשך להדפסה</button>`);
+  $('pGo').onclick=async()=>{try{await go();S.printSeen=true;saveS();D.close()}catch(e){if(e.name!=='AbortError'){console.warn(e);toast('חלון ההדפסה לא נפתח. נסה שוב',true)}}};return true}
+async function printDoc(d){if(isIOS&&await printIOS(d))return;const p=$('print');p.innerHTML=d.pages.map(g=>`<div><img src="${urlOf(g.out)}"></div>`).join('');await Promise.all([...p.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));window.print()}
 
 $('bPdf').onclick=()=>pdfOf(doc);$('bPrint').onclick=()=>printDoc(doc);$('bMail').onclick=()=>mailDlg(doc);$('bWa').onclick=()=>waDlg(doc);
 
@@ -1408,7 +1416,7 @@ function drawArch(){
   const l=docs.filter(d=>(folder==='all'||d.cat===folder)&&(!q||hay(d).includes(q)));
   $('bDelAll').hidden=!l.length;$('bDelAll').querySelector('span').textContent=q?'מחק את התוצאות':folder==='all'?'מחק הכל':'מחק את התיקייה';delList=l;
   $('shelf').innerHTML=l.length?l.map(d=>`<article class="doc" data-id="${d.id}" style="--c:${catOf(d.cat)[2]}"><button class="th" data-a="open" aria-label="פתח את ${esc(d.name)}"><img src="${urlOf(d.thumb)}" alt="">${d.pages.length>1?`<i>${d.pages.length} דפים</i>`:''}${d.sent?'<em>נשלח</em>':''}</button><h3>${esc(d.name).replace(/(\d)-(?=\d)/g,'$1\u2011')}</h3>${(d.sup||d.num)&&![d.sup,d.num].filter(Boolean).every(v=>d.name.includes(v.trim()))?`<p class="inf">${esc([d.sup,d.num].filter(Boolean).join(', '))}</p>`:''}${d.note?`<p class="nt">${esc(d.note)}</p>`:''}<small>${dstr(d.updated||d.created,true)}</small>
-   <div class="r"><button data-a="mail" title="שלח במייל" aria-label="שלח במייל">${ic('mail')}</button><button data-a="wa" title="שלח בוואטסאפ" aria-label="שלח בוואטסאפ">${ic('chat')}</button><button data-a="pdf" title="הורד PDF" aria-label="הורד PDF">${ic('down')}</button><button data-a="del" class="d" title="מחק" aria-label="מחק">${ic('trash')}</button></div></article>`).join('')
+   <div class="r"><button data-a="mail" title="שלח במייל" aria-label="שלח במייל">${ic('mail')}</button><button data-a="wa" title="שלח בוואטסאפ" aria-label="שלח בוואטסאפ">${ic('chat')}</button><button data-a="print" title="הדפס" aria-label="הדפס">${ic('print-i')}</button><button data-a="pdf" title="הורד PDF" aria-label="הורד PDF">${ic('down')}</button><button data-a="del" class="d" title="מחק" aria-label="מחק">${ic('trash')}</button></div></article>`).join('')
    :`<div class="none"><h2>${q?'לא נמצא מסמך כזה':'אין כאן מסמכים עדיין'}</h2><p>${q?'נסה מילה אחרת או תאריך כמו 26.12':'צלם מסמך ולחץ "שמור מסמך", והוא יופיע כאן.'}</p>${q?'':'<button class="btn" data-a="scan">'+ic('cam')+'צלם מסמך</button>'}</div>`}
 $('bDelAll').onclick=()=>{
   const l=delList.slice(),n=l.length;if(!n)return;const what=n===1?'מסמך אחד':n+' מסמכים',where=$('q').value.trim()?'שמופיעים בחיפוש':folder==='all'?'מכל התיקיות':`מהתיקייה "${catOf(folder)[1]}"`;
@@ -1460,7 +1468,7 @@ $('q').oninput=drawArch;$('bClearQ').onclick=()=>{$('q').value='';drawArch();$('
 $('shelf').onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='scan')return go('scan');
   let d=docs.find(x=>x.id===e.target.closest('[data-id]').dataset.id);if(!d)return;
   if(a==='open'){if(doc.id===d.id)return go('scan');if(!await okToLeave())return;load(structuredClone(d),true);return go('scan')}
-  if(a==='mail')return mailDlg(d);if(a==='wa')return waDlg(d);if(a==='pdf')return pdfOf(d);
+  if(a==='mail')return mailDlg(d);if(a==='wa')return waDlg(d);if(a==='pdf')return pdfOf(d);if(a==='print')return printDoc(d);
   if(await ask('מחיקת מסמך',`למחוק את "${d.name}"? אי אפשר לשחזר אחרי המחיקה.`,[['y','מחק','red'],['n','ביטול','alt']])==='y'){
     try{await dbDel(d.id);if(doc.id===d.id)load(blank(),true);await refresh();toast('המסמך נמחק')}catch(x){toast('המחיקה לא הצליחה. נסה שוב',true)}}};
 function go(s){const A=s==='archive';scrollTo(0,0);$('archive').hidden=!A;$('scan').hidden=A;$('tArch').setAttribute('aria-selected',A);$('tScan').setAttribute('aria-selected',!A);
