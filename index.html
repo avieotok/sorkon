@@ -200,6 +200,7 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
 .dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dates input{min-width:0;padding:8px 6px;-webkit-appearance:none;appearance:none}.sum{font:600 19px var(--head)}
 .live{display:inline-flex;align-items:center;gap:9px;font:600 18px var(--head);color:var(--wa)}.live::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--wa);animation:pu 1.6s infinite}@keyframes pu{50%{opacity:.25}}
 .msg .fold{background:var(--sky);border-radius:9px;padding:7px 12px;font-weight:700;overflow-wrap:anywhere}
+.cmd{display:block;direction:ltr;text-align:left;background:var(--ink);color:#fff;border-radius:9px;padding:11px 13px;font:14px/1.5 Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
 .credit{text-align:center;color:var(--muted);font-weight:600;padding-top:6px}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:12px 22px;border-radius:12px;z-index:9;max-width:calc(100vw - 30px);text-align:center;border:0;margin:0;right:auto;top:auto}
 #toast.bad{background:var(--coral)}
@@ -317,9 +318,9 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
         <p id="fTip"></p><label class="rng" id="fMan" hidden><b>פוקוס</b><input type="range" id="fR"></label><button class="link" id="fAuto" hidden>פוקוס אוטומטי</button><small id="fRes"></small></div>
       <div class="status" id="status" hidden></div>
       <div class="flash" id="flash"></div>
-      <div class="busy" id="busy" hidden>מעבד את הדף…</div>
+      <div class="busy" id="busy" hidden><span id="busyT">מעבד את הדף…</span></div>
     </div>
-    <div class="shoot" id="shLive"><button class="shutter" id="bShoot" title="אפשר גם במקש הרווח"><svg class="i"><use href="#cam"/></svg><span>צלם מסמך</span></button><button class="shutter" id="bPhone" hidden><svg class="i"><use href="#cam"/></svg>צלם מסמך</button><input type="file" id="fPhone" accept="image/*" capture="environment" hidden></div>
+    <div class="shoot" id="shLive"><button class="shutter" id="bShoot" title="אפשר גם במקש הרווח"><svg class="i"><use href="#cam"/></svg><span>צלם מסמך</span></button><button class="shutter" id="bPhone" hidden><svg class="i"><use href="#cam"/></svg>צלם מסמך</button><button class="shutter" id="bScan" hidden><svg class="i"><use href="#scanner"/></svg><span>סרוק</span></button><input type="file" id="fPhone" accept="image/*" capture="environment" hidden></div>
     <div class="shoot" id="shEdit" hidden><button class="shutter" id="bMore"><svg class="i"><use href="#plus"/></svg><span>עוד דף</span></button></div>
     <div class="shoot" id="shCrop" hidden>
       <button class="shutter" id="bCropOk"><svg class="i"><use href="#check"/></svg>אישור</button>
@@ -617,7 +618,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 /* --- הגדרות --- */
 const SHARP=['ללא','רגיל','חזק','מקסימום'];
-const DEF={src:'cam',model:'',sharp:3,cam:'',camRot:{},auto:false,filter:'color',cat:'משלוח',fileToo:true,sound:true,sender:'',mails:[],phones:[],mailVia:'gmail',waVia:'web',url:'',key:''};
+const DEF={src:'cam',direct:false,scanGray:false,model:'',sharp:3,cam:'',camRot:{},auto:false,filter:'color',cat:'משלוח',fileToo:true,sound:true,sender:'',mails:[],phones:[],mailVia:'gmail',waVia:'web',url:'',key:''};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('sorkon')||'{}')}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('sorkon',JSON.stringify(S))}catch(e){}};
 
@@ -815,7 +816,7 @@ async function redo(p){$('busy').hidden=false;await new Promise(r=>setTimeout(r,
 function setMode(m){
   mode=m;const L=m==='live',E=m==='edit',C=m==='crop',K=m==='stick';
   $('panel').hidden=K;$('stickP').hidden=$('barStick').hidden=$('shStick').hidden=$('stc').hidden=!K;
-  $('barLive').hidden=!L;$('shLive').hidden=!L||S.src==='scan';$('barEdit').hidden=$('shEdit').hidden=!E;$('barCrop').hidden=$('shCrop').hidden=!C;
+  $('barLive').hidden=!L;$('shLive').hidden=!L||(S.src==='scan'&&!S.direct);$('barEdit').hidden=$('shEdit').hidden=!E;$('barCrop').hidden=$('shCrop').hidden=!C;
   $('live').hidden=!L||!stream;$('camMsg').hidden=!L||!!stream;$('res').hidden=!E;$('cropc').hidden=!C;if(!L)$('status').hidden=true;
   if(L){autoArmed=!S.auto||!doc.pages.length;steadyQ=null;cur=-1}
   if(!E)$('view').classList.remove('zoom');if(!L){$('focus').hidden=true;$('bFocus').setAttribute('aria-pressed',false)}
@@ -846,7 +847,7 @@ $('name').oninput=e=>{doc.name=e.target.value;if(doc.pages.length)dirty()};
 $('pages').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i==null)return;cur=+i;setMode('edit')};
 $('bShoot').onclick=()=>shoot();
 if(isTouch){$('bPhone').hidden=false;$('bShoot').hidden=true;$('bPhone').onclick=()=>$('fPhone').click()} // בטלפון: מצלמת הטלפון באיכות מלאה
-$('fPhone').onchange=e=>$('file').onchange(e);$('bMore').onclick=()=>setMode('live');
+$('fPhone').onchange=e=>$('file').onchange(e);$('bMore').onclick=()=>{setMode('live');if(S.src==='scan'&&S.direct)hScan()};
 $('bRot').onclick=()=>{const p=doc.pages[cur];if(p){p.rot=(p.rot+90)%360;p.st?.forEach(k=>{[k.x,k.y]=[1-k.y,k.x]});redo(p)}};
 $('bMove').onclick=()=>{if(cur<1)return;const a=doc.pages;[a[cur-1],a[cur]]=[a[cur],a[cur-1]];cur--;dirty();drawPages();showCur()};
 $('bDel').onclick=async()=>{if(await ask('מחיקת דף',`למחוק את דף ${cur+1}?`,[['y','מחק דף','red'],['n','ביטול','alt']])!=='y')return;
@@ -881,7 +882,7 @@ const scOk=()=>'showDirectoryPicker'in window;
 async function scHandle(){if(scH===undefined)scH=await kvGet('scanDir').catch(()=>null)||null;return scH}
 async function scFiles(){const o=[];for await(const h of scH.values())if(h.kind==='file'&&/\.(jpe?g|png|bmp|webp|pdf|tiff?)$/i.test(h.name)&&!/^[.~]/.test(h.name))try{const f=await h.getFile();o.push({f,h,k:f.name+'|'+f.size+'|'+f.lastModified})}catch(e){}return o}
 async function scanPanel(){
-  if(S.src!=='scan')return;const m=$('camMsg');$('live').hidden=$('status').hidden=true;m.hidden=mode!=='live';drawSrc();
+  if(S.src!=='scan')return;const m=$('camMsg');$('live').hidden=$('status').hidden=true;m.hidden=mode!=='live';drawSrc();if(S.direct)return hPanel();
   const h=await scHandle();let st='none';if(!scOk())st='no';else if(h)try{st=await h.queryPermission({mode:'read'})==='granted'?'on':'ask'}catch(e){st='ask'}
   if(st==='on'&&!scSeen)try{scSeen=new Set((await scFiles()).map(x=>x.k))}catch(e){console.error(e);st='lost'}
   scState=st;const back='<button class="btn alt" id="pCam">חזור למצלמה</button>';
@@ -889,8 +890,8 @@ async function scanPanel(){
    :st==='none'?`<h2>חיבור הסורק</h2><p>הגדרה חד־פעמית של כמה דקות. אחריה כל סריקה נכנסת לכאן לבד.</p><div class="row"><button class="btn" id="pSet">התחל הגדרה</button>${back}</div>`
    :st==='on'?`<p class="live">מחכה לסריקה</p><h2>${esc(S.model||'הסורק')} מחובר</h2><p>סרוק ב־${SOFT[softOf(S.model)][0]}. הדף יופיע כאן לבד.</p><p class="fold">תיקייה: ${esc(h.name)}</p><div class="row"><button class="btn" id="pLast">הבא את הסריקה האחרונה</button><button class="btn alt" id="pSet">הגדרות סורק</button>${back}</div>`
    :`<h2>${st==='lost'?'התיקייה לא נמצאה':'צריך לאשר שוב את התיקייה'}</h2><p>${st==='lost'?'ייתכן שהיא נמחקה או הועברה. בחר אותה מחדש.':'לחץ "המשך", ואז "אפשר". אם מוצע "אפשר בכל ביקור", בחר בו.'}</p><div class="row">${st==='lost'?'':'<button class="btn" id="pAsk">המשך</button>'}<button class="btn alt" id="pSet">הגדרות סורק</button>${back}</div>`;
-  const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};on('pCam',()=>setSrc('cam'));on('pSet',scanDlg);on('pAsk',async()=>{try{await h.requestPermission({mode:'read'})}catch(e){}scanPanel()});on('pLast',scLast)}
-function drawSrc(){const sc=S.src==='scan';$('bScanner').setAttribute('aria-pressed',sc);for(const i of['bRotCam','bAuto','bFocus'])$(i).hidden=sc;if(sc)$('camSel').hidden=true;$('shLive').hidden=mode!=='live'||sc}
+  const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};on('pCam',()=>setSrc('cam'));on('pSet',isMac&&st==='none'?helperDlg:scanDlg);on('pAsk',async()=>{try{await h.requestPermission({mode:'read'})}catch(e){}scanPanel()});on('pLast',scLast)}
+function drawSrc(){const sc=S.src==='scan';$('bScanner').setAttribute('aria-pressed',sc);for(const i of['bRotCam','bAuto','bFocus'])$(i).hidden=sc;if(sc)$('camSel').hidden=true;$('shLive').hidden=mode!=='live'||(sc&&!S.direct);$('bScan').hidden=!(sc&&S.direct);$('bShoot').hidden=sc||isTouch}
 function setSrc(v){S.src=v;saveS();drawSrc();$('focus').hidden=true;startCam()}
 $('bScanner').onclick=()=>setSrc(S.src==='scan'?'cam':'scan');
 const scWait=()=>$('scan').hidden||$('dlg').open||mode==='crop'||mode==='stick'||!$('busy').hidden||shooting;
@@ -911,17 +912,61 @@ async function scPoll(){
   catch(e){console.error(e);scSeen=null;if(mode==='live')scanPanel();else scState='lost'}finally{scBusy=false}}
 setInterval(scPoll,1200);addEventListener('focus',scPoll);
 async function scLast(){try{const l=(await scFiles()).sort((a,b)=>b.f.lastModified-a.f.lastModified);if(!l.length)return toast('התיקייה ריקה. בדוק שתוכנת הסריקה שומרת בה',true);await scTake([l[0]]);scSeen.add(l[0].k)}catch(e){console.error(e);toast('הקובץ לא נפתח. סרוק שוב ב־JPEG או PDF',true)}}
+/* --- סריקה ישירה מהאפליקציה: עוזר קטן שרץ על ה־Mac ומדבר עם המדפסת --- */
+const HLP='http://127.0.0.1:47170';let hBusy=false,hStop=false,hInfo=null;
+const HERR={down:['העוזר לא עונה','פתח את סורקון ב־Chrome במחשב שבו התקנת אותו. אם Chrome שואל על גישה למכשירים או ליישומים במחשב, לחץ "אפשר".'],
+ blocked:['ה־Mac חוסם את הגישה למדפסת','פתח הגדרות המערכת, ואז פרטיות ואבטחה, ואז רשת מקומית. הפעל את Python, וחזור ולחץ "נסה שוב".'],
+ notfound:['המדפסת לא נמצאה','בדוק שהמדפסת דולקת ומחוברת לאותו Wi־Fi, חכה חצי דקה ונסה שוב.'],offline:['המדפסת לא עונה','בדוק שהמדפסת דולקת ומחוברת לאותו Wi־Fi, ונסה שוב.'],
+ noscan:['המדפסת לא מאפשרת סריקה ברשת','בדוק בהגדרות המדפסת שהסריקה מהמחשב מופעלת, או סרוק דרך התיקייה.'],busy:['המדפסת עסוקה','חכה שתסיים את הפעולה הנוכחית ונסה שוב.'],
+ jam:['יש בעיה במזין הדפים','בדוק שאין דף תקוע ושהמכסה סגור, ונסה שוב.'],stopped:['המדפסת עצרה','בדוק אם יש הודעה על המסך של המדפסת, ונסה שוב.'],badhost:['הכתובת לא תקינה','רשום כתובת כמו 192.168.1.25']};
+const herr=c=>HERR[c]||['הסריקה לא הצליחה','ודא שהמדפסת דולקת ופנויה, ונסה שוב.'];
+async function hl(p,body){let r;try{r=await fetch(HLP+p,body?{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)}:{cache:'no-store'})}catch(e){throw Error('down')}
+  if(r.status===204)return null;if((r.headers.get('Content-Type')||'').startsWith('image/'))return r.blob();let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Error(j.error||'failed');return j}
+async function hPanel(fresh,host){
+  const m=$('camMsg'),alive=()=>S.src==='scan'&&S.direct;scState='direct';$('bScan').disabled=true;drawSrc();const back='<button class="btn alt" id="hOth">הגדרות סורק</button><button class="btn alt" id="hCam">חזור למצלמה</button>';
+  const on=(i,f)=>{const b=$(i);if(b)b.onclick=f},wire=()=>{on('hCam',()=>setSrc('cam'));on('hOth',helperDlg);on('hTry',()=>hPanel(true))};
+  if(!hInfo||fresh||host){m.innerHTML=`<h2>מחפש את המדפסת</h2><p>זה לוקח כמה שניות.</p><div class="row">${back}</div>`;wire()}
+  try{hInfo=await hl('/scanner',{fresh:!!fresh,host:host||''})}
+  catch(e){if(!alive())return;hInfo=null;const t=herr(e.message);m.innerHTML=`<h2>${t[0]}</h2><p>${t[1]}</p>${/notfound|offline|badhost/.test(e.message)?'<p><label class="lbl" for="hIp">או רשום את כתובת ה־IP של המדפסת</label><input class="inp" id="hIp" dir="ltr" placeholder="192.168.1.25"></p>':''}<div class="row"><button class="btn" id="hTry">נסה שוב</button>${back}</div>`;wire();on('hTry',()=>hPanel(true,$('hIp')?.value.trim()));return}
+  if(!alive())return;if(!hBusy)$('bScan').disabled=false;
+  m.innerHTML=`<p class="live">מוכן לסריקה</p><h2 dir="auto">${esc(hInfo.name)}</h2><p>${hInfo.adf?(hInfo.loaded?'יש דפים במזין. כולם ייסרקו למסמך אחד.':'הנח דף על הזכוכית, או כמה דפים במזין, ולחץ "סרוק".'):'הנח דף על הזכוכית, עם הכתב למטה, ולחץ "סרוק".'}</p><div class="seg" id="hCol" style="margin-bottom:14px"><button data-g="">צבע</button><button data-g="1">אפור</button></div><div class="row">${back}</div>`;wire();
+  const col=()=>m.querySelectorAll('#hCol button').forEach(b=>b.setAttribute('aria-pressed',!!b.dataset.g===!!S.scanGray));col();$('hCol').onclick=e=>{const b=e.target.closest('button');if(b){S.scanGray=!!b.dataset.g;saveS();col()}}}
+async function hScan(){
+  if(hBusy){hStop=true;$('busyT').textContent='עוצר…';hl('/cancel',{}).catch(()=>{});return}
+  if(saved&&doc.pages.length)load(blank(),true);hBusy=true;hStop=false;const d=doc;let n=0,err='';const lab=t=>$('bScan').querySelector('span').textContent=t;
+  lab('עצור');$('bScan').disabled=false;$('busy').hidden=false;$('busyT').textContent='סורק…';
+  try{const{id}=await hl('/scan',{color:!S.scanGray,dpi:300});
+    for(;;){const b=await hl('/next?id='+id);if(!b||hStop)break;if(doc!==d){hl('/cancel',{}).catch(()=>{});break}
+      await addScan(await blobCanvas(b));n++;$('busy').hidden=false;$('busyT').textContent=n===1?'דף אחד נסרק…':n+' דפים נסרקו…'}}
+  catch(e){console.warn(e);err=e.message}
+  finally{hBusy=false;$('busy').hidden=true;$('busyT').textContent='מעבד את הדף…';lab('סרוק')}
+  if(doc!==d)return;if(n){setMode('edit');click()}
+  if(err&&!hStop){const t=herr(err);toast((n?`נקלטו ${n} דפים, ואז: `:'')+t[0]+'. '+t[1],true)}else if(n)toast(n===1?'הדף נסרק':`נסרקו ${n} דפים`);
+  if(!n&&mode==='live')hPanel()}
+$('bScan').onclick=()=>hScan();
+const hCmd=()=>'curl -fsSL https://avieotok.github.io/sorkon/mac.sh | bash';
+function helperDlg(){
+  const D=openDlg('סריקה ישר מסורקון',`<p>מתקינים פעם אחת עוזר קטן על ה־Mac. אחר כך לוחצים "סרוק" כאן, והמדפסת סורקת.</p>
+   <ol class="how"><li>לחץ "העתק שורה".</li><li>לחץ <kbd>⌘ רווח</kbd>, הקלד <b>Terminal</b> ולחץ Enter.</li><li>בחלון שנפתח לחץ <kbd>⌘ V</kbd> ואז Enter.</li><li>אם ה־Mac שואל על גישה לרשת המקומית, אשר.</li><li>חכה שיופיע ✅ מוכן.</li><li>חזור לכאן ולחץ "בדוק חיבור". אם Chrome שואל, לחץ "אפשר".</li></ol>
+   <code class="cmd">${hCmd()}</code><button class="btn" id="hCp">העתק שורה</button><p class="err" id="hE" hidden></p>
+   <div class="df"><button class="btn wa" id="hOk">בדוק חיבור</button><button class="btn alt" id="hDir">בלי התקנה, דרך תיקייה</button></div>`);
+  $('hCp').onclick=async()=>{try{await navigator.clipboard.writeText(hCmd());toast('השורה הועתקה')}catch(e){toast('סמן את השורה והעתק אותה ידנית',true)}};
+  $('hDir').onclick=()=>{S.direct=false;saveS();scanDlg()};
+  $('hOk').onclick=async()=>{const b=$('hOk'),E=$('hE');b.disabled=true;E.hidden=true;
+    try{const p=await hl('/ping');if(p.app!=='sorkon')throw Error('down');S.direct=true;S.src='scan';hInfo=null;saveS();D.close();stopCam();setMode('live');hPanel()}
+    catch(e){if(b.isConnected){b.disabled=false;E.hidden=false;E.textContent='העוזר לא עונה עדיין. ודא שהופיע "מוכן" ב־Terminal, ושלחצת "אפשר" ב־Chrome.'}}}}
 function scanDlg(){
   if(!S.model&&isMac){S.model=HPS[0];saveS()}
   const D=openDlg('חיבור סורק',`<div><label class="lbl" for="kM">הדגם שלך (רשום על הסורק)</label><select class="inp" id="kM"><option value="">לא יודע / לא ברשימה</option>${SCANNERS.map(g=>`<optgroup label="${g[0]}">${g[2].map(m=>`<option${m===S.model?' selected':''}>${m}</option>`).join('')}</optgroup>`).join('')}</select></div>
    <div><b>שלב 1: בחירת תיקייה</b><p>לחץ על הכפתור, היכנס ל"מסמכים", צור תיקייה חדשה בשם <b>סורקון</b> ובחר אותה.</p></div>
    <button class="btn" id="kDir">${ic('folder')}<span></span></button>
    <div><b>שלב 2: בתוכנת הסריקה</b></div><ol class="how" id="kHow"></ol>
-   <div class="df"><button class="btn alt" id="kFin">סיימתי</button></div>`);
+   <div class="df"><button class="btn alt" id="kFin">סיימתי</button>${isMac?'<button class="btn alt" id="kDirect">סריקה ישר מהאפליקציה</button>':''}</div>`);
+  if($('kDirect'))$('kDirect').onclick=helperDlg;
   const draw=async()=>{const h=await scHandle();if(!$('kHow'))return;$('kHow').innerHTML=SOFT[softOf(S.model)][1].map(t=>`<li>${t}</li>`).join('')+(scHint[softOf(S.model)]?`<li>${scHint[softOf(S.model)]}</li>`:'');$('kDir').querySelector('span').textContent=h?`תיקייה: ${h.name}. לחץ להחלפה`:'בחר תיקייה'};draw();
   $('kM').onchange=e=>{S.model=e.target.value;saveS();draw()};
   $('kDir').onclick=async()=>{if(!scOk())return toast('צריך לפתוח את סורקון ב־Chrome או Edge במחשב',true);
-    try{const h=await showDirectoryPicker({mode:'read',id:'sorkonscan',startIn:'documents'});scH=h;scSeen=null;scPend.clear();await kvSet('scanDir',h);S.src='scan';saveS();stopCam();draw();scanPanel();toast(`התיקייה "${h.name}" מחוברת`)}catch(e){if(e.name!=='AbortError'){console.error(e);toast('אי אפשר להשתמש בתיקייה הזו. צור תיקייה בשם סורקון בתוך "מסמכים"',true)}}};
+    try{const h=await showDirectoryPicker({mode:'read',id:'sorkonscan',startIn:'documents'});S.direct=false;scH=h;scSeen=null;scPend.clear();await kvSet('scanDir',h);S.src='scan';saveS();stopCam();draw();scanPanel();toast(`התיקייה "${h.name}" מחוברת`)}catch(e){if(e.name!=='AbortError'){console.error(e);toast('אי אפשר להשתמש בתיקייה הזו. צור תיקייה בשם סורקון בתוך "מסמכים"',true)}}};
   $('kFin').onclick=async()=>{D.close();if(await scHandle()&&S.src!=='scan')setSrc('scan');else if(S.src==='scan')scanPanel()}}
 
 /* --- תיקון פינות --- */
@@ -1382,7 +1427,7 @@ async function setDlg(){
   <div><label class="lbl" for="sN">השם שלי בחתימת המייל</label><input class="inp" id="sN" value="${esc(S.sender)}"></div>
   <p class="credit">סורקון, פותח ע״י אבידן קוטאי</p>`);
   const sw=(id,k)=>$(id).onclick=()=>{S[k]=!S[k];saveS();$(id).setAttribute('aria-checked',S[k])};sw('sF','fileToo');sw('sS','sound');
-  $('sN').oninput=e=>{S.sender=e.target.value.trim();saveS()};$('sM').onclick=directDlg;$('sC').onclick=()=>contactsDlg();$('sSc').onclick=()=>scanDlg();
+  $('sN').oninput=e=>{S.sender=e.target.value.trim();saveS()};$('sM').onclick=directDlg;$('sC').onclick=()=>contactsDlg();$('sSc').onclick=()=>isMac?helperDlg():scanDlg();
   if($('sD'))$('sD').onclick=async()=>{try{const h=await showDirectoryPicker({mode:'readwrite',id:'sorkon'});await kvSet('dir',h);dirH=h;toast(`הקבצים יישמרו בתיקייה "${h.name}"`);setDlg()}catch(e){if(e.name!=='AbortError')toast('לא ניתן להשתמש בתיקייה הזו. בחר אחרת',true)}};
   if($('sD0'))$('sD0').onclick=async()=>{await kvSet('dir',null);dirH=null;setDlg()};
   $('sB').onclick=backup;
