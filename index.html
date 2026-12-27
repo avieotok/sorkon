@@ -201,6 +201,8 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
 .live{display:inline-flex;align-items:center;gap:9px;font:600 18px var(--head);color:var(--wa)}.live::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--wa);animation:pu 1.6s infinite}@keyframes pu{50%{opacity:.25}}
 .msg .fold{background:var(--sky);border-radius:9px;padding:7px 12px;font-weight:700;overflow-wrap:anywhere}
 .cmd{display:block;direction:ltr;text-align:left;background:var(--ink);color:#fff;border-radius:9px;padding:11px 13px;font:14px/1.5 Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
+.qr{width:min(100%,430px);align-self:center;image-rendering:pixelated;border-radius:8px}.qrv{background:#000;border-radius:12px;overflow:hidden;aspect-ratio:1}.qrv video{width:100%;height:100%;object-fit:cover;display:block}
+details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0 8px}details .df{margin-top:8px}
 .credit{text-align:center;color:var(--muted);font-weight:600;padding-top:6px}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:12px 22px;border-radius:12px;z-index:9;max-width:calc(100vw - 30px);text-align:center;border:0;margin:0;right:auto;top:auto}
 #toast.bad{background:var(--coral)}
@@ -651,13 +653,13 @@ function dirty(){saved=false;drawSave();clearTimeout(draftT);draftT=setTimeout(p
 const putDraft=()=>{clearTimeout(draftT);return kvSet('draft',doc.pages.length&&!saved?doc:null).catch(()=>{})};
 
 /* --- חלונות --- */
-let dlgDone=null;
+let dlgDone=null,dlgSkip=0;
 function openDlg(title,html,color){
-  const d=$('dlg');if(d.open){dlgDone=null;d.close()}
+  const d=$('dlg');if(d.open){dlgDone=null;dlgSkip++;d.close()}
   d.style.setProperty('--dc',color||'var(--indigo)');
   d.innerHTML=`<div class="dh"><h2>${esc(title)}</h2><button data-x aria-label="סגור">${ic('x')}</button></div><div class="db">${html}</div>`;
   d.querySelector('[data-x]').onclick=()=>d.close();d.showModal();return d}
-$('dlg').addEventListener('close',()=>{const f=dlgDone;dlgDone=null;f&&f()});
+$('dlg').addEventListener('close',()=>{if(dlgSkip){dlgSkip--;return}const f=dlgDone;dlgDone=null;f&&f()});
 function ask(title,text,btns){return new Promise(r=>{
   const d=openDlg(title,`<p>${esc(text)}</p><div class="df">${btns.map(b=>`<button class="btn ${b[2]||''}" data-v="${b[0]}">${esc(b[1])}</button>`).join('')}</div>`);
   let v=null;dlgDone=()=>r(v);d.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{v=b.dataset.v;d.close()})})}
@@ -1348,24 +1350,52 @@ async function movePack(){const u=new TextEncoder().encode(JSON.stringify({u:S.u
 async function moveRead(t){t=t.replace(/[\s\u200b-\u200f\u202a-\u202e]/g,'');const o=t.match(/SRK1\.[A-Za-z0-9+/=]+/),m=t.match(/SRK([23])\.([A-Za-z0-9+/=]+)\./);
   if(m){let u=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));if(m[1]==='2')u=await pipe(u,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(u))}
   const c=o&&readCode(o[0]);if(c)return{u:c.u,k:c.k,c:[]};throw Error('code')}
+/* קליטה. מחזיר הודעת הצלחה, או זורק שגיאה עם הסבר */
+async function moveTake(text){
+  let j;try{j=await moveRead(text)}catch(e){throw Error('הקוד לא שלם. העתק שוב את הכל מהמכשיר השני.')}
+  let n=0,mail='';if(Array.isArray(j.c)&&j.c.length){n=mergeC(j.c.map(c=>({n:String(c[0]),e:(c[1]||[]).map(String).filter(m=>mailRe.test(m)),p:(c[2]||[]).map(String)})));await saveC()}
+  if(j.s&&!S.sender)S.sender=String(j.s).slice(0,80);
+  if(gasRe.test(j.u||'')&&/^[0-9a-f]{20,}$/.test(j.k||'')){const old=[S.url,S.key];S.url=j.u;S.key=j.k;try{const r=await gas({ping:true});if(!r.ok)throw Error(r.error);mail='ok'}catch(e){console.warn(e);[S.url,S.key]=old;mail='bad'}}saveS();
+  const c=j.c?.length?(n?`${n} אנשי קשר נוספו`:'אנשי הקשר כבר כאן'):'';
+  if(mail==='bad')throw Error((c?c+'. ':'')+'המייל לא חובר. בדוק את האינטרנט ונסה שוב.');
+  return[c,mail?'המייל מחובר':''].filter(Boolean).join(', ')||'ההעברה הושלמה'}
+const libs={};const lib=u=>libs[u]||(libs[u]=new Promise((r,j)=>{const e=document.createElement('script');e.src=u;e.onload=r;e.onerror=()=>{delete libs[u];j(Error(u))};document.head.append(e)}));
+/* מהמסך לטלפון: סדרת קודי QR מתחלפת, והטלפון אוסף אותם */
+const QN=460;
+const qrParts=t=>{const id=Math.random().toString(36).slice(2,6),n=Math.ceil(t.length/QN);return[...Array(n).keys()].map(i=>`SQ|${id}|${i}|${n}|`+t.slice(i*QN,i*QN+QN))};
+function qrDraw(c,t){const q=qrcode(0,'L');q.addData(t,'Byte');q.make();const n=q.getModuleCount(),k=Math.max(3,Math.floor(760/(n+8))),x=c.getContext('2d');c.width=c.height=k*(n+8);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';for(let r=0;r<n;r++)for(let i=0;i<n;i++)if(q.isDark(r,i))x.fillRect((i+4)*k,(r+4)*k,k,k)}
+async function qrShow(){
+  const t=await movePack();try{await lib('qrgen.min.js')}catch(e){return toast('אין חיבור לאינטרנט. נסה שוב',true)}
+  const P=qrParts(t),D=openDlg('כוון לכאן את הטלפון',`<canvas class="qr" id="qC"></canvas><ol class="how"><li>בטלפון פתח את סורקון, ואז הגדרות.</li><li>בשורה "העברה בין מחשב לטלפון" לחץ "פתח".</li><li>לחץ "קבל מהמסך" וכוון את הטלפון לריבוע.</li></ol><p><small>הקוד סודי. סגור את החלון כשהטלפון מסיים.</small></p>`);
+  const c=$('qC');let i=0;const step=()=>{if(!c.isConnected||!D.open)return clearInterval(T);qrDraw(c,P[i++%P.length])},T=setInterval(step,P.length>1?260:1000);step()}
+async function qrRead(){
+  const D=openDlg('קבל מהמסך',`<div class="qrv"><video id="qV" playsinline muted></video></div><div class="meter"><i id="qB"></i></div><p id="qT" role="status">מפעיל את המצלמה…</p><div class="df"><button class="btn alt" id="qX">ביטול</button></div>`);
+  let st,run=true;const say=t=>{if($('qT'))$('qT').textContent=t};
+  const end=()=>{if(!run)return;run=false;st?.getTracks().forEach(t=>t.stop());if(!$('scan').hidden)startCam()};dlgDone=end;$('qX').onclick=()=>D.close();
+  stopCam();
+  try{await lib('jsqr.min.js');const o=f=>navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:f,width:{ideal:1920},height:{ideal:1080}}});
+    try{st=await o({exact:'environment'})}catch(e){if(/Overconstrained|NotFound/.test(e.name))st=await o({ideal:'environment'});else throw e}
+    if(!run)return st.getTracks().forEach(t=>t.stop());const v=$('qV');v.srcObject=st;await v.play()}
+  catch(e){console.warn(e);return say(e.name==='NotAllowedError'?'צריך לאשר גישה למצלמה. סגור ונסה שוב.':'המצלמה לא נפתחה. סגור ונסה שוב.')}
+  say('כוון לריבוע שעל המסך של המחשב, כך שיהיה כולו בתמונה');
+  const c=mkCanvas(2,2),x=c.getContext('2d',{willReadFrequently:true}),got=new Map();let id='',n=0,tick=0;
+  const loop=async()=>{if(!run)return;const v=$('qV');
+    if(v.readyState>=2&&v.videoWidth){const s=Math.min(v.videoWidth,v.videoHeight),z=Math.min(s,tick++%2?720:1000);c.width=c.height=z;x.drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,z,z);
+      const r=jsQR(x.getImageData(0,0,z,z).data,z,z,{inversionAttempts:'dontInvert'}),m=r&&r.data.match(/^SQ\|(\w+)\|(\d+)\|(\d+)\|([\s\S]*)$/);
+      if(m){if(m[1]!==id){id=m[1];n=+m[3];got.clear()}got.set(+m[2],m[4]);$('qB').style.width=100*got.size/n+'%';$('qB').style.background='var(--wa)';say(`נקלטו ${got.size} מתוך ${n}. המשך להחזיק`);
+        if(got.size===n){const t=[...Array(n).keys()].map(i=>got.get(i)).join('');say('מסיים…');st.getTracks().forEach(t=>t.stop());try{const ok=await moveTake(t);D.close();toast(ok);click()}catch(e){say(e.message)}return}}}
+    setTimeout(loop,30)};loop()}
 function moveDlg(){
   const have=!!S.url||contacts.length,what=[S.url?'שליחת המייל':'',contacts.length?contacts.length+' אנשי קשר':''].filter(Boolean).join(' ו־');
-  const D=openDlg('העברה בין מכשירים',`${have?`<div><b>במכשיר שממנו מעבירים</b><p>יועתקו: ${what}.</p></div><button class="btn" id="vC">העתק הכל</button>`:''}
-   <div><b>במכשיר שאליו מעבירים</b><p>הדבק כאן את מה שהעתקת, ולחץ "קבל".</p></div><textarea class="code" id="vT" aria-label="קוד העברה" placeholder="SRK2…"></textarea>
-   <p class="err" id="vE" hidden></p><div class="df"><button class="btn alt" id="vP">הדבק</button><button class="btn wa" id="vG">קבל</button></div>
-   <p><small>הקוד סודי. אפשר לשלוח אותו רק לעצמך.</small></p>`);
+  const give=have?`<div><b>להעביר מהמכשיר הזה</b><p>יעברו: ${what}.</p></div><div class="df"><button class="btn" id="vQ">הצג לטלפון</button><button class="btn alt" id="vC">העתק כטקסט</button></div>`:'';
+  const take=`<div><b>לקבל למכשיר הזה</b><p>במחשב לחץ "הצג לטלפון", וכאן "קבל מהמסך".</p></div><button class="btn wa" id="vR">קבל מהמסך</button>
+   <details><summary>או להדביק טקסט</summary><textarea class="code" id="vT" aria-label="קוד העברה" placeholder="SRK2…"></textarea><div class="df"><button class="btn alt" id="vP">הדבק</button><button class="btn alt" id="vG">קבל</button></div></details><p class="err" id="vE" hidden></p>`;
+  const D=openDlg('העברה בין מכשירים',(isTouch?take+give:give+take)+'<p><small>הקוד סודי. הצג או שלח אותו רק לעצמך.</small></p>');
   const err=t=>{$('vE').textContent=t;$('vE').hidden=!t};
-  if(have){let pk='';movePack().then(t=>pk=t);$('vC').onclick=async()=>{try{await navigator.clipboard.writeText(pk||await movePack());toast('הועתק. עכשיו הדבק במכשיר השני')}catch(e){$('vT').value=pk;$('vT').select();toast('סמן את הטקסט בתיבה והעתק אותו',true)}}}
+  if(have){let pk='';movePack().then(t=>pk=t);$('vQ').onclick=qrShow;$('vC').onclick=async()=>{try{await navigator.clipboard.writeText(pk||await movePack());toast('הועתק. עכשיו הדבק במכשיר השני')}catch(e){D.querySelector('details').open=true;$('vT').value=pk;$('vT').select();toast('סמן את הטקסט בתיבה והעתק אותו',true)}}}
+  $('vR').onclick=qrRead;
   $('vP').onclick=async()=>{try{$('vT').value=await navigator.clipboard.readText();err('')}catch(e){$('vT').focus();err('לחץ לחיצה ארוכה בתוך התיבה ובחר "הדבק".')}};
-  $('vG').onclick=async()=>{err('');let j;try{j=await moveRead($('vT').value)}catch(e){return err('הקוד לא שלם. העתק שוב את הכל מהמכשיר השני.')}
-    const b=$('vG');b.disabled=true;let n=0,mail='';
-    try{if(Array.isArray(j.c)&&j.c.length){n=mergeC(j.c.map(c=>({n:String(c[0]),e:(c[1]||[]).map(String).filter(m=>mailRe.test(m)),p:(c[2]||[]).map(String)})));await saveC()}
-      if(j.s&&!S.sender)S.sender=String(j.s).slice(0,80);
-      if(gasRe.test(j.u||'')&&/^[0-9a-f]{20,}$/.test(j.k||'')){const old=[S.url,S.key];S.url=j.u;S.key=j.k;try{const r=await gas({ping:true});if(!r.ok)throw Error(r.error);mail='ok'}catch(e){console.warn(e);[S.url,S.key]=old;mail='bad'}}saveS();
-      const c=j.c?.length?(n?`${n} אנשי קשר נוספו`:'אנשי הקשר כבר כאן'):'';
-      if(mail==='bad'){b.disabled=false;err((c?c+'. ':'')+'המייל לא חובר. בדוק אינטרנט ולחץ "קבל" שוב.');return}
-      D.close();toast([c,mail?'המייל מחובר':''].filter(Boolean).join(', ')||'ההעברה הושלמה')}
-    catch(e){console.error(e);b.disabled=false;err('ההעברה לא הצליחה. נסה שוב.')}}}
+  $('vG').onclick=async()=>{err('');const b=$('vG');b.disabled=true;try{const t=await moveTake($('vT').value);D.close();toast(t)}catch(e){console.warn(e);if(b.isConnected){b.disabled=false;err(e.message)}}}}
 
 /* --- המסמכים שלי --- */
 async function refresh(){docs=(await dbAll()).sort((a,b)=>(b.updated||b.created)-(a.updated||a.created));$('cnt').textContent=docs.length;$('bXl').disabled=!docs.length;drawFields();if(!$('archive').hidden)drawArch()}
