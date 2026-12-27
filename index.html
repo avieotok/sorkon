@@ -48,14 +48,17 @@ header{background:var(--indigo);color:#fff;display:flex;align-items:flex-end;gap
 .hbtns button{display:flex;gap:7px;align-items:center;padding:8px 13px;border-radius:10px;color:#fff;font-weight:600}
 .hbtns button:hover{background:#403CA8}
 
-main{flex:1;min-height:0;display:flex}
+main{flex:1;min-height:0;min-width:0;display:flex}main>section{min-width:0}
 #scan{flex:1;display:grid;grid-template-columns:326px minmax(0,1fr);gap:16px;padding:16px 20px;min-height:0}
 
 /* side panel */
-.panel{display:flex;flex-direction:column;gap:13px;min-height:0}
+.panel{display:flex;flex-direction:column;gap:11px;min-height:0;overflow-y:auto;overflow-x:hidden}.panel>*{flex-shrink:0}
 .lbl{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
 .inp{width:100%;background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
 .inp:focus{border-color:var(--indigo);outline:0;box-shadow:0 0 0 3px #C9C7F5}
+.flds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.flds #fNote,.dup{grid-column:1/-1}.flds .inp{min-height:40px;padding:6px 11px}
+.dup{margin:0;background:#FFF3D1;border-radius:8px;padding:5px 10px;font-weight:700;font-size:15px}
+.btn.xl{background:var(--wa);margin-inline-start:auto;white-space:nowrap;padding:7px 14px;min-height:42px}.btn.xl:hover:enabled{background:#0B5E2C}.btn.xl~#bDelAll{margin-inline-start:0}
 .cats{display:flex;flex-wrap:wrap;gap:6px}
 .cats button{border-radius:8px;padding:5px 10px;font-weight:600;font-size:15px;background:#fff;border:2px solid var(--line);display:flex;align-items:center;gap:6px}
 .cats button::before{content:"";width:11px;height:11px;border-radius:3px;background:var(--c)}
@@ -66,7 +69,7 @@ main{flex:1;min-height:0;display:flex}
 .link{color:var(--indigo);font-weight:700;padding:4px 6px;border-radius:7px;display:inline-flex;align-items:center;gap:5px}
 .link:hover{background:#D3E1F6}
 .link.red{color:var(--coral)}
-.pages{flex:1;min-height:96px;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:min-content;gap:10px;padding:3px;align-content:start}
+.pages{flex:1 0 96px;min-height:96px;max-height:100%;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:min-content;gap:10px;padding:3px;align-content:start}
 .pg{position:relative;padding:0;background:#fff;aspect-ratio:210/290;border-radius:3px;border:1px solid var(--line);display:block;width:100%}
 .pg img{width:100%;height:100%;object-fit:contain;display:block}
 .pg b{position:absolute;bottom:-1px;inset-inline-start:-1px;background:var(--ink);color:#fff;font:600 13px/20px var(--head);min-width:20px;text-align:center;border-radius:0 5px 0 3px}
@@ -152,6 +155,7 @@ img.res{cursor:zoom-in}.view.zoom{display:block;overflow:auto}.view.zoom img.res
 .doc .th i{position:absolute;bottom:8px;inset-inline-start:8px;font:600 14px var(--head);background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px}
 .doc .th em{position:absolute;bottom:8px;inset-inline-end:8px;font:600 14px var(--head);background:var(--mail);color:#fff;border-radius:6px;padding:2px 8px}
 .doc h3{font-size:17px;margin:9px 0 1px;overflow-wrap:anywhere}
+.doc .inf{margin:0;font-weight:700;color:var(--indigo);overflow-wrap:anywhere}.doc .nt{margin:0;font-size:15px;overflow-wrap:anywhere}
 .doc small{color:var(--muted);font-size:14.5px}
 .doc .r{display:flex;gap:2px;margin-top:4px;margin-inline-start:-6px}
 .doc .r button{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;color:var(--indigo)}
@@ -193,8 +197,9 @@ dialog::backdrop{background:#1d1b5499}
 .cform{display:flex;flex-direction:column;gap:8px;background:var(--sky);padding:12px;border-radius:12px}
 textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;width:100%;height:92px;border:2px solid var(--line);border-radius:10px;padding:8px;resize:vertical}
 .err{color:var(--coral);font-weight:700}
+.dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dates input{min-width:0;padding:8px 6px;-webkit-appearance:none;appearance:none}.sum{font:600 19px var(--head)}
 .credit{text-align:center;color:var(--muted);font-weight:600;padding-top:6px}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:12px 22px;border-radius:12px;z-index:9;max-width:calc(100vw - 30px);text-align:center;border:0;margin:0;inset-inline:auto;top:auto}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:12px 22px;border-radius:12px;z-index:9;max-width:calc(100vw - 30px);text-align:center;border:0;margin:0;right:auto;top:auto}
 #toast.bad{background:var(--coral)}
 #print{display:none}
 
@@ -209,6 +214,7 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
   .pages{display:flex;overflow-x:auto;min-height:0;flex:none}.pg{width:78px;flex:none}.pages .empty{flex:1;padding:12px}
   .bar{padding:7px;gap:5px}.tool{padding:6px 9px;font-size:15px}.bar .sp{display:none}.bar select{max-width:150px}
   .view{padding:8px}.shutter{min-height:58px;padding:8px 26px;font-size:20px}.shoot{padding:7px 8px 12px;gap:8px}
+  .search{flex-wrap:wrap}.search .inp{flex:1 1 100%;max-width:none}.btn.xl{margin:0}.btn.xl~#bDelAll{margin-inline-start:auto}
   #archive{padding:10px 8px 0;min-height:75vh}.folders{padding:0 6px}
   .shelf{grid-template-columns:1fr 1fr;padding:12px;gap:16px 12px}.doc .th{height:150px}.doc .r button{width:32px}
 }
@@ -243,6 +249,12 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
     <div>
       <label class="lbl" for="name">שם המסמך</label>
       <input class="inp" id="name" autocomplete="off" maxlength="90">
+    </div>
+    <div class="flds">
+      <input class="inp" id="fSup" list="supL" maxlength="60" autocomplete="off" placeholder="ספק" aria-label="ספק"><datalist id="supL"></datalist>
+      <input class="inp" id="fNum" maxlength="40" autocomplete="off" placeholder="מספר תעודה" aria-label="מספר תעודה">
+      <input class="inp" id="fNote" maxlength="200" autocomplete="off" placeholder="הערה, למשל: חסר ארגז" aria-label="הערה">
+      <p class="dup" id="dup" hidden></p>
     </div>
     <div class="cats" id="cats" role="group" aria-label="תיקייה"></div>
     <div class="pageshead"><h2 id="pTitle">דפים</h2>
@@ -314,8 +326,9 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
   </div>
 </section>
 <section id="archive" hidden>
-  <div class="search"><input class="inp" id="q" type="search" placeholder="חיפוש לפי שם או תאריך" aria-label="חיפוש">
+  <div class="search"><input class="inp" id="q" type="search" placeholder="ספק, מספר תעודה, שם או תאריך" aria-label="חיפוש">
     <button class="link" id="bClearQ" hidden>נקה</button>
+    <button class="btn xl" id="bXl"><svg class="i"><use href="#sheet"/></svg>דוח Excel</button>
     <button class="link red" id="bDelAll" hidden><svg class="i"><use href="#trash"/></svg><span></span></button></div>
   <div class="folders" id="folders" role="tablist"></div>
   <div class="shelf" id="shelf"></div>
@@ -345,6 +358,7 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
 <symbol id="sticker" viewBox="0 0 24 24"><path d="M4 4h16v16H10l-6-6zM4 14h6v6M9 9h7"/></symbol>
 <symbol id="stamp" viewBox="0 0 24 24"><path d="M9 13c1-2 0-3.500-.5-5a3.600 3.600 0 1 1 7 0c-.5 1.500-1.500 3-.5 5h4v4H5v-4zM5 20.500h14"/></symbol>
 <symbol id="focus-i" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="sheet" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M4 14.500h16M10 9v11"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H4v10h16V11h-2"/></symbol>
 </defs></svg>
@@ -608,11 +622,11 @@ const kvGet=k=>tx('kv','readonly',s=>s.get(k)),kvSet=(k,v)=>tx('kv','readwrite',
 
 /* --- מצב --- */
 let docs=[],doc=blank(),cur=-1,mode='live',saved=true,folder='all';
-function blank(){return{id:uid(),name:'',cat:S.cat,created:Date.now(),pages:[]}}
+function blank(){return{id:uid(),name:'',sup:'',num:'',note:'',cat:S.cat,created:Date.now(),pages:[]}}
 const urls=new WeakMap();const urlOf=b=>{let u=urls.get(b);if(!u){u=URL.createObjectURL(b);urls.set(b,u)}return u};
 const p2=n=>String(n).padStart(2,'0');
 const dstr=(t,time)=>{const d=new Date(t);return `${p2(d.getDate())}.${p2(d.getMonth()+1)}.${d.getFullYear()}`+(time?` ${p2(d.getHours())}:${p2(d.getMinutes())}`:'')};
-const autoName=d=>catOf(d.cat)[1]+' '+dstr(d.created,true).replace(':','-');
+const autoName=d=>[catOf(d.cat)[1],(d.sup||'').trim(),(d.num||'').trim(),dstr(d.created,!(d.num||'').trim()).replace(':','-')].filter(Boolean).join(' ');
 const nameOf=d=>d.name.trim()||autoName(d);
 const fileName=(d,ext)=>(nameOf(d).replace(/[\\/:*?"<>|\x00-\x1f\u200e\u200f\u202a-\u202e]/g,'-').replace(/[. ]+$/,'').slice(0,100)||'מסמך')+'.'+ext;
 
@@ -802,7 +816,16 @@ function drawPages(){
   $('bNew').hidden=!n;drawSave()}
 function drawSave(){const ok=saved&&doc.pages.length;$('bSave').classList.toggle('ok',!!ok);$('bSave').innerHTML=ic(ok?'check':'save')+`<span>${ok?'המסמך נשמר':'שמור מסמך'}</span>`;$('name').placeholder=autoName(doc)}
 function drawCats(){$('cats').innerHTML=CATS.map(c=>`<button data-c="${c[0]}" style="--c:${c[2]}" aria-pressed="${doc.cat===c[0]}">${c[1]}</button>`).join('')}
-$('cats').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;const auto=doc.name===autoName(doc);doc.cat=S.cat=c;if(auto){doc.name=autoName(doc);$('name').value=doc.name}saveS();drawCats();doc.pages.length?dirty():drawSave()};
+$('cats').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;keepAuto(()=>doc.cat=S.cat=c);saveS();drawCats();doc.pages.length?dirty():drawSave()};
+/* שם אוטומטי מתעדכן עם הפרטים, אלא אם כתבת שם משלך */
+function keepAuto(fn){const auto=!!doc.name&&doc.name===autoName(doc);fn();if(auto){doc.name=autoName(doc);$('name').value=doc.name}}
+const FL={fSup:'sup',fNum:'num',fNote:'note'};
+for(const i in FL)$(i).oninput=e=>{keepAuto(()=>doc[FL[i]]=e.target.value);dupCheck();doc.pages.length?dirty():drawSave()};
+function drawFields(){for(const i in FL)if(document.activeElement!==$(i)||$(i).value!==(doc[FL[i]]||''))$(i).value=doc[FL[i]]||'';dupCheck();
+  const c=new Map();docs.forEach(d=>{const s=(d.sup||'').trim();if(s)c.set(s,(c.get(s)||0)+1)});$('supL').innerHTML=[...c].sort((a,b)=>b[1]-a[1]).slice(0,60).map(s=>`<option value="${esc(s[0])}">`).join('')}
+/* אזהרה כשאותה תעודה כבר נסרקה */
+function dupCheck(){const n=(doc.num||'').trim().toLowerCase(),s=(doc.sup||'').trim().toLowerCase(),h=n&&docs.find(d=>d.id!==doc.id&&(d.num||'').trim().toLowerCase()===n&&(!s||!(d.sup||'').trim()||d.sup.trim().toLowerCase()===s));
+  $('dup').hidden=!h;if(h)$('dup').textContent=`שים לב: תעודה ${doc.num.trim()} כבר שמורה מ־${dstr(h.created)}`}
 $('name').oninput=e=>{doc.name=e.target.value;if(doc.pages.length)dirty()};
 $('pages').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i==null)return;cur=+i;setMode('edit')};
 $('bShoot').onclick=()=>shoot();
@@ -960,7 +983,7 @@ async function okToLeave(){
   if(saved||!doc.pages.length)return true;
   const a=await ask('המסמך לא נשמר','לשמור אותו לפני שממשיכים?',[['s','שמור'],['d','אל תשמור','red'],['c','ביטול','alt']]);
   if(a==='s')return await saveDoc();return a==='d'}
-function load(d,s){doc=d;saved=s;$('name').value=d.name;drawCats();cur=d.pages.length?0:-1;setMode(d.pages.length?'edit':'live');putDraft()}
+function load(d,s){doc=d;saved=s;$('name').value=d.name;drawCats();drawFields();cur=d.pages.length?0:-1;setMode(d.pages.length?'edit':'live');putDraft()}
 $('bNew').onclick=async()=>{if(await okToLeave())load(blank(),true)};
 function thumb(p){return blobCanvas(p.out).then(c=>{const k=320/Math.max(c.width,c.height),t=mkCanvas(c.width*k,c.height*k),x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,t.width,t.height);return toBlob(t,'image/jpeg',.85)})}
 async function saveDoc(){
@@ -1024,7 +1047,7 @@ async function waDlg(d){
 const mailRe=/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 async function mailDlg(d,ini={}){
   const f=await asFile(d,false),sh=canShare(f);let direct=!!S.url&&!ini.other;
-  const body='שלום,\n\nמצורף המסמך: '+nameOf(d)+'\n\nתודה'+(S.sender?'\n'+S.sender:'');
+  const body='שלום,\n\nמצורף המסמך: '+nameOf(d)+[['ספק',d.sup],['מספר תעודה',d.num],['הערה',d.note]].filter(x=>(x[1]||'').trim()).map(x=>`\n${x[0]}: ${x[1].trim()}`).join('')+'\n\nתודה'+(S.sender?'\n'+S.sender:'');
   const D=openDlg('שליחה במייל',`
    <div class="fileline">${ic('folder')}<span>${esc(f.name)}</span></div>
    <div><div class="lrow"><label class="lbl" for="mT">אל</label><button class="link" id="mC">${ic('people')}אנשי קשר</button></div><input class="inp" id="mT" type="text" inputmode="email" dir="auto" autocomplete="off" placeholder="הקלד שם או כתובת מייל" value="${esc(ini.to||'')}"><div class="sug" id="mTs" hidden></div><small class="who" id="mW"></small><div class="cats quick" id="mQ" role="group" aria-label="נמענים אחרונים"></div></div>
@@ -1188,15 +1211,16 @@ function contactsDlg(back){
 }
 
 /* --- המסמכים שלי --- */
-async function refresh(){docs=(await dbAll()).sort((a,b)=>(b.updated||b.created)-(a.updated||a.created));$('cnt').textContent=docs.length;if(!$('archive').hidden)drawArch()}
+async function refresh(){docs=(await dbAll()).sort((a,b)=>(b.updated||b.created)-(a.updated||a.created));$('cnt').textContent=docs.length;$('bXl').disabled=!docs.length;drawFields();if(!$('archive').hidden)drawArch()}
 let delList=[];
+const hay=d=>[d.name,d.sup,d.num,d.note,catOf(d.cat)[1],dstr(d.created)].join(' ').toLowerCase();
 function drawArch(){
   const F=[['all','הכל','#2F2B8F'],...CATS.map(c=>[c[0],c[1],c[2]])],c=F.find(f=>f[0]===folder),q=$('q').value.trim().toLowerCase();$('bClearQ').hidden=!q;
   $('folders').innerHTML=F.map(f=>{const n=f[0]==='all'?docs.length:docs.filter(d=>d.cat===f[0]).length;return`<button role="tab" data-f="${f[0]}" aria-selected="${f[0]===folder}" style="--c:${f[2]}">${f[1]}<span>${n}</span></button>`}).join('');
   $('shelf').style.setProperty('--c',c[2]);
-  const l=docs.filter(d=>(folder==='all'||d.cat===folder)&&(!q||(d.name+' '+catOf(d.cat)[1]+' '+dstr(d.created)).toLowerCase().includes(q)));
+  const l=docs.filter(d=>(folder==='all'||d.cat===folder)&&(!q||hay(d).includes(q)));
   $('bDelAll').hidden=!l.length;$('bDelAll').querySelector('span').textContent=q?'מחק את התוצאות':folder==='all'?'מחק הכל':'מחק את התיקייה';delList=l;
-  $('shelf').innerHTML=l.length?l.map(d=>`<article class="doc" data-id="${d.id}" style="--c:${catOf(d.cat)[2]}"><button class="th" data-a="open" aria-label="פתח את ${esc(d.name)}"><img src="${urlOf(d.thumb)}" alt="">${d.pages.length>1?`<i>${d.pages.length} דפים</i>`:''}${d.sent?'<em>נשלח</em>':''}</button><h3>${esc(d.name).replace(/(\d)-(?=\d)/g,'$1\u2011')}</h3><small>${dstr(d.updated||d.created,true)}</small>
+  $('shelf').innerHTML=l.length?l.map(d=>`<article class="doc" data-id="${d.id}" style="--c:${catOf(d.cat)[2]}"><button class="th" data-a="open" aria-label="פתח את ${esc(d.name)}"><img src="${urlOf(d.thumb)}" alt="">${d.pages.length>1?`<i>${d.pages.length} דפים</i>`:''}${d.sent?'<em>נשלח</em>':''}</button><h3>${esc(d.name).replace(/(\d)-(?=\d)/g,'$1\u2011')}</h3>${(d.sup||d.num)&&![d.sup,d.num].filter(Boolean).every(v=>d.name.includes(v.trim()))?`<p class="inf">${esc([d.sup,d.num].filter(Boolean).join(', '))}</p>`:''}${d.note?`<p class="nt">${esc(d.note)}</p>`:''}<small>${dstr(d.updated||d.created,true)}</small>
    <div class="r"><button data-a="mail" title="שלח במייל" aria-label="שלח במייל">${ic('mail')}</button><button data-a="wa" title="שלח בוואטסאפ" aria-label="שלח בוואטסאפ">${ic('chat')}</button><button data-a="pdf" title="הורד PDF" aria-label="הורד PDF">${ic('down')}</button><button data-a="del" class="d" title="מחק" aria-label="מחק">${ic('trash')}</button></div></article>`).join('')
    :`<div class="none"><h2>${q?'לא נמצא מסמך כזה':'אין כאן מסמכים עדיין'}</h2><p>${q?'נסה מילה אחרת או תאריך כמו 26.12':'צלם מסמך ולחץ "שמור מסמך", והוא יופיע כאן.'}</p>${q?'':'<button class="btn" data-a="scan">'+ic('cam')+'צלם מסמך</button>'}</div>`}
 $('bDelAll').onclick=()=>{
@@ -1206,6 +1230,44 @@ $('bDelAll').onclick=()=>{
   $('dY').onclick=async()=>{if(!armed){armed=Date.now();$('dY').textContent='בטוח? לחץ שוב למחיקה';return}if(Date.now()-armed<500)return;$('dY').disabled=true;
     try{const ids=new Set(l.map(d=>d.id));await tx('docs','readwrite',s=>{ids.forEach(i=>s.delete(i))});if(ids.has(doc.id)){const a=$('archive').hidden;load(blank(),true);if(!a)$('live').hidden=true}await refresh();D.close();toast(n===1?'המסמך נמחק':`${n} מסמכים נמחקו`)}
     catch(e){console.error(e);await refresh().catch(()=>{});D.close();toast('המחיקה לא הצליחה. נסה שוב',true)}}};
+/* --- דוח Excel --- */
+const xe=v=>String(v??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function zipStore(files){const T=zipStore.t||(zipStore.t=[...Array(256).keys()].map(n=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0})),te=new TextEncoder(),out=[],cd=[];let off=0;
+  for(const[n,t]of files){const b=te.encode(t),nm=te.encode(n);let c=-1;for(const x of b)c=T[(c^x)&255]^(c>>>8);c=(c^-1)>>>0;
+    const h=(sig,ex)=>{const v=new DataView(new ArrayBuffer(ex?46:30));let p=0;const u2=x=>{v.setUint16(p,x,true);p+=2},u4=x=>{v.setUint32(p,x,true);p+=4};u4(sig);if(ex)u2(20);u2(20);u2(0x800);u2(0);u2(0);u2(0x5C21);u4(c);u4(b.length);u4(b.length);u2(nm.length);u2(0);if(ex){u2(0);u2(0);u2(0);u4(0);u4(off)}return new Uint8Array(v.buffer)};
+    cd.push(h(0x02014b50,1),nm);out.push(h(0x04034b50),nm,b);off+=30+nm.length+b.length}
+  const cl=cd.reduce((s,x)=>s+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+  return new Blob([...out,...cd,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function makeXlsx(sheets){ // [{name,cols:[רוחב],rows:[[ערך|{d:זמן}|מספר]]}]
+  const col=i=>String.fromCharCode(65+i),H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',O='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/';
+  const cell=(v,r,c,hd)=>{const a=col(c)+(r+1);if(hd)return`<c r="${a}" s="1" t="inlineStr"><is><t>${xe(v)}</t></is></c>`;if(v&&v.d){const t=new Date(v.d);return`<c r="${a}" s="2"><v>${Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5+25569+(t.getHours()*60+t.getMinutes())/1440}</v></c>`}
+    if(typeof v==='number')return`<c r="${a}" s="3"><v>${v}</v></c>`;return v?`<c r="${a}" s="4" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`:`<c r="${a}" s="4"/>`};
+  const sh=s=>H+`<worksheet xmlns="${M}"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r,i)=>`<row r="${i+1}"${i?'':' ht="24" customHeight="1"'}>${r.map((v,c)=>cell(v,i,c,!i)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${col(s.cols.length-1)}${s.rows.length}"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>`.replace('<sheetViews>','<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews>');
+  const bd='<border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFC3D3EA"/></bottom><diagonal/></border>';
+  return zipStore([['[Content_Types].xml',H+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+   ['_rels/.rels',H+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+   ['xl/workbook.xml',H+`<workbook xmlns="${M}" xmlns:r="${O}"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+   ['xl/_rels/workbook.xml.rels',H+`<Relationships xmlns="${P}relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${O}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId99" Type="${O}/styles" Target="styles.xml"/></Relationships>`],
+   ['xl/styles.xml',H+`<styleSheet xmlns="${M}"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\.mm\\.yyyy\\ hh:mm"/></numFmts><fonts count="2"><font><sz val="12"/><name val="Arial"/></font><font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2F2B8F"/></patternFill></fill></fills><borders count="2">${bd}</borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf><xf numFmtId="164" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="top"/></xf><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="top"/></xf><xf numFmtId="49" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+   ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sh(s)])])}
+const ymd=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
+$('bXl').onclick=()=>{
+  if(!docs.length)return toast('אין עדיין מסמכים לדוח. צלם ושמור מסמך אחד לפחות',true);
+  const now=new Date(),day=n=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+n),R={day:['היום',day(0)],week:['השבוע',day(-now.getDay())],month:['החודש',new Date(now.getFullYear(),now.getMonth(),1)],all:['הכל',new Date(Math.min(...docs.map(d=>d.created)))]};let pick='month';
+  const D=openDlg('דוח Excel',`<div class="seg" id="xR">${Object.entries(R).map(([k,v])=>`<button data-r="${k}">${v[0]}</button>`).join('')}</div>
+   <div class="dates"><div><label class="lbl" for="xF">מתאריך</label><input class="inp" type="date" id="xF"></div><div><label class="lbl" for="xT">עד תאריך</label><input class="inp" type="date" id="xT"></div></div>
+   <div><label class="lbl" for="xC">תיקייה</label><select class="inp" id="xC"><option value="all">כל התיקיות</option>${CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>
+   <p class="sum" id="xS" role="status"></p><div class="df"><button class="btn xl" id="xD">${ic('down')}הורד Excel</button><button class="btn alt" id="xH">${ic('share')}שתף</button></div>`,'var(--wa)');
+  $('xC').value=folder;const list=()=>docs.filter(d=>{const y=ymd(d.created);return(!$('xF').value||y>=$('xF').value)&&(!$('xT').value||y<=$('xT').value)&&($('xC').value==='all'||d.cat===$('xC').value)}).sort((a,b)=>a.created-b.created);
+  const upd=()=>{const l=list(),n=l.length,s=new Set(l.map(d=>(d.sup||'').trim()).filter(Boolean)).size;$('xS').textContent=n?`${n===1?'מסמך אחד':n+' מסמכים'}${s?`, ${s===1?'ספק אחד':s+' ספקים'}`:''}`:'אין מסמכים בתאריכים האלה';$('xD').disabled=$('xH').disabled=!n;D.querySelectorAll('#xR button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===pick))};
+  const range=k=>{pick=k;$('xF').value=ymd(R[k][1]);$('xT').value=ymd(k==='all'?Math.max(now,...docs.map(d=>d.created)):now);upd()};range('month');
+  $('xR').onclick=e=>{const k=e.target.closest('[data-r]')?.dataset.r;if(k)range(k)};$('xF').onchange=$('xT').onchange=()=>{pick='';upd()};$('xC').onchange=upd;
+  const build=()=>{const l=list(),by=new Map();l.forEach(d=>{const s=(d.sup||'').trim()||'ללא ספק',o=by.get(s)||[0,0,0];o[0]++;o[1]+=d.pages.length;o[2]=Math.max(o[2],d.created);by.set(s,o)});
+    const b=makeXlsx([{name:'מסמכים',cols:[19,16,24,18,38,34,8,19],rows:[['תאריך','סוג','ספק','מספר תעודה','שם המסמך','הערה','דפים','נשלח במייל'],...l.map(d=>[{d:d.created},catOf(d.cat)[1],(d.sup||'').trim(),(d.num||'').trim(),d.name,(d.note||'').trim(),d.pages.length,d.sent?{d:d.sent}:''])]},
+      {name:'סיכום לפי ספק',cols:[30,14,12,19],rows:[['ספק','מסמכים','דפים','תאריך אחרון'],...[...by].sort((a,b)=>b[1][0]-a[1][0]).map(([s,o])=>[s,o[0],o[1],{d:o[2]}])]}]);
+    return new File([b],`דוח מסמכים ${dstr(new Date(($('xF').value||ymd(R.all[1]))+'T12:00'))} עד ${dstr(new Date(($('xT').value||ymd(now))+'T12:00'))}.xlsx`,{type:b.type})};
+  const f0=canShare(new File(['x'],'a.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));$('xH').hidden=!f0;
+  $('xD').onclick=()=>{const f=build();download(f,f.name);D.close();toast('הדוח ירד לתיקיית ההורדות')};$('xH').onclick=async()=>{if(await share(build()))D.close()}};
 $('folders').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f){folder=f;drawArch()}};
 $('q').oninput=drawArch;$('bClearQ').onclick=()=>{$('q').value='';drawArch();$('q').focus()};
 $('shelf').onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='scan')return go('scan');
@@ -1214,14 +1276,14 @@ $('shelf').onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(
   if(a==='mail')return mailDlg(d);if(a==='wa')return waDlg(d);if(a==='pdf')return pdfOf(d);
   if(await ask('מחיקת מסמך',`למחוק את "${d.name}"? אי אפשר לשחזר אחרי המחיקה.`,[['y','מחק','red'],['n','ביטול','alt']])==='y'){
     try{await dbDel(d.id);if(doc.id===d.id)load(blank(),true);await refresh();toast('המסמך נמחק')}catch(x){toast('המחיקה לא הצליחה. נסה שוב',true)}}};
-function go(s){const A=s==='archive';$('archive').hidden=!A;$('scan').hidden=A;$('tArch').setAttribute('aria-selected',A);$('tScan').setAttribute('aria-selected',!A);
+function go(s){const A=s==='archive';scrollTo(0,0);$('archive').hidden=!A;$('scan').hidden=A;$('tArch').setAttribute('aria-selected',A);$('tScan').setAttribute('aria-selected',!A);
   if(A){stopCam();drawArch()}else{setMode(mode);if(!stream)startCam()}}
 $('tScan').onclick=()=>{if(!$('archive').hidden)go('scan')};$('tArch').onclick=()=>{if($('archive').hidden){if(mode==='crop'||mode==='stick')setMode('edit');go('archive')}};
 
 /* --- הגדרות וגיבוי --- */
 async function backup(){const all=await dbAll();if(!all.length&&!contacts.length)return toast('אין עדיין מה לגבות',true);toast('מכין גיבוי…');
     const parts=['{"app":"sorkon","v":1,"docs":['];
-    for(let i=0;i<all.length;i++){const{id,name,cat,created,updated,sent,pages,thumb}=all[i],o={id,name,cat,created,updated,sent,thumb:await b64(thumb),pages:[]};for(const p of pages)o.pages.push({out:await b64(p.out),ow:p.ow,oh:p.oh});parts.push((i?',':'')+JSON.stringify(o))}
+    for(let i=0;i<all.length;i++){const{id,name,sup,num,note,cat,created,updated,sent,pages,thumb}=all[i],o={id,name,sup,num,note,cat,created,updated,sent,thumb:await b64(thumb),pages:[]};for(const p of pages)o.pages.push({out:await b64(p.out),ow:p.ow,oh:p.oh});parts.push((i?',':'')+JSON.stringify(o))}
     parts.push('],"contacts":'+JSON.stringify(contacts)+'}');download(new Blob(parts,{type:'application/json'}),`גיבוי סורקון ${dstr(Date.now())}.json`);toast(`הגיבוי ירד למחשב (${all.length} מסמכים)`)}
 async function setDlg(){
   let dn='';try{dirH=dirH===undefined?await kvGet('dir'):dirH;dn=dirH?.name||''}catch(e){}
@@ -1246,7 +1308,7 @@ async function setDlg(){
       const bl=s=>new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))],{type:'image/jpeg'}),have=new Map(docs.map(d=>[d.id,d]));let n=0;
       for(const d of j.docs){const h=have.get(d.id);if(h&&(h.updated||0)>=(d.updated||0))continue;if(!/^[a-z0-9]+$/.test(d.id))throw 0;
         // הגיבוי מחזיק את הדף המוכן, ולכן הוא משמש גם כמקור
-        await dbPut({...d,name:String(d.name),thumb:bl(d.thumb),pages:d.pages.map(p=>{const b=bl(p.out);return{id:uid(),orig:b,out:b,ow:+p.ow,oh:+p.oh,quad:null,filter:'orig',rot:0}})});n++}
+        await dbPut({...d,name:String(d.name),sup:String(d.sup||''),num:String(d.num||''),note:String(d.note||''),thumb:bl(d.thumb),pages:d.pages.map(p=>{const b=bl(p.out);return{id:uid(),orig:b,out:b,ow:+p.ow,oh:+p.oh,quad:null,filter:'orig',rot:0}})});n++}
       let k=0;if(Array.isArray(j.contacts)){k=mergeC(j.contacts.map(c=>({n:String(c.n),e:(c.e||[]).map(String),p:(c.p||[]).map(String)})));await saveC()}
       await refresh();D.close();toast(n||k?`שוחזרו ${n} מסמכים ו־${k} אנשי קשר`:'כל מה שבגיבוי כבר נמצא כאן')}
     catch(x){console.error(x);toast('זה לא קובץ גיבוי תקין של סורקון',true)}};
@@ -1260,7 +1322,7 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')
 
 /* --- התחלה --- */
 (async()=>{
-  drawAuto();drawCats();setMode('live');loop();startCam();
+  drawAuto();drawCats();drawFields();setMode('live');loop();startCam();
   try{contacts=await kvGet('contacts')||[];await refresh();const d=await kvGet('draft');if(d?.pages?.length&&!doc.pages.length){load(d,false);toast('המשכנו מהמסמך שלא נשמר')}}
   catch(e){console.error(e);toast('הדפדפן חוסם שמירה. אל תשתמש בגלישה פרטית',true)}
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
