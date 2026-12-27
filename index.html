@@ -229,7 +229,7 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
   #print{display:block}
   #print div{height:296mm;display:flex;align-items:center;justify-content:center;break-after:page;overflow:hidden}
   #print div:last-child{break-after:auto}
-  #print img{max-width:210mm;max-height:296mm}
+  #print img{max-width:200mm;max-height:284mm}/* שוליים שמדפסת ביתית לא מגיעה אליהם */
 }
 </style>
 </head>
@@ -859,7 +859,9 @@ addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||$('scan').hidden||
   if(mode==='live'){e.preventDefault();shoot()}else if(mode==='edit'){e.preventDefault();setMode('live')}});
 
 /* --- סורק: קליטה אוטומטית מתיקייה --- */
+const HPS=['HP DeskJet 4170','HP משולבת, דגם אחר'];
 const SCANNERS=[ // [קבוצה, תוכנה, דגמים]
+ ['בבית: מדפסת HP משולבת','hp',HPS],
  ['נראים כמו מדפסת (משטח זכוכית ומזין דפים)','scan2',['DS-1630','DS-1660W','DS-1730','DS-5500','DS-6500','DS-7500','DS-50000','DS-60000','DS-70000']],
  ['דגמים ישנים שנראים כמו מדפסת','scan1',['GT-1500','GT-2500','GT-20000']],
  ['סורקי דפים שולחניים','scan2',['DS-410','DS-510','DS-520','DS-530','DS-530 II','DS-560','DS-570W','DS-575W','DS-730N','DS-760','DS-770','DS-770 II','DS-780N','DS-790WN','DS-800WN','DS-860','DS-870','DS-900WN','DS-970','DS-30000','DS-32000','DS-C330','DS-C480W','DS-C490']],
@@ -867,10 +869,13 @@ const SCANNERS=[ // [קבוצה, תוכנה, דגמים]
  ['סורקי דפים ישנים','scan1',['GT-S50','GT-S55','GT-S80','GT-S85']],
  ['סורקים ניידים וסורקי תמונות','scan2',['DS-70','DS-80W','DS-310','DS-320','DS-360W','Perfection V19','Perfection V39','Perfection V600']],
  ['מדפסת משולבת עם סורק','scan2',['WorkForce / WorkForce Pro (WF)','EcoTank (ET / L)','Expression (XP)']]];
-const SOFT={scan2:['Epson Scan 2',['פתח במחשב את <b>Epson Scan 2</b> (חפש Epson בתפריט התחל).','ב־<b>Image Format</b> (תבנית תמונה) בחר <b>JPEG</b>.','ב־<b>Folder</b> (תיקייה) בחר <b>Select</b>, ואז את התיקייה "סורקון".','ב־<b>Resolution</b> (רזולוציה) בחר <b>300</b>.','לחץ <b>Scan</b>. הדף יופיע בסורקון לבד.']],
+const SOFT={mac:['Image Capture',['לחץ <kbd>⌘ רווח</kbd>, הקלד <b>Image Capture</b> ולחץ Enter. זו תוכנה שכבר קיימת ב־Mac.','בצד בחר את המדפסת שלך. אם יש כפתור <b>Show Details</b> (הצג פרטים), לחץ עליו.','ב־<b>Scan To</b> (סרוק אל) בחר <b>Other</b> (אחר), ואז את התיקייה "סורקון".','ב־<b>Format</b> (תבנית) בחר <b>JPEG</b>, וב־<b>Resolution</b> (רזולוציה) בחר <b>300</b>.','לחץ <b>Scan</b> (סרוק). הדף יופיע בסורקון לבד.']],
+ hpwin:['HP Smart',['פתח במחשב את התוכנה של HP (<b>HP Smart</b> או <b>HP</b>).','בחר <b>Scan</b> (סריקה) וסרוק את הדף.','לחץ <b>Save</b> (שמירה), בחר <b>JPEG</b> או <b>PDF</b>, ואת התיקייה "סורקון".','הדף יופיע בסורקון לבד.']],
+ scan2:['Epson Scan 2',['פתח במחשב את <b>Epson Scan 2</b> (חפש Epson בתפריט התחל).','ב־<b>Image Format</b> (תבנית תמונה) בחר <b>JPEG</b>.','ב־<b>Folder</b> (תיקייה) בחר <b>Select</b>, ואז את התיקייה "סורקון".','ב־<b>Resolution</b> (רזולוציה) בחר <b>300</b>.','לחץ <b>Scan</b>. הדף יופיע בסורקון לבד.']],
  scan1:['Epson Scan',['פתח במחשב את <b>EPSON Scan</b> (חפש Epson בתפריט התחל).','לחץ על סמל התיקייה שליד הכפתור <b>Scan</b>.','ב־<b>Location</b> (מיקום) בחר <b>Other</b> ואת התיקייה "סורקון". ב־<b>Type</b> בחר <b>JPEG</b>. לחץ OK.','ב־<b>Resolution</b> בחר <b>300</b>.','לחץ <b>Scan</b>. הדף יופיע בסורקון לבד.']],
  smart:['Epson ScanSmart',['פתח במחשב את <b>Epson ScanSmart</b>, או לחץ על כפתור הסריקה בסורק.','סרוק, ובסיום לחץ <b>Save</b> (שמירה).','בחר <b>PDF</b> או <b>JPEG</b>, ואת התיקייה "סורקון".','לחץ <b>Save</b>. הדף יופיע בסורקון לבד.']]};
-const softOf=m=>(SCANNERS.find(g=>g[2].includes(m))||[0,'scan2'])[1];
+const softOf=m=>{const k=(SCANNERS.find(g=>g[2].includes(m))||[0,isMac?'mac':'scan2'])[1];return k==='hp'?(isMac?'mac':'hpwin'):k};
+const scHint={scan2:'לא מוצא את התוכנה? חפש Epson ScanSmart או Document Capture Pro, ושמור לאותה תיקייה.',scan1:'לא מוצא את התוכנה? חפש Epson בתפריט התחל, ושמור לאותה תיקייה.',mac:'המדפסת לא מופיעה? בדוק שהיא דולקת ומחוברת לאותו Wi־Fi כמו ה־Mac.'};
 let scH,scSeen=null,scPend=new Map(),scBusy=false,scState='',scHeld=false;
 const scOk=()=>'showDirectoryPicker'in window;
 async function scHandle(){if(scH===undefined)scH=await kvGet('scanDir').catch(()=>null)||null;return scH}
@@ -907,12 +912,13 @@ async function scPoll(){
 setInterval(scPoll,1200);addEventListener('focus',scPoll);
 async function scLast(){try{const l=(await scFiles()).sort((a,b)=>b.f.lastModified-a.f.lastModified);if(!l.length)return toast('התיקייה ריקה. בדוק שתוכנת הסריקה שומרת בה',true);await scTake([l[0]]);scSeen.add(l[0].k)}catch(e){console.error(e);toast('הקובץ לא נפתח. סרוק שוב ב־JPEG או PDF',true)}}
 function scanDlg(){
-  const D=openDlg('חיבור סורק Epson',`<div><label class="lbl" for="kM">הדגם שלך (רשום על הסורק)</label><select class="inp" id="kM"><option value="">לא יודע / לא ברשימה</option>${SCANNERS.map(g=>`<optgroup label="${g[0]}">${g[2].map(m=>`<option${m===S.model?' selected':''}>${m}</option>`).join('')}</optgroup>`).join('')}</select></div>
+  if(!S.model&&isMac){S.model=HPS[0];saveS()}
+  const D=openDlg('חיבור סורק',`<div><label class="lbl" for="kM">הדגם שלך (רשום על הסורק)</label><select class="inp" id="kM"><option value="">לא יודע / לא ברשימה</option>${SCANNERS.map(g=>`<optgroup label="${g[0]}">${g[2].map(m=>`<option${m===S.model?' selected':''}>${m}</option>`).join('')}</optgroup>`).join('')}</select></div>
    <div><b>שלב 1: בחירת תיקייה</b><p>לחץ על הכפתור, היכנס ל"מסמכים", צור תיקייה חדשה בשם <b>סורקון</b> ובחר אותה.</p></div>
    <button class="btn" id="kDir">${ic('folder')}<span></span></button>
    <div><b>שלב 2: בתוכנת הסריקה</b></div><ol class="how" id="kHow"></ol>
    <div class="df"><button class="btn alt" id="kFin">סיימתי</button></div>`);
-  const draw=async()=>{const h=await scHandle();if(!$('kHow'))return;$('kHow').innerHTML=SOFT[softOf(S.model)][1].map(t=>`<li>${t}</li>`).join('')+(softOf(S.model)==='smart'?'':'<li>לא מוצא את התוכנה? חפש Epson ScanSmart או Document Capture Pro, ושמור לאותה תיקייה.</li>');$('kDir').querySelector('span').textContent=h?`תיקייה: ${h.name}. לחץ להחלפה`:'בחר תיקייה'};draw();
+  const draw=async()=>{const h=await scHandle();if(!$('kHow'))return;$('kHow').innerHTML=SOFT[softOf(S.model)][1].map(t=>`<li>${t}</li>`).join('')+(scHint[softOf(S.model)]?`<li>${scHint[softOf(S.model)]}</li>`:'');$('kDir').querySelector('span').textContent=h?`תיקייה: ${h.name}. לחץ להחלפה`:'בחר תיקייה'};draw();
   $('kM').onchange=e=>{S.model=e.target.value;saveS();draw()};
   $('kDir').onclick=async()=>{if(!scOk())return toast('צריך לפתוח את סורקון ב־Chrome או Edge במחשב',true);
     try{const h=await showDirectoryPicker({mode:'read',id:'sorkonscan',startIn:'documents'});scH=h;scSeen=null;scPend.clear();await kvSet('scanDir',h);S.src='scan';saveS();stopCam();draw();scanPanel();toast(`התיקייה "${h.name}" מחוברת`)}catch(e){if(e.name!=='AbortError'){console.error(e);toast('אי אפשר להשתמש בתיקייה הזו. צור תיקייה בשם סורקון בתוך "מסמכים"',true)}}};
@@ -1085,6 +1091,7 @@ async function toComputer(d){
 function download(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 async function pdfOf(d){download(await makePdf(d.pages,nameOf(d)),fileName(d,'pdf'));toast('ה־PDF ירד לתיקיית ההורדות')}
 async function printDoc(d){const p=$('print');p.innerHTML=d.pages.map(g=>`<div><img src="${urlOf(g.out)}"></div>`).join('');await Promise.all([...p.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));window.print()}
+
 $('bPdf').onclick=()=>pdfOf(doc);$('bPrint').onclick=()=>printDoc(doc);$('bMail').onclick=()=>mailDlg(doc);$('bWa').onclick=()=>waDlg(doc);
 
 /* --- שליחה --- */
