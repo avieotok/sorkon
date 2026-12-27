@@ -289,6 +289,7 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
       <button class="tool sun" id="bScanner" aria-pressed="false"><svg class="i"><use href="#scanner"/></svg><span>סורק</span></button>
       <select id="camSel" hidden aria-label="בחירת מצלמה"></select>
       <button class="tool" id="bRotCam"><svg class="i"><use href="#rot"/></svg>סובב מצלמה</button>
+      <button class="tool" id="bFlip" hidden><svg class="i"><use href="#rot"/></svg>הפוך מצלמה</button>
       <button class="tool" id="bAuto" aria-pressed="false" title="מצלם לבד כשהמסמך יציב"><svg class="i"><use href="#bolt"/></svg>צילום אוטומטי</button>
       <button class="tool" id="bFocus" aria-pressed="false"><svg class="i"><use href="#focus-i"/></svg>מצא מרחק</button>
       <span class="sp"></span>
@@ -618,7 +619,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 /* --- הגדרות --- */
 const SHARP=['ללא','רגיל','חזק','מקסימום'];
-const DEF={src:'cam',direct:false,scanGray:false,model:'',sharp:3,cam:'',camRot:{},auto:false,filter:'color',cat:'משלוח',fileToo:true,sound:true,sender:'',mails:[],phones:[],mailVia:'gmail',waVia:'web',url:'',key:''};
+const DEF={src:'cam',front:false,direct:false,scanGray:false,model:'',sharp:3,cam:'',camRot:{},auto:false,filter:'color',cat:'משלוח',fileToo:true,sound:true,sender:'',mails:[],phones:[],mailVia:'gmail',waVia:'web',url:'',key:''};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('sorkon')||'{}')}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('sorkon',JSON.stringify(S))}catch(e){}};
 
@@ -677,7 +678,7 @@ async function startCam(id){
   const open=v=>navigator.mediaDevices.getUserMedia({audio:false,video:{...size,...v}});
   let st;
   try{
-    try{st=await open(id?{deviceId:{exact:id}}:{facingMode:{ideal:'environment'}})}
+    try{st=isTouch?await open({facingMode:{exact:S.front?'user':'environment'}}).catch(e=>{if(/Overconstrained|NotFound/.test(e.name))return open({facingMode:{ideal:S.front?'user':'environment'}});throw e}):await open(id?{deviceId:{exact:id}}:{facingMode:{ideal:'environment'}})}
     catch(e){if(id&&/Overconstrained|NotFound/.test(e.name)){id='';st=await open({facingMode:{ideal:'environment'}})}else throw e}
     let list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
     if(!id&&!isTouch&&list.length>1){ // בפעם הראשונה: מעדיפים מצלמה חיצונית מחוברת
@@ -697,10 +698,11 @@ async function startCam(id){
     else if(n==='NotReadableError'||n==='AbortError')camError('המצלמה תפוסה','תוכנה אחרת משתמשת במצלמה (למשל Teams או Zoom). סגור אותה ולחץ "נסה שוב".');
     else camError('המצלמה לא נפתחה','נתק וחבר את המצלמה, ואז לחץ "נסה שוב".')}
 }
-function fillCams(l){$('camSel').innerHTML=l.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc((d.label||'מצלמה '+(i+1)).replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)/i,''))}</option>`).join('');$('camSel').value=camId;$('camSel').hidden=!l.length}
+function fillCams(l){$('camSel').innerHTML=l.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc((d.label||'מצלמה '+(i+1)).replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)/i,''))}</option>`).join('');$('camSel').value=camId;$('camSel').hidden=!l.length||isTouch}
 $('camSel').onchange=e=>{S.cam=e.target.value;saveS();startCam(S.cam)};
 navigator.mediaDevices?.addEventListener?.('devicechange',async()=>{const l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');if(stream)fillCams(l);else if(!$('scan').hidden&&l.length)startCam()});
 $('bRotCam').onclick=()=>{S.camRot[camId]=((S.camRot[camId]||0)+90)%360;saveS();quad=shown=null};
+$('bFlip').onclick=()=>{S.front=!S.front;saveS();startCam();toast(S.front?'המצלמה הקדמית':'המצלמה האחורית')};
 $('bAuto').onclick=()=>{S.auto=!S.auto;saveS();autoArmed=true;steadyQ=null;drawAuto();toast(S.auto?'צילום אוטומטי פועל. הנח מסמך והחזק אותו יציב':'צילום אוטומטי כבוי')};
 const drawAuto=()=>$('bAuto').setAttribute('aria-pressed',S.auto);
 const qDist=(a,b)=>Math.max(...a.map((p,i)=>Math.hypot(p[0]-b[i][0],p[1]-b[i][1])));
@@ -846,7 +848,7 @@ function dupCheck(){const n=(doc.num||'').trim().toLowerCase(),s=(doc.sup||'').t
 $('name').oninput=e=>{doc.name=e.target.value;if(doc.pages.length)dirty()};
 $('pages').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i==null)return;cur=+i;setMode('edit')};
 $('bShoot').onclick=()=>shoot();
-if(isTouch){$('bPhone').hidden=false;$('bShoot').hidden=true;$('bPhone').onclick=()=>$('fPhone').click()} // בטלפון: מצלמת הטלפון באיכות מלאה
+if(isTouch){$('bPhone').hidden=false;$('bShoot').hidden=true;$('bPhone').onclick=()=>{const f=$('fPhone');f.setAttribute('capture',S.front?'user':'environment');f.click()}} // בטלפון: מצלמת הטלפון באיכות מלאה
 $('fPhone').onchange=e=>$('file').onchange(e);$('bMore').onclick=()=>{setMode('live');if(S.src==='scan'&&S.direct)hScan()};
 $('bRot').onclick=()=>{const p=doc.pages[cur];if(p){p.rot=(p.rot+90)%360;p.st?.forEach(k=>{[k.x,k.y]=[1-k.y,k.x]});redo(p)}};
 $('bMove').onclick=()=>{if(cur<1)return;const a=doc.pages;[a[cur-1],a[cur]]=[a[cur],a[cur-1]];cur--;dirty();drawPages();showCur()};
@@ -891,7 +893,7 @@ async function scanPanel(){
    :st==='on'?`<p class="live">מחכה לסריקה</p><h2>${esc(S.model||'הסורק')} מחובר</h2><p>סרוק ב־${SOFT[softOf(S.model)][0]}. הדף יופיע כאן לבד.</p><p class="fold">תיקייה: ${esc(h.name)}</p><div class="row"><button class="btn" id="pLast">הבא את הסריקה האחרונה</button><button class="btn alt" id="pSet">הגדרות סורק</button>${back}</div>`
    :`<h2>${st==='lost'?'התיקייה לא נמצאה':'צריך לאשר שוב את התיקייה'}</h2><p>${st==='lost'?'ייתכן שהיא נמחקה או הועברה. בחר אותה מחדש.':'לחץ "המשך", ואז "אפשר". אם מוצע "אפשר בכל ביקור", בחר בו.'}</p><div class="row">${st==='lost'?'':'<button class="btn" id="pAsk">המשך</button>'}<button class="btn alt" id="pSet">הגדרות סורק</button>${back}</div>`;
   const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};on('pCam',()=>setSrc('cam'));on('pSet',isMac&&st==='none'?helperDlg:scanDlg);on('pAsk',async()=>{try{await h.requestPermission({mode:'read'})}catch(e){}scanPanel()});on('pLast',scLast)}
-function drawSrc(){const sc=S.src==='scan';$('bScanner').setAttribute('aria-pressed',sc);for(const i of['bRotCam','bAuto','bFocus'])$(i).hidden=sc;if(sc)$('camSel').hidden=true;$('shLive').hidden=mode!=='live'||(sc&&!S.direct);$('bScan').hidden=!(sc&&S.direct);$('bShoot').hidden=sc||isTouch}
+function drawSrc(){const sc=S.src==='scan';$('bScanner').setAttribute('aria-pressed',sc);for(const i of['bRotCam','bAuto','bFocus'])$(i).hidden=sc;$('bFlip').hidden=!isTouch||sc;if(isTouch)$('bRotCam').hidden=$('bFocus').hidden=true;if(sc)$('camSel').hidden=true;$('shLive').hidden=mode!=='live'||(sc&&!S.direct);$('bScan').hidden=!(sc&&S.direct);$('bShoot').hidden=sc||isTouch}
 function setSrc(v){S.src=v;saveS();drawSrc();$('focus').hidden=true;startCam()}
 $('bScanner').onclick=()=>setSrc(S.src==='scan'?'cam':'scan');
 const scWait=()=>$('scan').hidden||$('dlg').open||mode==='crop'||mode==='stick'||!$('busy').hidden||shooting;
@@ -1338,6 +1340,33 @@ function contactsDlg(back){
     const n=mergeC(l);await saveC();list();toast(n?`נוספו ${n} אנשי קשר`:'אנשי הקשר כבר מעודכנים')}catch(x){console.error(x);toast('הקובץ לא נקרא. ייצא אותו שוב ונסה',true)}};
 }
 
+/* --- העברת הגדרות ואנשי קשר בין מכשירים --- */
+const b64u=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(T)).arrayBuffer());
+async function movePack(){const u=new TextEncoder().encode(JSON.stringify({u:S.url,k:S.url?S.key:'',s:S.sender,c:contacts.map(c=>[c.n,c.e,c.p])}));
+  return window.CompressionStream?'SRK2.'+b64u(await pipe(u,new CompressionStream('gzip')))+'.':'SRK3.'+b64u(u)+'.'}
+async function moveRead(t){t=t.replace(/[\s\u200b-\u200f\u202a-\u202e]/g,'');const o=t.match(/SRK1\.[A-Za-z0-9+/=]+/),m=t.match(/SRK([23])\.([A-Za-z0-9+/=]+)\./);
+  if(m){let u=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));if(m[1]==='2')u=await pipe(u,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(u))}
+  const c=o&&readCode(o[0]);if(c)return{u:c.u,k:c.k,c:[]};throw Error('code')}
+function moveDlg(){
+  const have=!!S.url||contacts.length,what=[S.url?'שליחת המייל':'',contacts.length?contacts.length+' אנשי קשר':''].filter(Boolean).join(' ו־');
+  const D=openDlg('העברה בין מכשירים',`${have?`<div><b>במכשיר שממנו מעבירים</b><p>יועתקו: ${what}.</p></div><button class="btn" id="vC">העתק הכל</button>`:''}
+   <div><b>במכשיר שאליו מעבירים</b><p>הדבק כאן את מה שהעתקת, ולחץ "קבל".</p></div><textarea class="code" id="vT" aria-label="קוד העברה" placeholder="SRK2…"></textarea>
+   <p class="err" id="vE" hidden></p><div class="df"><button class="btn alt" id="vP">הדבק</button><button class="btn wa" id="vG">קבל</button></div>
+   <p><small>הקוד סודי. אפשר לשלוח אותו רק לעצמך.</small></p>`);
+  const err=t=>{$('vE').textContent=t;$('vE').hidden=!t};
+  if(have){let pk='';movePack().then(t=>pk=t);$('vC').onclick=async()=>{try{await navigator.clipboard.writeText(pk||await movePack());toast('הועתק. עכשיו הדבק במכשיר השני')}catch(e){$('vT').value=pk;$('vT').select();toast('סמן את הטקסט בתיבה והעתק אותו',true)}}}
+  $('vP').onclick=async()=>{try{$('vT').value=await navigator.clipboard.readText();err('')}catch(e){$('vT').focus();err('לחץ לחיצה ארוכה בתוך התיבה ובחר "הדבק".')}};
+  $('vG').onclick=async()=>{err('');let j;try{j=await moveRead($('vT').value)}catch(e){return err('הקוד לא שלם. העתק שוב את הכל מהמכשיר השני.')}
+    const b=$('vG');b.disabled=true;let n=0,mail='';
+    try{if(Array.isArray(j.c)&&j.c.length){n=mergeC(j.c.map(c=>({n:String(c[0]),e:(c[1]||[]).map(String).filter(m=>mailRe.test(m)),p:(c[2]||[]).map(String)})));await saveC()}
+      if(j.s&&!S.sender)S.sender=String(j.s).slice(0,80);
+      if(gasRe.test(j.u||'')&&/^[0-9a-f]{20,}$/.test(j.k||'')){const old=[S.url,S.key];S.url=j.u;S.key=j.k;try{const r=await gas({ping:true});if(!r.ok)throw Error(r.error);mail='ok'}catch(e){console.warn(e);[S.url,S.key]=old;mail='bad'}}saveS();
+      const c=j.c?.length?(n?`${n} אנשי קשר נוספו`:'אנשי הקשר כבר כאן'):'';
+      if(mail==='bad'){b.disabled=false;err((c?c+'. ':'')+'המייל לא חובר. בדוק אינטרנט ולחץ "קבל" שוב.');return}
+      D.close();toast([c,mail?'המייל מחובר':''].filter(Boolean).join(', ')||'ההעברה הושלמה')}
+    catch(e){console.error(e);b.disabled=false;err('ההעברה לא הצליחה. נסה שוב.')}}}
+
 /* --- המסמכים שלי --- */
 async function refresh(){docs=(await dbAll()).sort((a,b)=>(b.updated||b.created)-(a.updated||a.created));$('cnt').textContent=docs.length;$('bXl').disabled=!docs.length;drawFields();if(!$('archive').hidden)drawArch()}
 let delList=[];
@@ -1423,11 +1452,12 @@ async function setDlg(){
   <div class="set"><div><b>שליחת מייל בלחיצה אחת</b><small>${S.url?'פועלת':'לא הוגדרה'}</small></div><button class="btn alt" id="sM">${S.url?'שנה':'הגדר'}</button></div>
   <div class="set"><div><b>סורק</b><small>${S.model?esc(S.model):'עוד לא הוגדר'}</small></div><button class="btn alt" id="sSc">הגדר</button></div>
   <div class="set"><div><b>אנשי קשר</b><small>${contacts.length?contacts.length+' אנשי קשר':'עוד לא הוספו'}</small></div><button class="btn alt" id="sC">פתח</button></div>
+  <div class="set"><div><b>העברה בין מחשב לטלפון</b><small>המייל ואנשי הקשר יחד</small></div><button class="btn alt" id="sX">פתח</button></div>
   <div class="set"><div><b>גיבוי</b><small>קובץ אחד עם המסמכים ואנשי הקשר</small></div><button class="btn alt" id="sB">גבה</button><button class="btn alt" id="sR">שחזר</button><input type="file" id="sRf" accept=".json,application/json" hidden></div></div>
   <div><label class="lbl" for="sN">השם שלי בחתימת המייל</label><input class="inp" id="sN" value="${esc(S.sender)}"></div>
   <p class="credit">סורקון, פותח ע״י אבידן קוטאי</p>`);
   const sw=(id,k)=>$(id).onclick=()=>{S[k]=!S[k];saveS();$(id).setAttribute('aria-checked',S[k])};sw('sF','fileToo');sw('sS','sound');
-  $('sN').oninput=e=>{S.sender=e.target.value.trim();saveS()};$('sM').onclick=directDlg;$('sC').onclick=()=>contactsDlg();$('sSc').onclick=()=>isMac?helperDlg():scanDlg();
+  $('sN').oninput=e=>{S.sender=e.target.value.trim();saveS()};$('sM').onclick=directDlg;$('sC').onclick=()=>contactsDlg();$('sX').onclick=moveDlg;$('sSc').onclick=()=>isMac?helperDlg():scanDlg();
   if($('sD'))$('sD').onclick=async()=>{try{const h=await showDirectoryPicker({mode:'readwrite',id:'sorkon'});await kvSet('dir',h);dirH=h;toast(`הקבצים יישמרו בתיקייה "${h.name}"`);setDlg()}catch(e){if(e.name!=='AbortError')toast('לא ניתן להשתמש בתיקייה הזו. בחר אחרת',true)}};
   if($('sD0'))$('sD0').onclick=async()=>{await kvSet('dir',null);dirH=null;setDlg()};
   $('sB').onclick=backup;
