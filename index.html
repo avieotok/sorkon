@@ -112,7 +112,8 @@ img.res{background:#fff;box-shadow:7px 9px 0 #0A544E}
 .status.warn{background:var(--coral);color:#fff}
 .focus{position:absolute;top:14px;inset-inline-start:14px;width:256px;background:#fff;color:var(--ink);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;z-index:2}
 .focus canvas{width:100%;border-radius:7px;display:block;background:var(--sky)}.focus p{margin:0;font-weight:600;font-size:15px}.focus small{color:var(--muted)}.focus .rng b{width:52px}
-.meter{height:13px;border-radius:8px;background:var(--sky);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--wa)}
+.meter{height:13px;border-radius:8px;background:var(--sky);overflow:hidden}.meter{position:relative}.meter em{position:absolute;top:0;width:4px;height:100%;background:var(--ink)}.focus>b{font:600 17px var(--head)}
+.meter i{display:block;transition:width .2s;height:100%;width:0;background:var(--wa)}
 img.res{cursor:zoom-in}.view.zoom{display:block;overflow:auto}.view.zoom img.res{max-width:none;max-height:none;cursor:zoom-out}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .flash.go{animation:fl .35s ease-out}
@@ -273,7 +274,7 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
       <select id="camSel" hidden aria-label="בחירת מצלמה"></select>
       <button class="tool" id="bRotCam"><svg class="i"><use href="#rot"/></svg>סובב מצלמה</button>
       <button class="tool" id="bAuto" aria-pressed="false" title="מצלם לבד כשהמסמך יציב"><svg class="i"><use href="#bolt"/></svg>צילום אוטומטי</button>
-      <button class="tool" id="bFocus" aria-pressed="false"><svg class="i"><use href="#focus-i"/></svg>פוקוס</button>
+      <button class="tool" id="bFocus" aria-pressed="false"><svg class="i"><use href="#focus-i"/></svg>מצא מרחק</button>
       <span class="sp"></span>
       <button class="tool" id="bFile"><svg class="i"><use href="#img"/></svg>תמונה מקובץ</button>
       <input type="file" id="file" accept="image/*" multiple hidden>
@@ -297,13 +298,13 @@ textarea.code{direction:ltr;text-align:left;font:13px/1.4 Consolas,monospace;wid
       <canvas id="cropc" hidden tabindex="0" aria-label="בחירת פינות המסמך"></canvas>
       <canvas id="stc" hidden aria-label="הדף עם הפתקיות והחותמות"></canvas>
       <div class="msg" id="camMsg"></div>
-      <div class="focus" id="focus" hidden><canvas id="loupe" width="440" height="300"></canvas><div class="meter"><i id="meter"></i></div>
+      <div class="focus" id="focus" hidden><canvas id="loupe" width="440" height="300"></canvas><b id="mTxt"></b><div class="meter"><i id="meter"></i><em id="mBest"></em></div>
         <p id="fTip"></p><label class="rng" id="fMan" hidden><b>פוקוס</b><input type="range" id="fR"></label><button class="link" id="fAuto" hidden>פוקוס אוטומטי</button><small id="fRes"></small></div>
       <div class="status" id="status" hidden></div>
       <div class="flash" id="flash"></div>
       <div class="busy" id="busy" hidden>מעבד את הדף…</div>
     </div>
-    <div class="shoot" id="shLive"><button class="shutter" id="bShoot" title="אפשר גם במקש הרווח"><svg class="i"><use href="#cam"/></svg>צלם מסמך</button></div>
+    <div class="shoot" id="shLive"><button class="shutter" id="bShoot" title="אפשר גם במקש הרווח"><svg class="i"><use href="#cam"/></svg><span>צלם מסמך</span></button><button class="shutter" id="bPhone" hidden><svg class="i"><use href="#cam"/></svg>צלם מסמך</button><input type="file" id="fPhone" accept="image/*" capture="environment" hidden></div>
     <div class="shoot" id="shEdit" hidden><button class="shutter" id="bMore"><svg class="i"><use href="#plus"/></svg><span>צלם עוד דף</span></button></div>
     <div class="shoot" id="shCrop" hidden>
       <button class="shutter" id="bCropOk"><svg class="i"><use href="#check"/></svg>אישור</button>
@@ -469,6 +470,29 @@ function warp(srcCanvas,quad){
     O[o+2]=S[i+2]*w0+S[i+6]*w1+S[j+2]*w2+S[j+6]*w3;O[o+3]=255}
   x.putImageData(im,0,0);c.upscale=k;return c;
 }
+/* כמה התמונה מטושטשת (בפיקסלים), לפי רוחב המעבר בקצוות החזקים */
+function blurSigma(Y,w,h,up=1){
+  const S=[],R=Math.round(5*Math.max(1,up));let gmax=0;const st=Math.max(1,Math.round(Math.sqrt(w*h/9e5)));
+  const sm=(i)=>(Y[i-w]+Y[i+w]+2*Y[i])/4; // החלקה לאורך הקצה
+  const sv=(i)=>(Y[i-1]+Y[i+1]+2*Y[i])/4;
+  for(let y=R+1;y<h-R-1;y+=st)for(let x=R+1;x<w-R-1;x+=st){const i=y*w+x;
+    for(const[f,s]of[[sm,1],[sv,w]]){const g=Math.abs(f(i+s)-f(i-s))/2;if(g<4)continue;if(g<Math.abs(f(i+2*s)-f(i))/2||g<Math.abs(f(i)-f(i-2*s))/2)continue;
+      let a=f(i),b=a;for(let k=1;k<=R;k++){const p=f(i+k*s),q=f(i-k*s);a=Math.max(a,p,q);b=Math.min(b,p,q)}
+      S.push([g,(a-b)/(g*2.507)]);if(g>gmax)gmax=g}}
+  if(S.length<40)return 0;S.sort((a,b)=>b[0]-a[0]);const t=S.slice(0,Math.max(40,S.length*.25|0)).map(v=>v[1]).sort((a,b)=>a-b),v=t[t.length*.35|0];
+  const s=Math.sqrt(Math.max(0,v*v-.3));return s*(1+.45*Math.min(1,Math.max(0,(s-.9)/.8)))} // קווי כתב דקים נראים חדים ממה שהם
+/* טשטוש גאוס מהיר (רקורסיבי) */
+function gauss(src,w,h,sg){
+  const q=sg>=2.5?.98711*sg-.9633:3.97156-4.14554*Math.sqrt(1-.26891*Math.max(.5,sg)),q2=q*q,q3=q2*q,b0=1.57825+2.44413*q+1.4281*q2+.422205*q3,b1=(2.44413*q+2.85619*q2+1.26661*q3)/b0,b2=-(1.4281*q2+1.26661*q3)/b0,b3=.422205*q3/b0,B=1-b1-b2-b3,o=new Float32Array(src.length);
+  for(let y=0;y<h;y++){const s=y*w;let p=src[s],r=p,t=p;for(let i=0;i<w;i++){const v=B*src[s+i]+b1*p+b2*r+b3*t;t=r;r=p;p=v;o[s+i]=v}p=r=t=o[s+w-1];for(let i=w-1;i>=0;i--){const v=B*o[s+i]+b1*p+b2*r+b3*t;t=r;r=p;p=v;o[s+i]=v}}
+  for(let y=0;y<h;y++){const s=y*w,a=(y>0?y-1:0)*w,b=(y>1?y-2:0)*w,c=(y>2?y-3:0)*w;if(!y)continue;for(let i=0;i<w;i++)o[s+i]=B*o[s+i]+b1*o[a+i]+b2*o[b+i]+b3*o[c+i]}
+  const e=h-1;for(let y=h-2;y>=0;y--){const s=y*w,a=(y+1)*w,b=Math.min(e,y+2)*w,c=Math.min(e,y+3)*w;for(let i=0;i<w;i++)o[s+i]=B*o[s+i]+b1*o[a+i]+b2*o[b+i]+b3*o[c+i]}
+  return o}
+/* שחזור טשטוש פוקוס (Richardson-Lucy) */
+function deblur(Y,w,h,sg,it){
+  const n=w*h,src=new Float32Array(n);for(let i=0;i<n;i++)src[i]=Math.max(1,Y[i]);let e=src.slice();
+  for(let k=0;k<it;k++){const c=gauss(e,w,h,sg);for(let i=0;i<n;i++){let r=src[i]/Math.max(1,c[i]);const d=Math.abs(src[i]-c[i]);if(d<1)r=1+(r-1)*d;c[i]=r}const m=gauss(c,w,h,sg);for(let i=0;i<n;i++)e[i]=Math.min(262,Math.max(1,e[i]*m[i]))}
+  return e}
 /* חידוד בשתי שכבות: קווי האותיות, ואחר כך הניגוד סביבן */
 function sharpen(c,lv,up){
   if(!lv)return c;const w=c.width,h=c.height,n=w*h,x=c.getContext('2d',{willReadFrequently:true}),im=x.getImageData(0,0,w,h),d=im.data,Y=new Float32Array(n);
@@ -479,9 +503,11 @@ function sharpen(c,lv,up){
       for(let y=0;y<h;y++){const o=y*w;for(let i=0;i<w;i++){let v=0;for(let j=-r;j<=r;j++){const q=y+j;v+=t[(q<0?0:q>=h?h-1:q)*w+i]}u[o+i]=v*m}}
       s=u;if(k<times-1)u=s===a?new Float32Array(n):u.slice()}
     return s};
-  const g=Math.max(1,up||1),b1=box(Y,1,g>1.5?5:g>1.15?3:2),b2=box(b1,3,1),A=[0,.9,1.9,3.1][lv],sm=[];for(let i=0;i<n;i+=97)sm.push(Math.abs(Y[i]-b1[i]));sm.sort((a,b)=>a-b);
+  let sg=blurSigma(Y,w,h,up),fixed=false;c.sigma=sg;
+  if(sg>.95){sg=Math.min(3.6,sg*.95);const D=deblur(Y,w,h,sg,Math.round([0,8,13,18][lv]*(n>3e6?.75:1)));Y.set(D);fixed=true}
+  const g=Math.max(1,up||1),b1=box(Y,1,g>1.5?5:g>1.15?3:2),b2=box(b1,3,1),A=[0,.9,1.9,3.1][lv]*(fixed?.3:1),sm=[];for(let i=0;i<n;i+=97)sm.push(Math.abs(Y[i]-b1[i]));sm.sort((a,b)=>a-b);
   const T=Math.min(14,Math.max([0,2,2.4,3][lv],3.4*sm[sm.length>>1])); // סף לפי הרעש שנמדד בתמונה
-  const cr=new Float32Array(n),cb=new Float32Array(n);for(let i=0,o=0;i<n;i++,o+=4){cr[i]=d[o]-Y[i];cb[i]=d[o+2]-Y[i]}const R=box(cr,2,1),Bl=box(cb,2,1);
+  const cr=new Float32Array(n),cb=new Float32Array(n);for(let i=0,o=0;i<n;i++,o+=4){const y0=d[o]*.3+d[o+1]*.59+d[o+2]*.11;cr[i]=d[o]-y0;cb[i]=d[o+2]-y0}const R=box(cr,2,1),Bl=box(cb,2,1);
   for(let i=0,o=0;i<n;i++,o+=4){let e=Y[i]-b1[i];e=e>T?e-T:e<-T?e+T:0;const y=(e?Y[i]:b1[i]*.6+Y[i]*.4)+e*A+(b1[i]-b2[i])*A*.55;d[o]=y+R[i];d[o+1]=y-(.3*R[i]+.11*Bl[i])/.59;d[o+2]=y+Bl[i]}
   x.putImageData(im,0,0);return c}
 /* מדד חדות של קטע תמונה */
@@ -503,8 +529,12 @@ function clean(c,mode,lv=0,up=1){
     /* סגירה: מוחקת כתב אבל שומרת על קצה חד של צל */for(let i=0;i<3;i++)pass((X,y)=>Math.max(...nb(X,y)));for(let i=0;i<3;i++)pass((X,y)=>Math.min(...nb(X,y)));pass((X,y)=>(nb(X,y).reduce((s,v)=>s+v)+at(X,y)*3)/12);
     const lo=top*.42;for(let i=0;i<a.length;i++)a[i]=Math.max(lo,a[i],20);return a});
   if(lv){sharpen(c,lv,up);im=x.getImageData(0,0,w,h);d=im.data} // הנייר נמדד לפני החידוד
+  let ink=0; // כמה כהה הכתב באמת. כתב חיוור מוכהה לשחור
+  if(lv){const v=[];const st=Math.max(1,Math.round(Math.sqrt(w*h/3e5)));for(let y=st;y<h;y+=st)for(let X=st;X<w;X+=st){const o=(y*w+X)*4,b=Math.min(bh-1,y/B|0)*bw+Math.min(bw-1,X/B|0),r=d[o]*.3/bg[0][b]+d[o+1]*.59/bg[1][b]+d[o+2]*.11/bg[2][b];if(r<.84)v.push(r)}
+    if(v.length>150){v.sort((a,b)=>a-b);ink=Math.min(.64,v[v.length*.45|0]*.93)*[0,.6,.85,1][lv]}}
   const lut=new Uint8ClampedArray(1200); // יחס*1000 -> ערך
-  for(let i=0;i<1200;i++){const r=i/1000;lut[i]=mode==='bw'?255*Math.min(1,Math.max(0,(r-.58)/.2)):255*Math.pow(Math.min(1,Math.max(0,(r-(.16+.055*lv))/((lv?.71:.75)-.055*lv))),1.08+.16*lv)}
+  const LO=Math.max(.16+.055*lv,ink);
+  for(let i=0;i<1200;i++){const r=i/1000;lut[i]=mode==='bw'?255*Math.min(1,Math.max(0,(r-Math.max(.58,ink))/.2)):255*Math.pow(Math.min(1,Math.max(0,(r-LO)/((lv?.87:.91)-LO))),1.08+.1*lv)}
   const X0=new Int32Array(w),FX=new Float32Array(w);for(let X=0;X<w;X++){let p=X/B-.5;if(p<0)p=0;if(p>bw-1)p=bw-1;X0[X]=Math.min(p|0,Math.max(0,bw-2));FX[X]=bw>1?p-X0[X]:0}
   const dx=bw>1?1:0;
   for(let y=0,o=0;y<h;y++){let p=y/B-.5;if(p<0)p=0;if(p>bh-1)p=bh-1;const y0=Math.min(p|0,Math.max(0,bh-2)),fy=bh>1?p-y0:0,r0=y0*bw,r1=bh>1?r0+bw:r0;
@@ -658,7 +688,7 @@ function loop(){
   const x=c.getContext('2d');x.save();x.translate(cw/2,ch/2);x.rotate(rot*Math.PI/180);const dw=sw?ch:cw,dh=sw?cw:ch;x.drawImage(video,-dw/2,-dh/2,dw,dh);x.restore();
   const t=performance.now();
   if(t-lastDet>170){lastDet=t;quad=detectQuad(c,cw,ch,230);autoStep(t);
-    const s=$('status');s.hidden=false;const tip=quad?docTip(quad,fw,fh):'',low=tip==='far';s.className='status'+(low?' warn':quad?' ok':'');s.textContent=low?'קרב את המצלמה, המסמך קטן מדי':tip==='turn'?'המסמך זוהה. אם תניח אותו לרוחב הוא ייצא חד יותר':quad?(S.auto?(autoArmed?'החזק יציב, מצלם לבד':'צולם. הנח את הדף הבא'):'המסמך זוהה'):'הנח מסמך מתחת למצלמה'}
+    const s=$('status');s.hidden=false;const tip=quad?docTip(quad,fw,fh):'',low=tip==='far';s.className='status'+(low?' warn':quad?' ok':'');s.textContent=low?'המסמך זוהה, אבל הוא קטן בתמונה':tip==='turn'?'המסמך זוהה. אם תניח אותו לרוחב הוא ייצא חד יותר':quad?(S.auto?(autoArmed?'החזק יציב, מצלם לבד':'צולם. הנח את הדף הבא'):'המסמך זוהה'):'הנח מסמך מתחת למצלמה'}
   if(!$('focus').hidden)drawLoupe(rot);
   if(quad){shown=shown&&qDist(shown,quad)<.25?shown.map((p,i)=>[p[0]+(quad[i][0]-p[0])*.3,p[1]+(quad[i][1]-p[1])*.3]):quad}else shown=null;
   if(shown){const q=shown.map(p=>[p[0]*cw,p[1]*ch]);x.beginPath();q.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle='#ffc22e2e';x.fill();
@@ -705,16 +735,23 @@ async function grab(){
 let fPeak=0,fAt=null,fLast=0;
 function drawFocus(){const m=caps.focusMode?.includes('manual')&&caps.focusDistance;$('fMan').hidden=!m;$('fAuto').hidden=!(m&&caps.focusMode.includes('continuous'));
   if(m){const r=$('fR');r.min=caps.focusDistance.min;r.max=caps.focusDistance.max;r.step=caps.focusDistance.step||'any';r.value=stream?.getVideoTracks()[0].getSettings().focusDistance??r.min}
-  $('fTip').textContent=m?'הזז את הפס עד שהאותיות חדות והפס הירוק מלא.':'סובב את טבעת הפוקוס במצלמה, או שנה את הגובה שלה, עד שהאותיות חדות והפס הירוק מלא.'}
-$('bFocus').onclick=()=>{const h=$('focus').hidden;$('focus').hidden=!h;$('bFocus').setAttribute('aria-pressed',h);fPeak=0;fAt=null;if(h)drawFocus()};
+  $('fTip').textContent=m?'הזז את הפס עד שהאותיות חדות והפס הירוק מלא.':'הרם והורד את המצלמה לאט. הקו הכהה מסמן את התוצאה הטובה ביותר. חזור אליו ועצור שם.'}
+$('bFocus').onclick=()=>{const h=$('focus').hidden;$('focus').hidden=!h;$('bFocus').setAttribute('aria-pressed',h);fPeak=0;drawLoupe.s=0;fAt=null;if(h)drawFocus()};
 $('fR').oninput=async e=>{try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'manual',focusDistance:+e.target.value}]})}catch(x){console.warn(x)}};
 $('fAuto').onclick=async()=>{try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'}]});toast('הפוקוס חזר לאוטומטי')}catch(x){console.warn(x)}};
 $('live').onpointermove=e=>{const b=$('live').getBoundingClientRect();fAt=[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]};$('live').onpointerleave=()=>fAt=null;
 function drawLoupe(rot){const l=$('loupe'),x=l.getContext('2d',{willReadFrequently:true}),w=video.videoWidth,h=video.videoHeight,p=fAt||(shown?[0,1].map(i=>shown.reduce((s,q)=>s+q[i],0)/4):[.5,.5]);
   const v=rot===90?[p[1],1-p[0]]:rot===180?[1-p[0],1-p[1]]:rot===270?[1-p[1],p[0]]:p,z=Math.max(1,1.4*Math.min(1.6,1600/w));
   x.fillStyle='#ccc';x.fillRect(0,0,l.width,l.height);x.save();x.translate(l.width/2,l.height/2);x.scale(z,z);x.rotate(rot*Math.PI/180);x.drawImage(video,-v[0]*w,-v[1]*h);x.restore();
-  const t=performance.now();if(t-fLast<200)return;fLast=t;const s=sharpScore(x.getImageData(0,0,l.width,l.height).data,l.width,l.height);fPeak=Math.max(fPeak*.998,s);$('meter').style.width=Math.min(100,100*Math.sqrt(s/(fPeak||1)))+'%';
-  $('fRes').textContent=`המצלמה מצלמת ב־${w}×${h}`+(Math.max(w,h)<1800?'. זו רזולוציה נמוכה למסמכים, לכן קרב אותה ככל האפשר':'')}
+  const t=performance.now();if(t-fLast<350)return;fLast=t; // מד קריאות: כמה מ"מ של נייר נמרחים בכל נקודה
+  const pw=Math.min(520,w),ph=Math.min(380,h),m=drawLoupe.c||(drawLoupe.c=mkCanvas(pw,ph));m.width=pw;m.height=ph;const y=m.getContext('2d',{willReadFrequently:true});
+  for(let i=0;i<3;i++){y.globalAlpha=1/(i+1);y.drawImage(video,Math.min(w-pw,Math.max(0,v[0]*w-pw/2)),Math.min(h-ph,Math.max(0,v[1]*h-ph/2)),pw,ph,0,0,pw,ph)}
+  const d=y.getImageData(0,0,pw,ph).data,Y=new Float32Array(pw*ph);for(let i=0;i<Y.length;i++)Y[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+  const sg=blurSigma(Y,pw,ph),sw=rot%180!==0,px=shown?docPx(shown,sw?h:w,sw?w:h):Math.max(w,h);
+  if(!sg||!shown){$('mTxt').textContent=shown?'כוון אל אזור עם כתב':'הנח דף שלם, כך שרואים את ארבע הפינות';$('meter').style.width='0';return}
+  const mm=297*Math.sqrt(sg*sg+.35)/px,sc=Math.max(4,Math.min(100,100*(1-(mm-.12)/.55)));drawLoupe.s=(drawLoupe.s||sc)*.6+sc*.4;const q=drawLoupe.s;fPeak=Math.max(fPeak,q);
+  $('meter').style.width=q+'%';$('meter').style.background=q>66?'var(--wa)':q>40?'var(--sun-d)':'var(--coral)';$('mBest').style.insetInlineStart=Math.min(98,fPeak)+'%';$('mTxt').textContent=(q>66?'קריא היטב':q>40?'בינוני':'מטושטש')+' '+Math.round(q)+'%'+(q>=fPeak-3?'':', היה טוב יותר: '+Math.round(fPeak)+'%');
+  $('fRes').textContent=`המצלמה מצלמת ב־${w}×${h}`+(Math.max(w,h)<1800?'. זו רזולוציה נמוכה למסמכים':'')}
 async function shoot(auto){
   if(shooting||!stream||video.readyState<2||mode!=='live')return;shooting=true;
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');click();
@@ -730,7 +767,7 @@ async function addPage(c,stay){
     await render(p,c);d.pages.push(p);
     if(d!==doc)return;
     dirty();cur=d.pages.length-1;drawPages();
-    if(stay)toast(`דף ${d.pages.length} צולם`);else{setMode('edit');if(!q)toast('לא זוהו פינות. אפשר לסמן אותן ב"תקן פינות"');else if(docTip(q,c.width,c.height)==='far')toast('המסמך קטן בתמונה. קרב את המצלמה וצלם שוב, והאותיות ייצאו ברורות יותר',true)}
+    if(stay)toast(`דף ${d.pages.length} צולם`);else{setMode('edit');if(!q)toast('לא זוהו פינות. אפשר לסמן אותן ב"תקן פינות"');else if(docTip(q,c.width,c.height)==='far')toast('המסמך קטן בתמונה. לחץ "מצא מרחק" לפני הצילום הבא, ומצא את המרחק הטוב ביותר',true)}
   }finally{$('busy').hidden=true}
 }
 async function render(p,c){
@@ -768,7 +805,9 @@ function drawCats(){$('cats').innerHTML=CATS.map(c=>`<button data-c="${c[0]}" st
 $('cats').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;const auto=doc.name===autoName(doc);doc.cat=S.cat=c;if(auto){doc.name=autoName(doc);$('name').value=doc.name}saveS();drawCats();doc.pages.length?dirty():drawSave()};
 $('name').oninput=e=>{doc.name=e.target.value;if(doc.pages.length)dirty()};
 $('pages').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i==null)return;cur=+i;setMode('edit')};
-$('bShoot').onclick=()=>shoot();$('bMore').onclick=()=>setMode('live');
+$('bShoot').onclick=()=>shoot();
+if(isTouch){$('bPhone').hidden=false;$('bShoot').hidden=true;$('bPhone').onclick=()=>$('fPhone').click()} // בטלפון: מצלמת הטלפון באיכות מלאה
+$('fPhone').onchange=e=>$('file').onchange(e);$('bMore').onclick=()=>setMode('live');
 $('bRot').onclick=()=>{const p=doc.pages[cur];if(p){p.rot=(p.rot+90)%360;p.st?.forEach(k=>{[k.x,k.y]=[1-k.y,k.x]});redo(p)}};
 $('bMove').onclick=()=>{if(cur<1)return;const a=doc.pages;[a[cur-1],a[cur]]=[a[cur],a[cur-1]];cur--;dirty();drawPages();showCur()};
 $('bDel').onclick=async()=>{if(await ask('מחיקת דף',`למחוק את דף ${cur+1}?`,[['y','מחק דף','red'],['n','ביטול','alt']])!=='y')return;
