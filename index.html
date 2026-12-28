@@ -1193,11 +1193,25 @@ addEventListener('resize',()=>drawStick());
 
 /* ===== קריאה מהמסמך: ברקוד ואז טקסט. הכל על המכשיר, שום דבר לא נשלח ===== */
 const here=n=>new URL(n,location.href).href;
-async function readBars(c){
+async function readBars(c,max=2600,opt={}){
   await lib('zxing.min.js');if(!readBars.ok){ZXingWASM.prepareZXingModule({overrides:{locateFile:()=>here('zxing.wasm')}});readBars.ok=1}
-  const k=Math.min(1,2600/Math.max(c.width,c.height)),t=mkCanvas(c.width*k,c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
-  const r=await ZXingWASM.readBarcodes(t.getContext('2d').getImageData(0,0,t.width,t.height),{tryHarder:true,maxNumberOfSymbols:8});
-  return r.filter(x=>x.isValid!==false&&x.text).map(x=>({t:x.text.trim(),f:String(x.format),q:['topLeft','topRight','bottomRight','bottomLeft'].map(n=>[x.position[n].x/k,x.position[n].y/k])}))}
+  const k=Math.min(1,max/Math.max(c.width,c.height)),t=mkCanvas(c.width*k,c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  const r=await ZXingWASM.readBarcodes(t.getContext('2d').getImageData(0,0,t.width,t.height),{tryHarder:true,maxNumberOfSymbols:8,...opt});
+  return r.filter(x=>x.isValid!==false&&x.text).map(x=>({t:x.text.trim().replace(/^\*|\*$/g,''),f:String(x.format),q:['topLeft','topRight','bottomRight','bottomLeft'].map(n=>[x.position[n].x/k,x.position[n].y/k])}))}
+/* חידוד חזק לפסים של ברקוד קטן או מטושטש */
+function crisp(t,g,sh){const f=6,a=mkCanvas(t.width/f,t.height/f),b=mkCanvas(t.width,t.height),p=a.getContext('2d'),q=b.getContext('2d',{willReadFrequently:true});p.imageSmoothingQuality=q.imageSmoothingQuality='high';p.drawImage(t,0,0,a.width,a.height);q.drawImage(a,0,0,b.width,b.height);
+  const A=g.getImageData(0,0,t.width,t.height),B=q.getImageData(0,0,t.width,t.height).data,D=A.data;for(let i=0;i<D.length;i+=4){const v=D[i+1]+sh*(D[i+1]-B[i+1]);D[i]=D[i+1]=D[i+2]=v<0?0:v>255?255:v}g.putImageData(A,0,0)}
+/* מחפש ברקוד בכל הדף. קודם בדף כולו, ואם אין מספר, בחלקים מוגדלים מהצילום המקורי. y הוא הגובה בדף, מ־0 עד 1 */
+async function pageBars(p,c){
+  const all=new Map(),add=(l,W,H,x=0,y=0,hh=H)=>l.forEach(b=>{if(!all.has(b.t))all.set(b.t,{t:b.t,f:b.f,y:(y+b.q.reduce((s,q)=>s+q[1],0)/4)/H,w:Math.hypot(b.q[1][0]-b.q[0][0],b.q[1][1]-b.q[0][1])/W})}),ok=()=>[...all.values()].some(barNum);
+  const own=await readBars(c);add(own,c.width,c.height);
+  if(!ok()&&p.orig){const o=await blobCanvas(p.orig);add(await readBars(o,3200),o.width,o.height);
+    for(const sh of[0,3])for(let r=0;r<4&&!ok();r++)for(let k=0;k<2&&!ok();k++){const w=o.width*.56,h=o.height*.31,x=k*(o.width-w),y=r*(o.height-h)/3,z=sh?Math.min(1.5,2600/w):1,t=mkCanvas(w*z,h*z),g=t.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(o,x,y,w,h,0,0,t.width,t.height);if(sh)crisp(t,g,sh);
+      const l=await readBars(t,4000,sh?{binarizer:'GlobalHistogram'}:{});l.forEach(b=>b.q=b.q.map(q=>[q[0]/z,q[1]/z]));add(l,o.width,o.height,x,y);await new Promise(r=>setTimeout(r))}}
+  return{own,all:[...all.values()]}}
+/* איזה ברקוד הוא מספר התעודה: זה שמכיל את המספר המודפס, או היחיד, או היחיד בראש הדף */
+function pickBar(nb,n){if(!nb.length)return'';if(n){const m=nb.filter(b=>b.t.includes(n)||n.includes(b.t));if(m.length)return m.sort((a,b)=>a.t.length-b.t.length)[0].t}
+  if(nb.length===1)return nb[0].t;const top=nb.filter(b=>b.y<.3);return top.length===1?top[0].t:''}
 /* ברקוד של מוצר (EAN) הוא לא מספר תעודה */
 const barNum=b=>!/EAN|UPC|DataBar/i.test(b.f)&&/^[A-Za-z0-9][A-Za-z0-9\-\/]{2,19}$/.test(b.t)&&/\d{3}/.test(b.t);
 let ocrW=null,ocrT=0,ocrQ=Promise.resolve();
@@ -1229,19 +1243,18 @@ async function readDoc(d,p,manual){
   if(!p)return;const live=()=>d===doc&&d.pages.includes(p);let got=[],bars=[];rdSay('קורא מהמסמך…',true);
   try{
     const c=await blobCanvas(p.clean||p.out);
-    try{let l=await readBars(c);l.forEach(b=>{const x=c.getContext('2d'),X=b.q.map(v=>v[0]),Y=b.q.map(v=>v[1]),m=c.width*.012;x.fillStyle='#fff';x.fillRect(Math.min(...X)-m,Math.min(...Y)-m*2,Math.max(...X)-Math.min(...X)+2*m,Math.max(...Y)-Math.min(...Y)+4*m)});if(!l.length&&p.orig)l=await readBars(await blobCanvas(p.orig));bars=[...new Map(l.map(b=>[b.t,b])).values()]}catch(e){console.warn(e)}
-    if(!live())return;const nb=bars.filter(barNum);
+    try{const r=await pageBars(p,c);bars=r.all;r.own.forEach(b=>{const x=c.getContext('2d'),X=b.q.map(v=>v[0]),Y=b.q.map(v=>v[1]),m=c.width*.012;x.fillStyle='#fff';x.fillRect(Math.min(...X)-m,Math.min(...Y)-m*2,Math.max(...X)-Math.min(...X)+2*m,Math.max(...Y)-Math.min(...Y)+4*m)})}catch(e){console.warn(e)}
+    if(!live())return;const nb=bars.filter(barNum);let fromBar=false;const byBar=n=>{const v=pickBar(nb,n);if(v&&setAuto(d,'num',v)){got.push('num');fromBar=true;click()}};if(nb.length===1)byBar('');
     if(!(d.num||'').trim()||!(d.sup||'').trim()){
       const h=Math.round(c.height*.45),part=(y,H)=>{const k=Math.min(1.6,Math.max(.6,2000/c.width)),t=mkCanvas(c.width*k,H*k),x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,y,c.width,H,0,0,t.width,t.height);return t};
       const run=ocrQ.catch(()=>{}).then(()=>ocr(part(0,h)));ocrQ=run;let t=await run;if(!live())return;let n=numIn(t,d.cat);const s=supIn(t);
       if(!n&&!nb.length&&!(d.num||'').trim()){t=await ocr(part(h,c.height-h));if(!live())return;n=numIn(t,d.cat)}
-      /* ברקוד שמכיל את המספר המודפס מאשר אותו. בלי התאמה, הברקוד קובע */
-      const ok=n&&nb.find(b=>b.t.includes(n));if(setAuto(d,'num',ok?n:nb.length===1?nb[0].t:nb.length?'':n))got.push('num');if(setAuto(d,'sup',s))got.push('sup')}
+      byBar(n);if(!nb.length&&setAuto(d,'num',n))got.push('num');if(setAuto(d,'sup',s))got.push('sup')}
     const more=bars.filter(b=>!((d.num||'').trim()&&b.t.includes((d.num||'').trim()))&&/^[\x20-\x7e]{3,24}$/.test(b.t)).slice(0,5);
-    const say=got.length?'מולא מהצילום. בדוק שזה נכון.':manual||more.length?((d.num||'').trim()?'לא נמצאו פרטים נוספים.':'לא נמצא מספר ברור. הקלד או הקלט אותו.'):'';
+    const say=got.length?fromBar?'מספר התעודה נקרא מהברקוד.':'מולא מהצילום. בדוק שזה נכון.':manual||more.length?((d.num||'').trim()?'לא נמצאו פרטים נוספים.':'לא נמצא מספר ברור. הקלד או הקלט אותו.'):'';
     rdSay(say+(more.length?` <span>ברקודים: ${more.map(b=>`<button data-b="${esc(b.t)}">${esc(b.t)}</button>`).join('')}</span>`:''))}
   catch(e){console.warn(e);if(live())rdSay(manual?'הקריאה לא הצליחה. בדוק חיבור לאינטרנט ונסה שוב.':'')}}
-const autoRead=(d,p)=>{if(S.autoRead&&!p.photo&&d===doc&&d.pages.filter(x=>!x.photo).length===1&&!((d.num||'').trim()&&(d.sup||'').trim()))readDoc(d,p)};
+const autoRead=(d,p)=>{if(S.autoRead&&!p.photo&&d===doc&&(!(d.num||'').trim()||d.pages.filter(x=>!x.photo).length===1&&!(d.sup||'').trim()))readDoc(d,p)};
 $('rd').onclick=e=>{const b=e.target.closest('[data-b]');if(b){keepAuto(()=>doc.num=b.dataset.b);drawFields();dirty();rdSay('')}};
 $('bRead').onclick=()=>{const p=doc.pages[cur]||doc.pages.find(x=>!x.photo);if(!p)return toast('צלם או סרוק מסמך, ואז לחץ "קרא"',true);readDoc(doc,p,true)};
 /* לומד מתיקונים: אם ספק שנקרא תוקן ביד, בפעם הבאה ייכנס התיקון */
@@ -1327,7 +1340,7 @@ async function barDlg(){
   const seen=new Map(),t0=Date.now();let n=0,busy=false;
   async function loop(){if(!run||!st)return;const V=$('bV');if(scan&&!busy&&V.readyState>=2&&V.videoWidth){busy=true;
       try{const w=V.videoWidth,h=V.videoHeight,full=n++%3===2,cw=full?w:w*.86,ch=full?h:Math.min(h,Math.max(h*.5,w*.42)),k=Math.min(1,1500/cw),c=mkCanvas(cw*k,ch*k);c.getContext('2d',{willReadFrequently:true}).drawImage(V,(w-cw)/2,(h-ch)/2,cw,ch,0,0,c.width,c.height);
-        const l=await readBars(c);if(!run||!scan)return;for(const b of l){const s=(seen.get(b.t)||0)+1;seen.set(b.t,s);if(s>=2)return found(b)}}
+        if(n%3===1)crisp(c,c.getContext('2d',{willReadFrequently:true}),2);const l=await readBars(c);if(!run||!scan)return;for(const b of l){const s=(seen.get(b.t)||0)+1;seen.set(b.t,s);if(s>=2)return found(b)}}
       catch(e){console.warn(e);return say('הקורא לא נטען. בדוק חיבור לאינטרנט ונסה שוב.')}finally{busy=false}
       if(Date.now()-t0>12000&&!seen.size)say('עדיין לא נקרא. הרחק מעט, החזק יציב, או לחץ "צלם את הברקוד".')}
     setTimeout(loop,90)}
