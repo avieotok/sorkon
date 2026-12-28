@@ -189,6 +189,10 @@ img.res{cursor:zoom-in}.view.zoom{display:block;overflow:auto}.view.zoom img.res
 .quick .grp{border-color:var(--mail)}.quick .grp svg.i{width:21px;height:21px}
 @media(max-width:860px){.menu{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:repeat(2,1fr)}.btn.sum,.btn.xl,.search #bDelAll{padding-inline:9px;font-size:15px}.stbar{padding:10px 10px 0;gap:5px}.stbar button{padding:2px 9px;font-size:14px}.sigc{height:230px}}
 @media(max-height:800px) and (min-width:861px){.pages{flex-basis:66px;min-height:66px}.panel{gap:8px}}
+.kb{display:flex;align-items:center;gap:13px;background:#FFF3D1;border-radius:12px;padding:9px 13px;font-size:16.5px;line-height:1.3}.kbp{direction:ltr;display:grid;grid-template-columns:18px 18px 46px 30px;gap:4px;align-items:end;background:#C9CEDA;border-radius:9px;padding:9px 7px 6px;flex:none}.kbp i{height:21px;background:#fff;border-radius:4px}.kbp u{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;text-decoration:none;animation:ring 1.4s infinite}.kbp svg.i{width:23px;height:23px}
+.topd{margin-top:8px}.vp{display:flex;flex-wrap:wrap;gap:6px}.vp:empty{display:none}.vp span{background:#DDF3E4;border-radius:8px;padding:3px 10px;font-weight:600}.h-row2{display:flex;justify-content:space-between}.db details{background:var(--sky);border-radius:11px;padding:8px 13px}.db summary{font-weight:700;cursor:pointer}
+.barv{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3}.barv video{width:100%;height:100%;object-fit:cover;display:block}.barv i{position:absolute;inset:27% 7%;border:4px solid var(--sun);border-radius:14px}.barv i::after{content:"";position:absolute;inset-inline:4%;top:50%;height:3px;background:#F0525D;animation:bl 1.7s ease-in-out infinite alternate}@keyframes bl{from{top:12%}to{top:86%}}#bT{font-weight:700;text-align:center;margin:9px 0}.numc{border:2px solid var(--indigo);border-radius:9px;padding:4px 13px;font-weight:700;margin-top:9px}
+@media(max-width:860px){.qa button{padding:1px 8px 1px 6px;font-size:14px}}
 /* dialogs */
 dialog{border:0;border-radius:18px;padding:0;color:var(--ink);width:min(530px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);box-shadow:0 18px 60px #0b0a3266}
 dialog::backdrop{background:#1d1b5499}
@@ -278,7 +282,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
 <section id="scan">
   <div class="panel" id="panel">
     <div>
-      <div class="lrow"><label class="lbl" for="name">שם המסמך</label><span class="qa"><button id="bRead" title="קורא את מספר התעודה והספק מהצילום"><svg class="i"><use href="#read"/></svg>קרא</button><button id="bVoice" title="מילוי הפרטים בקול"><svg class="i"><use href="#mic"/></svg>הקלט</button></span></div>
+      <div class="lrow"><label class="lbl" for="name">שם המסמך</label><span class="qa"><button id="bRead" title="קורא את מספר התעודה והספק מהצילום"><svg class="i"><use href="#read"/></svg>קרא</button><button id="bVoice" title="מילוי הפרטים בקול"><svg class="i"><use href="#mic"/></svg>הקלט</button><button id="bBar" title="סריקת ברקוד במצלמה"><svg class="i"><use href="#bar"/></svg>ברקוד</button></span></div>
       <input class="inp" id="name" autocomplete="off" maxlength="90">
     </div>
     <div class="flds">
@@ -409,6 +413,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
 <symbol id="circle-i" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><ellipse fill="none" cx="12" cy="12" rx="9.500" ry="7.500" stroke-width="5"/><ellipse fill="none" cx="12" cy="12" rx="9.500" ry="7.500" stroke="#F0525D" stroke-width="2.600"/></g></symbol>
 <symbol id="dmg" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#D9924A" d="M2.500 8.500h19V21h-19z"/><path fill="#F0B878" d="M2.500 8.500L5 4h14l2.500 4.500z"/><path fill="none" stroke="#fff" stroke-width="4.200" d="M12.500 4L10 10l4 3-3 8"/><path fill="none" stroke="#F0525D" stroke-width="2.200" d="M12.500 4L10 10l4 3-3 8"/></g></symbol>
 <symbol id="sum" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><rect fill="#fff" x="2.500" y="3" width="19" height="18" rx="2.200"/><path fill="#3D8BF2" d="M6 12h3v6H6z"/><path fill="#FFC22E" d="M10.500 7h3v11h-3z"/><path fill="#22A55B" d="M15 9.500h3V18h-3z"/></g></symbol>
+<symbol id="bar" viewBox="0 0 24 24"><rect fill="#fff" stroke="#1D1B54" stroke-width="1.500" x="2" y="4" width="20" height="16" rx="2.200"/><path stroke="#1D1B54" stroke-width="1.700" d="M5.500 7.500v9M8 7.500v9M11 7.500v9M15.500 7.500v9M18.500 7.500v9"/><path stroke="#1D1B54" stroke-width="2.600" d="M13.200 7.700v8.600"/><path stroke="#F0525D" stroke-width="2.200" d="M1 12h22"/></symbol>
 </defs></svg>
 <script>
 /* ===== עיבוד תמונה: זיהוי מסמך, יישור, ניקוי, PDF ===== */
@@ -697,7 +702,7 @@ const putDraft=()=>{clearTimeout(draftT);return kvSet('draft',doc.pages.length&&
 let dlgDone=null,dlgSkip=0;
 function openDlg(title,html,color){
   const d=$('dlg');if(d.open){dlgDone=null;dlgSkip++;d.close()}
-  d.style.setProperty('--dc',color||'var(--indigo)');
+  d.classList.remove('topd');d.style.setProperty('--dc',color||'var(--indigo)');
   d.innerHTML=`<div class="dh"><h2>${esc(title)}</h2><button data-x aria-label="סגור">${ic('x')}</button></div><div class="db">${html}</div>`;
   d.querySelector('[data-x]').onclick=()=>d.close();d.showModal();return d}
 $('dlg').addEventListener('close',()=>{if(dlgSkip){dlgSkip--;return}const f=dlgDone;dlgDone=null;f&&f()});
@@ -1216,7 +1221,7 @@ function parseVoice(t){
   const K=/(?:^|\s)(?:ו)?(?:(שם\s+ה?ספק|ה?ספק)|((?:ה?מספר|מס['׳]?)(?:\s+(?:ה?תעודה|ה?תעודת\s+משלוח|תעודת\s+ה?משלוח|ה?חשבונית|ה?הזמנה|ה?משלוח))?|תעודה\s+מספר)|(הערות|ה?הערה)|(סוג(?:\s+ה?מסמך)?|תיקייה))(?=\s|$)[\s:,]*/g;
   const c=[];let m;while(m=K.exec(t)){c.push({k:m[1]?'sup':m[2]?'num':m[3]?'note':'cat',s:m.index,e:K.lastIndex});if(!m[0])K.lastIndex++}
   const head=t.slice(0,c[0]?c[0].s:t.length).trim(),cat=s=>/תעודת\s+משלוח/.test(s)?'משלוח':/חשבונית/.test(s)?'חשבונית':/קבלת\s+סחורה/.test(s)?'קבלה':/הזמנ/.test(s)?'הזמנה':/אישי/.test(s)?'אישי':/אחר/.test(s)?'אחר':'';
-  const num=s=>{let r='';for(const w of s.split(/[\s,]+/)){if(!w)continue;const v=w.replace(/^ו(?=[א-ת]{3})/,'');if(w in DIG)r+=DIG[w];else if(v in DIG)r+=DIG[v];else if(/^[A-Za-z0-9\-\/.]+$/.test(w))r+=w;else if(r)break}return r.replace(/\.$/,'').toUpperCase()};
+  const num=s=>{let r='';for(const w of s.split(/[\s,]+/)){if(!w)continue;const v=w.replace(/^ו(?=[א-ת]{3})/,'');if(w in DIG)r+=DIG[w];else if(v in DIG)r+=DIG[v];else if(/^[\d\-.]+$/.test(w))r+=w.replace(/\D/g,'');else if(/^[A-Za-z0-9\-\/.]+$/.test(w))r+=w;else if(r)break}return r.replace(/\.$/,'').toUpperCase()};
   c.forEach((x,i)=>{const v=t.slice(x.e,c[i+1]?c[i+1].s:t.length).replace(/^[\s,.:]+|[\s,.]+$/g,'');if(!v)return;
     if(x.k==='num'){const n=num(v);if(n)o.num=n}else if(x.k==='cat')o.cat=cat(v);else if(x.k==='sup'){const k=v.match(/^(.*?)\s+(\d{3,12})$/);o.sup=(k?k[1]:v);if(k&&!o.num)o.num=k[2];o.sup=nearSup(o.sup)||o.sup}else o.note=(o.note?o.note+' ':'')+v});
   if(!c.length&&head)o.note=head;if(!o.cat)o.cat=cat(c.length?head:'');return o}
@@ -1239,21 +1244,65 @@ function voiceDlg(txt=''){
    <p class="err" id="vEr" hidden></p><div class="df"><button class="btn wa" id="vF">מלא במסמך</button><button class="btn alt" id="vW">המילים שלי</button></div>`,'var(--coral)');
   let o=parseVoice(txt),heard=o.sup;const show=()=>{o=parseVoice($('vX').value);heard=o.sup;$('v1').value=o.sup;$('v2').value=o.num;$('v3').value=o.note};if(txt)show();$('vX').oninput=show;$('vCl').onclick=()=>{recStop();$('vX').value='';show()};
   const err=t=>{const e=$('vEr');if(e){e.textContent=t;e.hidden=!t}},st=on=>{const b=$('vB');if(!b)return;b.classList.toggle('on',on);b.querySelector('span').textContent=on?'מקשיב. לחץ לסיום':'לחץ ודבר'};
-  dlgDone=recStop;
+  dlgDone=()=>{recStop();if(isIOS&&!stream&&!$('scan').hidden&&mode==='live')startCam()};
   $('vB').onclick=()=>{if(rec){recStop();st(false);return}err('');if(!SR){err(isTouch?srErr('not-allowed'):'הדפדפן הזה לא תומך בהקלטה. פתח את סורקון ב־Chrome או ב־Edge.');$('vX').focus();return}
-    const old=$('vX').value.trim();st(true);try{listen(t=>{if($('vX')){$('vX').value=(old+' '+t).trim();show()}},e=>{st(false);const m=srErr(e);if(m){err(m);if(isTouch)$('vX')?.focus()}})}catch(e){console.warn(e);st(false);recStop();err('ההקלטה לא נפתחה. נסה שוב.')}};
+    const old=$('vX').value.trim();let heardAny=false;if(isIOS){stopCam();setTimeout(()=>{if(!heardAny&&rec&&$('vB')){S.srBad=true;saveS();recStop();dictDlg(old)}},9000)}st(true);try{listen(t=>{heardAny=true;if($('vX')){$('vX').value=(old+' '+t).trim();show()}},e=>{st(false);const m=srErr(e);if(m&&isIOS&&$('vB')){S.srBad=true;saveS();return dictDlg(old)}if(m){err(m);if(isTouch)$('vX')?.focus()}})}catch(e){console.warn(e);st(false);recStop();err('ההקלטה לא נפתחה. נסה שוב.')}};
   $('vW').onclick=()=>{const t=$('vX').value;recStop();wordsDlg(()=>voiceDlg(t))};
   $('vF').onclick=()=>{const v={sup:$('v1').value.trim(),num:$('v2').value.trim(),note:$('v3').value.trim()};if(!v.sup&&!v.num&&!v.note&&!o.cat)return err('אין עדיין מה למלא.');recStop();
     if(heard&&v.sup&&plain(heard)!==plain(v.sup)&&heard.length<40&&!supKnown().includes(heard)){S.words=[{h:heard,w:v.sup},...(S.words||[]).filter(w=>w.h!==heard)].slice(0,300);saveS()}
-    keepAuto(()=>{for(const k in v)if(v[k])doc[k]=v[k];if(o.cat)doc.cat=S.cat=o.cat});saveS();drawCats();for(const i in FL)$(i).classList.remove('auto');drawFields();rdSay('');doc.pages.length?dirty():drawSave();D.close();toast('הפרטים מולאו')}}
-$('bVoice').onclick=()=>voiceDlg();
+    voiceFill({...v,cat:o.cat});D.close()}}
+/* באייפון, אפל חוסמת זיהוי דיבור באפליקציה שעל מסך הבית. שם משתמשים בהכתבה של המקלדת */
+const homeApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,byKeys=()=>isIOS&&(homeApp()||!SR||S.srBad);
+$('bVoice').onclick=()=>byKeys()?dictDlg():voiceDlg();
+function dictDlg(txt=''){
+  const D=openDlg('מילוי בקול',`<div class="kb"><div class="kbp" aria-hidden="true"><i></i><i></i><i class="sp"></i><u>${ic('mic')}</u></div><p>לחץ על <b>המיקרופון שבמקלדת</b>, למטה, ודבר.</p></div>
+   <textarea class="inp" id="vX" rows="3" lang="he" autocapitalize="off" autocomplete="off" placeholder="ספק אלקטרה מספר 48213 הערה חסר ארגז">${esc(txt)}</textarea>
+   <div class="vp" id="vP" aria-live="polite"></div><p class="err" id="vEr" hidden></p>
+   <div class="df"><button class="btn wa" id="vF">מלא במסמך</button><button class="btn alt" id="vCl">נקה</button></div>
+   <div class="h-row2"><button class="link" id="vW">המילים שלי</button>${SR&&!homeApp()?'<button class="link" id="vS">הקלטה רגילה</button>':''}</div>
+   <details><summary>אין מיקרופון במקלדת?</summary><p>באייפון: הגדרות, כללי, מקלדת, והפעל "הכתבה". ודא שמקלדת בעברית פתוחה כשאתה מדבר עברית.</p></details>`,'var(--coral)');
+  D.classList.add('topd');const X=$('vX'),out=()=>{const o=parseVoice(X.value);$('vP').innerHTML=[['ספק',o.sup],['מספר',o.num],['הערה',o.note],['סוג',o.cat&&catOf(o.cat)[1]]].filter(x=>x[1]).map(x=>`<span>${x[0]}: <b>${esc(x[1])}</b></span>`).join('');return o};
+  X.oninput=()=>{$('vEr').hidden=true;out()};out();X.focus();X.setSelectionRange(X.value.length,X.value.length);
+  $('vCl').onclick=()=>{X.value='';out();X.focus()};$('vW').onclick=()=>{const t=X.value;wordsDlg(()=>dictDlg(t))};if($('vS'))$('vS').onclick=()=>{S.srBad=false;saveS();voiceDlg()};
+  $('vF').onclick=()=>{const o=out();if(!o.sup&&!o.num&&!o.note&&!o.cat){$('vEr').textContent='עוד לא נכתב כאן כלום. לחץ בתיבה, ואז על המיקרופון שבמקלדת.';$('vEr').hidden=false;return X.focus()}voiceFill(o);D.close()}}
+function voiceFill(o){keepAuto(()=>{for(const k of['sup','num','note'])if(o[k])doc[k]=o[k];if(o.cat)doc.cat=S.cat=o.cat});saveS();drawCats();for(const i in FL)$(i).classList.remove('auto');drawFields();rdSay('');doc.pages.length?dirty():drawSave();toast('הפרטים מולאו')}
+
+/* ===== סריקת ברקוד במצלמה ===== */
+$('bBar').onclick=()=>barDlg();
+async function barDlg(){
+  const D=openDlg('סריקת ברקוד',`<div id="bL"><div class="barv"><video id="bV" playsinline muted></video><i></i></div><p id="bT" role="status">מפעיל את המצלמה…</p><div class="df"><button class="btn alt" id="bTo" hidden aria-pressed="false">פנס</button><button class="btn alt" id="bPh">צלם את הברקוד</button></div></div>
+   <div id="bR" hidden><label class="lbl" for="bN">מה שנקרא</label><input class="inp" id="bN" dir="ltr" autocomplete="off"><div class="srow" id="bD"></div><div class="df" style="margin-top:12px"><button class="btn wa" id="bU">מלא כמספר תעודה</button><button class="btn alt" id="bA">סרוק שוב</button></div></div>
+   <input type="file" id="bF" accept="image/*" capture="environment" hidden>`);
+  let st,run=true,scan=true;const say=t=>{if($('bT'))$('bT').textContent=t},off=()=>{st?.getTracks().forEach(t=>t.stop());st=null};
+  dlgDone=()=>{run=false;off();if(!$('scan').hidden&&mode==='live')startCam()};stopCam();
+  const use=v=>{keepAuto(()=>doc.num=v);$('fNum').classList.remove('auto');drawFields();doc.pages.length?dirty():drawSave();D.close();toast('מספר התעודה: '+v)};
+  const found=b=>{scan=false;click();navigator.vibrate?.(80);if(barNum(b)&&!(doc.num||'').trim())return use(b.t);off();$('bL').hidden=true;$('bR').hidden=false;
+    const nums=[...new Set((b.t.match(/\d{4,12}/g)||[]))].filter(n=>n!==b.t).slice(0,6);$('bN').value=nums.length&&b.t.length>20?nums[0]:b.t.slice(0,40);$('bD').innerHTML=nums.map(n=>`<button class="numc" data-n="${n}">${n}</button>`).join('')};
+  $('bD').onclick=e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(n)$('bN').value=n};$('bU').onclick=()=>{const v=$('bN').value.trim();if(!v)return toast('אין מספר למלא',true);use(v)};$('bA').onclick=barDlg;
+  $('bPh').onclick=()=>$('bF').click();
+  $('bF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;scan=false;say('קורא את התמונה…');try{const l=await readBars(await blobCanvas(f));if(!run)return;if(l.length)return found(l.find(barNum)||l[0]);say('לא נמצא ברקוד בתמונה. צלם מקרוב, ישר ובאור טוב.')}catch(x){console.warn(x);say('התמונה לא נקראה. נסה שוב.')}scan=true;if(run)open()};
+  async function open(){
+    try{if(!st||st.getVideoTracks()[0].readyState==='ended'){const v={width:{ideal:1920},height:{ideal:1080}},g=x=>navigator.mediaDevices.getUserMedia({audio:false,video:{...v,...x}});
+        st=await(isTouch?g({facingMode:{exact:'environment'}}).catch(e=>{if(/Overconstrained|NotFound/.test(e.name))return g({facingMode:{ideal:'environment'}});throw e}):g(S.cam?{deviceId:{exact:S.cam}}:{}).catch(e=>{if(/Overconstrained|NotFound/.test(e.name))return g({});throw e}))}
+      if(!run)return off();const V=$('bV');V.srcObject=st;await V.play();const tr=st.getVideoTracks()[0],cp=tr.getCapabilities?.()||{};if(cp.focusMode?.includes('continuous'))tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+      if(cp.torch){const t=$('bTo');t.hidden=false;t.onclick=()=>{const on=t.getAttribute('aria-pressed')!=='true';tr.applyConstraints({advanced:[{torch:on}]}).then(()=>t.setAttribute('aria-pressed',on)).catch(()=>{})}}}
+    catch(e){console.warn(e);return say(e.name==='NotAllowedError'?'צריך לאשר את המצלמה. אפשר גם ללחוץ "צלם את הברקוד".':'המצלמה לא נפתחה. לחץ "צלם את הברקוד".')}
+    say('כוון את הברקוד לתוך המסגרת, במרחק של 15 עד 20 ס"מ');loop()}
+  const seen=new Map(),t0=Date.now();let n=0,busy=false;
+  async function loop(){if(!run||!st)return;const V=$('bV');if(scan&&!busy&&V.readyState>=2&&V.videoWidth){busy=true;
+      try{const w=V.videoWidth,h=V.videoHeight,full=n++%3===2,cw=full?w:w*.86,ch=full?h:Math.min(h,Math.max(h*.5,w*.42)),k=Math.min(1,1500/cw),c=mkCanvas(cw*k,ch*k);c.getContext('2d',{willReadFrequently:true}).drawImage(V,(w-cw)/2,(h-ch)/2,cw,ch,0,0,c.width,c.height);
+        const l=await readBars(c);if(!run||!scan)return;for(const b of l){const s=(seen.get(b.t)||0)+1;seen.set(b.t,s);if(s>=2)return found(b)}}
+      catch(e){console.warn(e);return say('הקורא לא נטען. בדוק חיבור לאינטרנט ונסה שוב.')}finally{busy=false}
+      if(Date.now()-t0>12000&&!seen.size)say('עדיין לא נקרא. הרחק מעט, החזק יציב, או לחץ "צלם את הברקוד".')}
+    setTimeout(loop,90)}
+  open()}
 /* חלון לימוד: מה סורקון שומע, ומה לכתוב במקום */
 function wordsDlg(back){
   const D=openDlg('המילים שלי',`<p>שם או מילה שסורקון שומע לא נכון? למד אותו פעם אחת.</p>
    <form class="cform" id="wF1"><div class="lrow"><label class="lbl" for="wH">מה שסורקון שומע</label><button type="button" class="link" id="wM">${ic('mic')}אמור את המילה</button></div><input class="inp" id="wH" autocomplete="off"><label class="lbl" for="wW">מה לכתוב</label><input class="inp" id="wW" autocomplete="off" placeholder="למשל: אפקון"><button class="btn">${ic('plus')}שמור מילה</button></form>
    <div class="clist" id="wL"></div>${back?'<button class="btn alt" id="wB">חזור להקלטה</button>':''}`,'var(--coral)');
   const list=()=>$('wL').innerHTML=(S.words||[]).map((w,i)=>`<div><p><b>${esc(w.w)}</b><small style="text-align:start">נשמע: ${esc(w.h)}</small></p><button class="link" data-e="${i}">ערוך</button><button class="link red" data-d="${i}">מחק</button></div>`).join('')||'<p><small>עוד לא נשמרו מילים.</small></p>';list();
-  if(!SR)$('wM').hidden=true;dlgDone=recStop;$('wM').onclick=()=>{if(rec)return recStop();$('wM').lastChild.textContent='מקשיב…';listen(t=>{if($('wH'))$('wH').value=t},e=>{if($('wM'))$('wM').lastChild.textContent='אמור את המילה';const m=srErr(e);if(m)toast(m,true)});setTimeout(recStop,5000)};
+  if(!SR||byKeys())$('wM').hidden=true;dlgDone=recStop;$('wM').onclick=()=>{if(rec)return recStop();$('wM').lastChild.textContent='מקשיב…';listen(t=>{if($('wH'))$('wH').value=t},e=>{if($('wM'))$('wM').lastChild.textContent='אמור את המילה';const m=srErr(e);if(m)toast(m,true)});setTimeout(recStop,5000)};
   $('wF1').onsubmit=e=>{e.preventDefault();const h=$('wH').value.trim(),w=$('wW').value.trim();if(!h||!w)return toast('מלא את שתי התיבות',true);S.words=[{h,w},...(S.words||[]).filter(x=>x.h!==h)].slice(0,300);saveS();$('wH').value=$('wW').value='';list();toast('נשמר. מעכשיו ייכתב "'+w+'"')};
   $('wL').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){const w=S.words[b.dataset.e];$('wH').value=w.h;$('wW').value=w.w;$('wW').focus()}else{S.words.splice(+b.dataset.d,1);saveS();list()}};
   if(back)$('wB').onclick=()=>{recStop();back()}}
