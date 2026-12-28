@@ -178,6 +178,7 @@ dialog::backdrop{background:#1d1b5499}
 .seg button[aria-pressed=true]{border-color:var(--indigo);background:#ECEBFF}
 .how{background:#FFF3D1;border-radius:11px;padding:12px 16px;margin:0;padding-inline-start:36px}
 .how li{padding:2px 0}
+#wk{display:flex;flex-direction:column;gap:8px}#wk .how{padding-block:7px}#wk[hidden]{display:none}#mW2 button[aria-pressed=true]{background:var(--mail);border-color:var(--mail);color:#fff}
 .how kbd{font:600 15px var(--head);background:#fff;border:1px solid var(--sun-d);border-radius:5px;padding:0 7px;direction:ltr;display:inline-block}
 .fileline{display:flex;gap:8px;align-items:center;background:var(--sky);padding:9px 13px;border-radius:10px;font-weight:700;overflow-wrap:anywhere}
 .set{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -621,7 +622,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 /* --- הגדרות --- */
 const SHARP=['ללא','רגיל','חזק','מקסימום'];
-const DEF={src:'cam',front:false,direct:false,scanGray:false,model:'',sharp:3,cam:'',camRot:{},auto:false,filter:'color',cat:'משלוח',fileToo:true,sound:true,sender:'',mails:[],phones:[],mailVia:'gmail',waVia:'web',url:'',key:''};
+const DEF={src:'cam',front:false,direct:false,scanGray:false,model:'',sharp:3,cam:'',camRot:{},auto:false,filter:'color',cat:'משלוח',fileToo:true,sound:true,sender:'',mails:[],phones:[],mailVia:'gmail',work:false,workVia:'app',waVia:'web',url:'',key:''};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('sorkon')||'{}')}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('sorkon',JSON.stringify(S))}catch(e){}};
 
@@ -1184,40 +1185,60 @@ async function waDlg(d){
     else window.open('https://web.whatsapp.com/'+(n?'send?phone='+n:''),'sorkon_wa');
     }
 }
+/* --- בניית הודעת מייל עם קובץ מצורף --- */
+const u8b=s=>b64u(new TextEncoder().encode(s));
+/* כותרות מייל בעברית: חלקים קצרים, בלי לחתוך אות באמצע */
+function encW(s){s=String(s||'').replace(/[\r\n]+/g,' ').trim();if(/^[\x20-\x7e]*$/.test(s)&&!/=\?|[",<>()@:;\\]/.test(s))return s;const o=[];let c='',n=0;
+  for(const ch of s){const l=new TextEncoder().encode(ch).length;if(n+l>42){o.push(c);c='';n=0}c+=ch;n+=l}if(c)o.push(c);return o.map(x=>`=?UTF-8?B?${u8b(x)}?=`).join('\r\n ')}
+const wrap=s=>(s.match(/.{1,76}/g)||[]).join('\r\n');
+function mime(o){
+  const bd='sorkon_'+uid()+uid(),from=S.email||'',L=[`From: ${o.name?encW(o.name)+' ':''}<${from}>`,`To: ${o.to.split(',').join(',\r\n ')}`,`Subject: ${encW(o.subject)}`,`Date: ${new Date().toUTCString().replace('GMT','+0000')}`,`Message-ID: <${uid()}.${uid()}@${from.split('@')[1]}>`,'MIME-Version: 1.0'];
+  if(o.draft){L.splice(0,L.length,'X-Unsent: 1',...(o.to?[`To: ${o.to.split(',').join(',\r\n ')}`]:[]),`Subject: ${encW(o.subject)}`,'MIME-Version: 1.0')}
+  const txt=o.draft?['Content-Type: text/html; charset=UTF-8','Content-Transfer-Encoding: base64','',wrap(u8b(`<html><body dir="rtl" style="font-family:Arial;font-size:12pt">${o.body.split('\n').map(t=>`<div>${esc(t)||'&nbsp;'}</div>`).join('')}</body></html>`))]:['Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',wrap(u8b(o.body.replace(/\r?\n/g,'\r\n')))];
+  if(!o.file)return[...L,...txt,''].join('\r\n');
+  const fn=encodeURIComponent(o.filename).replace(/['()*!]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+  return[...L,`Content-Type: multipart/mixed; boundary="${bd}"`,'','--'+bd,...txt,'--'+bd,`Content-Type: application/pdf;\r\n name="${encW(o.filename)}"`,'Content-Transfer-Encoding: base64',`Content-Disposition: attachment;\r\n filename*=UTF-8''${fn}`,'',wrap(o.file),`--${bd}--`,''].join('\r\n')}
 const mailRe=/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 async function mailDlg(d,ini={}){
-  const f=await asFile(d,false),sh=canShare(f);let direct=!!S.url&&!ini.other;
+  const f=await asFile(d,false),sh=canShare(f);let direct=!!S.url&&!ini.other,work=!isTouch&&(ini.work??S.work);
   const body='שלום,\n\nמצורף המסמך: '+nameOf(d)+[['ספק',d.sup],['מספר תעודה',d.num],['הערה',d.note]].filter(x=>(x[1]||'').trim()).map(x=>`\n${x[0]}: ${x[1].trim()}`).join('')+'\n\nתודה'+(S.sender?'\n'+S.sender:'');
   const D=openDlg('שליחה במייל',`
    <div class="fileline">${ic('folder')}<span>${esc(f.name)}</span></div>
+   ${isTouch?'':`<div class="seg" id="mW2" role="group" aria-label="מאיזה מייל לשלוח"><button data-w="1">מהמייל של העבודה</button><button data-w="">מהמייל הפרטי</button></div>`}
    <div><div class="lrow"><label class="lbl" for="mT">אל</label><button class="link" id="mC">${ic('people')}אנשי קשר</button></div><input class="inp" id="mT" type="text" inputmode="email" dir="auto" autocomplete="off" placeholder="הקלד שם או כתובת מייל" value="${esc(ini.to||'')}"><div class="sug" id="mTs" hidden></div><small class="who" id="mW"></small><div class="cats quick" id="mQ" role="group" aria-label="נמענים אחרונים"></div></div>
    <div><label class="lbl" for="mS">נושא</label><input class="inp" id="mS" value="${esc(ini.su??nameOf(d))}"></div>
    <div><label class="lbl" for="mB">הודעה</label><textarea class="inp" id="mB" rows="${S.url?4:5}">${esc(ini.bo??body)}</textarea></div>
+   ${isTouch?'':`<div id="wk" hidden><div class="seg" id="mX" role="group" aria-label="איך לפתוח את Outlook"><button data-v="app">Outlook במחשב</button><button data-v="web">Outlook באתר</button></div><ol class="how" id="wkH"></ol></div>`}
    <div class="seg" id="mV" hidden><button data-v="gmail">Gmail</button><button data-v="outlook">Outlook בדפדפן</button><button data-v="app">תוכנת מייל</button></div>
    <ol class="how" id="mH"><li>לחץ "פתח מייל". ההודעה נפתחת מוכנה.</li>${d.pages.length===1?`<li>לחץ בתוך ההודעה ואז <kbd>${PASTE}</kbd>. המסמך ייכנס להודעה.</li><li>לחץ שלח. ה־PDF גם יורד להורדות, אם תרצה לצרף אותו כקובץ.</li>`:'<li>גרור את קובץ ה־PDF מההורדות אל ההודעה ולחץ שלח.</li>'}</ol>
    <p class="err" id="mE" hidden></p>
    <div class="df"><button class="btn mail" id="mGo">${ic('mail')}<span></span></button>${sh?`<button class="btn alt" id="mSh">${ic('share')}שיתוף</button>`:''}</div>
    ${S.url?'<button class="link" id="mOther" style="align-self:center"></button>':'<button class="btn alt" id="mSet">הפעל שליחה אוטומטית עם הקובץ מצורף</button>'}`,'var(--mail)');
   const err=t=>{$('mE').textContent=t;$('mE').hidden=!t};
-  const dv=()=>{D.querySelectorAll('#mV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(direct?'auto':S.mailVia)));$('mH').hidden=direct;$('mV').hidden=direct;if($('mOther'))$('mOther').textContent=direct?'לשלוח ממייל אחר (Outlook ועוד)':'חזור לשליחה ישירה בלחיצה אחת';if($('mSh'))$('mSh').hidden=direct;$('mGo').querySelector('span').textContent=direct?'שלח עכשיו':'פתח מייל'};dv();
+  const dv=()=>{D.querySelectorAll('#mV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(direct?'auto':S.mailVia)));$('mH').hidden=direct||work;$('mV').hidden=direct||work;if($('mOther'))$('mOther').textContent=direct?'לשלוח ממייל אחר (Outlook ועוד)':'חזור לשליחה ישירה בלחיצה אחת';if($('mSh'))$('mSh').hidden=direct||work;$('mGo').querySelector('span').textContent=lab();
+    if($('mOther'))$('mOther').hidden=work;$('mB').rows=work?3:S.url?4:5;if($('mSet'))$('mSet').hidden=work;if($('wk')){$('wk').hidden=!work;D.querySelectorAll('#mW2 button').forEach(b=>b.setAttribute('aria-pressed',!!b.dataset.w===!!work));D.querySelectorAll('#mX button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.workVia));
+      $('wkH').innerHTML=(S.workVia==='app'?['לחץ "שלח מהעבודה". ההודעה יורדת כקובץ, עם המסמך מצורף.','לחץ על הקובץ שירד, למעלה בדפדפן. Outlook נפתח.','בדוק שהמסמך מצורף ושהשולח הוא מייל העבודה, ולחץ שלח.']:['לחץ "שלח מהעבודה". ההודעה נפתחת באתר של Outlook.',d.pages.length===1?`לחץ בתוך ההודעה ואז <kbd>${PASTE}</kbd>. המסמך ייכנס להודעה.`:'גרור את קובץ ה־PDF מההורדות אל ההודעה.','בדוק שהשולח הוא מייל העבודה, ולחץ שלח.']).map(t=>`<li>${t}</li>`).join('')}};
+  const lab=()=>work?'שלח מהעבודה':direct?'שלח עכשיו':'פתח מייל';dv();
+  if($('mW2')){$('mW2').onclick=e=>{const b=e.target.closest('button');if(b){work=S.work=!!b.dataset.w;saveS();dv();err('')}};$('mX').onclick=e=>{const b=e.target.closest('button');if(b){S.workVia=b.dataset.v;saveS();dv()}}}
   const toks=()=>$('mT').value.split(/[,;]+/).map(t=>t.trim()).filter(Boolean);
   const who=()=>{$('mW').textContent=toks().map(t=>contacts.find(c=>c.e.some(m=>m.toLowerCase()===t.toLowerCase()))?.n).filter(Boolean).join(', ')};who();
   suggest($('mT'),$('mTs'),'e',()=>{who();qk()});
   const qk=()=>{const on=toks().map(t=>t.toLowerCase());$('mQ').innerHTML=S.mails.slice(0,6).map(m=>`<button data-m="${esc(m)}" title="${esc(m)}" aria-pressed="${on.includes(m.toLowerCase())}">${esc(contacts.find(c=>c.e.some(x=>x.toLowerCase()===m.toLowerCase()))?.n||m)}</button>`).join('')};qk();
   $('mQ').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;const l=toks(),i=l.findIndex(t=>t.toLowerCase()===m.toLowerCase());i<0?l.push(m):l.splice(i,1);$('mT').value=l.length?l.join(', ')+', ':'';who();qk();err('')};
   if($('mOther'))$('mOther').onclick=()=>{direct=!direct;dv();err('')};
-  $('mC').onclick=()=>{const k={to:$('mT').value,su:$('mS').value,bo:$('mB').value,other:!direct&&!!S.url};contactsDlg(()=>mailDlg(d,k))};
+  $('mC').onclick=()=>{const k={to:$('mT').value,su:$('mS').value,bo:$('mB').value,other:!direct&&!!S.url,work};contactsDlg(()=>mailDlg(d,k))};
   if($('mV'))$('mV').onclick=e=>{const b=e.target.closest('button');if(b){S.mailVia=b.dataset.v;saveS();dv()}};
   if($('mSet'))$('mSet').onclick=()=>directDlg();
   if($('mSh'))$('mSh').onclick=async()=>{if(await share(f))D.close()};
   $('mGo').onclick=async()=>{
     const to=[...new Set(toks().flatMap(t=>t.split(/\s+/).every(x=>mailRe.test(x))?t.split(/\s+/):[t]))],su=$('mS').value.trim(),bo=$('mB').value;err('');
-    if(direct&&!to.length)return err('רשום למי לשלוח.');
+    if((direct||work)&&!to.length)return err('רשום למי לשלוח.');
     const bad=to.find(m=>!mailRe.test(m));if(bad)return err(bad.includes('@')?`הכתובת "${bad}" לא תקינה. בדוק ונסה שוב.`:findC(bad,'e').length?`בחר את "${bad}" מהרשימה שנפתחת מתחת לשדה.`:`"${bad}" לא נמצא באנשי הקשר. הוסף אותו או רשום כתובת מייל.`);
     to.slice().reverse().forEach(m=>remember('mails',m));
-    if(!direct){if(d.pages.length===1)try{await copyImg(d)}catch(e){console.error(e);toast('ההעתקה לא הצליחה. גרור את הקובץ מההורדות אל ההודעה',true)}download(f,f.name);const e=encodeURIComponent,t=to.join(',');
-      if(S.mailVia==='gmail')window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${e(t)}&su=${e(su)}&body=${e(bo)}`,'_blank');
-      else if(S.mailVia==='outlook')window.open(`https://outlook.office.com/mail/deeplink/compose?to=${e(t)}&subject=${e(su)}&body=${e(bo)}`,'_blank');
+    if(work&&S.workVia==='app'){try{download(new Blob([mime({draft:true,to:to.join(','),subject:su,body:bo,filename:f.name,file:await b64(f)})],{type:'message/rfc822'}),f.name.replace(/\.pdf$/,'.eml'));toast('ההודעה מוכנה. לחץ על הקובץ שירד')}catch(e){console.error(e);err('ההודעה לא נוצרה. נסה דרך Outlook באתר.')}return}
+    if(work||!direct){const via=work?'outlook':S.mailVia;if(d.pages.length===1)try{await copyImg(d)}catch(e){console.error(e);toast('ההעתקה לא הצליחה. גרור את הקובץ מההורדות אל ההודעה',true)}download(f,f.name);const e=encodeURIComponent,t=to.join(',');
+      if(via==='gmail')window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${e(t)}&su=${e(su)}&body=${e(bo)}`,'_blank');
+      else if(via==='outlook')window.open(`https://outlook.office.com/mail/deeplink/compose?to=${e(t)}&subject=${e(su)}&body=${e(bo)}`,'_blank');
       else location.href=`mailto:${to.map(e).join(',')}?subject=${e(su)}&body=${e(bo.replace(/\n/g,'\r\n'))}`;return}
     const b=$('mGo');b.disabled=true;b.querySelector('span').textContent='שולח…';
     try{const r=await gas({to:to.join(','),subject:su,body:bo,name:S.sender,filename:f.name,file:await b64(f)});if(!r.ok)throw Error(r.error||'');
