@@ -355,7 +355,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
       <div class="flash" id="flash"></div>
       <div class="busy" id="busy" hidden><span id="busyT">מעבד את הדף…</span></div>
     </div>
-    <div class="shoot" id="shLive"><button class="shutter" id="bShoot" title="אפשר גם במקש הרווח"><svg class="i"><use href="#cam"/></svg><span>צלם מסמך</span></button><button class="shutter" id="bPhone" hidden><svg class="i"><use href="#cam"/></svg>צלם מסמך</button><button class="shutter" id="bScan" hidden><svg class="i"><use href="#scanner"/></svg><span>סרוק</span></button><input type="file" id="fPhone" accept="image/*" capture="environment" hidden></div>
+    <div class="shoot" id="shLive"><button class="shutter" id="bShoot" title="אפשר גם במקש הרווח"><svg class="i"><use href="#cam"/></svg><span>צלם מסמך</span></button><button class="shutter" id="bScan" hidden><svg class="i"><use href="#scanner"/></svg><span>סרוק</span></button><input type="file" id="fPhone" accept="image/*" capture="environment" hidden></div>
     <div class="shoot" id="shEdit" hidden><button class="shutter" id="bMore"><svg class="i"><use href="#plus"/></svg><span>עוד דף</span></button></div>
     <div class="shoot" id="shCrop" hidden>
       <button class="shutter" id="bCropOk"><svg class="i"><use href="#check"/></svg>אישור</button>
@@ -838,12 +838,14 @@ async function grab(){
   const rot=S.camRot[camId]||0,tr=stream.getVideoTracks()[0],id=camId,w=video.videoWidth,h=video.videoHeight;
   if(window.ImageCapture&&!noPhoto[id]&&!isTouch)try{const ic=new ImageCapture(tr),lim=(p,t)=>Promise.race([p,new Promise((r,j)=>setTimeout(()=>j(Error('timeout')),t))]),pc=await lim(ic.getPhotoCapabilities(),1500);
     if(pc.imageWidth?.max>w*1.2){const b=await lim(ic.takePhoto({imageWidth:pc.imageWidth.max,imageHeight:pc.imageHeight.max}),5000),bm=await createImageBitmap(b);if(bm.width>w*1.1)return rotCanvas(bm,bm.width,bm.height,rot)}noPhoto[id]=1}catch(e){noPhoto[id]=1}
-  const N=w*h>5e6?5:8,fr=[],cw=Math.min(480,w),ch=Math.min(480,h);
+  const N=isTouch?4:w*h>5e6?5:8,fr=[],cw=Math.min(480,w),ch=Math.min(480,h);
   for(let i=0;i<N;i++){
     if(i)await new Promise(r=>{let done=0;const f=()=>{if(!done){done=1;r()}};video.requestVideoFrameCallback?.(f);setTimeout(f,120)});
     if(!stream||video.readyState<2)break;
     const c=mkCanvas(w,h);c.getContext('2d').drawImage(video,0,0,w,h);const t=mkCanvas(cw,ch),y=t.getContext('2d',{willReadFrequently:true});y.drawImage(c,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch);
-    const sc=sharpScore(y.getImageData(0,0,cw,ch).data,cw,ch);y.drawImage(c,0,0,160,120);fr.push({c,sc,t:y.getImageData(0,0,160,120).data})}
+    const sc=sharpScore(y.getImageData(0,0,cw,ch).data,cw,ch);y.drawImage(c,0,0,160,120);
+    if(isTouch){const o=fr[0];if(o&&o.sc>=sc){freeC(c);continue}if(o){freeC(o.c);fr.length=0}} // בטלפון: רק התמונה החדה ביותר, כדי לא למלא את הזיכרון
+    fr.push({c,sc,t:y.getImageData(0,0,160,120).data})}
   if(!fr.length)throw Error('no frame');
   const best=fr.reduce((a,b)=>b.sc>a.sc?b:a),near=f=>{let s=0;for(let by=0;by<120;by+=8)for(let bx=0;bx<160;bx+=8){let a=0;for(let y=by;y<by+8;y++)for(let x=bx;x<bx+8;x++){const i=(y*160+x)*4+1;a+=f.t[i]-best.t[i]}s=Math.max(s,Math.abs(a)/64)}return s<7};
   const use=fr.filter(f=>f!==best&&f.sc>best.sc*.8&&near(f)),x=best.c.getContext('2d');grab.n=use.length+1;use.forEach((f,i)=>{x.globalAlpha=1/(i+2);x.drawImage(f.c,0,0)});x.globalAlpha=1;
@@ -953,8 +955,7 @@ function dupCheck(){const n=(doc.num||'').trim().toLowerCase(),s=(doc.sup||'').t
   $('dup').hidden=!h;if(h)$('dup').textContent=`שים לב: תעודה ${doc.num.trim()} כבר שמורה מ־${dstr(h.created)}`}
 $('name').oninput=e=>{doc.name=e.target.value;if(doc.pages.length)dirty()};
 $('pages').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i==null)return;cur=+i;setMode('edit')};
-$('bShoot').onclick=()=>shoot();
-if(isTouch){$('bPhone').hidden=false;$('bShoot').hidden=true;$('bPhone').onclick=()=>{const f=$('fPhone');f.setAttribute('capture',S.front?'user':'environment');f.click()}} // בטלפון: מצלמת הטלפון באיכות מלאה
+$('bShoot').onclick=()=>{if(stream&&(video.paused||video.readyState<2||stream.getVideoTracks()[0].readyState==='ended')){toast('המצלמה נפתחת. עוד רגע לחץ שוב');return startCam()}shoot()}; // תמיד המצלמה של סורקון, גם בטלפון
 $('fPhone').onchange=e=>$('file').onchange(e);$('bMore').onclick=()=>{setMode('live');if(S.src==='scan'&&S.direct)hScan()};
 $('bRot').onclick=()=>{const p=doc.pages[cur];if(p){p.rot=(p.rot+90)%360;p.st?.forEach(k=>{[k.x,k.y]=[1-k.y,k.x]});redo(p)}};
 $('bMove').onclick=()=>{if(cur<1)return;const a=doc.pages;[a[cur-1],a[cur]]=[a[cur],a[cur-1]];cur--;dirty();drawPages();showCur()};
@@ -999,7 +1000,7 @@ async function scanPanel(){
    :st==='on'?`<p class="live">מחכה לסריקה</p><h2>${esc(S.model||'הסורק')} מחובר</h2><p>סרוק ב־${SOFT[softOf(S.model)][0]}. הדף יופיע כאן לבד.</p><p class="fold">תיקייה: ${esc(h.name)}</p><div class="row"><button class="btn" id="pLast">הבא את הסריקה האחרונה</button><button class="btn alt" id="pSet">הגדרות סורק</button>${back}</div>`
    :`<h2>${st==='lost'?'התיקייה לא נמצאה':'צריך לאשר שוב את התיקייה'}</h2><p>${st==='lost'?'ייתכן שהיא נמחקה או הועברה. בחר אותה מחדש.':'לחץ "המשך", ואז "אפשר". אם מוצע "אפשר בכל ביקור", בחר בו.'}</p><div class="row">${st==='lost'?'':'<button class="btn" id="pAsk">המשך</button>'}<button class="btn alt" id="pSet">הגדרות סורק</button>${back}</div>`;
   const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};on('pCam',()=>setSrc('cam'));on('pSet',isMac&&st==='none'?helperDlg:scanDlg);on('pAsk',async()=>{try{await h.requestPermission({mode:'read'})}catch(e){}scanPanel()});on('pLast',scLast)}
-function drawSrc(){const sc=S.src==='scan';$('bScanner').setAttribute('aria-pressed',sc);for(const i of['bRotCam','bAuto','bFocus','bPhoto'])$(i).hidden=sc;$('bFlip').hidden=!isTouch||sc;if(isTouch)$('bRotCam').hidden=$('bFocus').hidden=true;if(sc)$('camSel').hidden=true;$('shLive').hidden=mode!=='live'||(sc&&!S.direct);$('bScan').hidden=!(sc&&S.direct);$('bShoot').hidden=sc||isTouch}
+function drawSrc(){const sc=S.src==='scan';$('bScanner').setAttribute('aria-pressed',sc);for(const i of['bRotCam','bAuto','bFocus','bPhoto'])$(i).hidden=sc;$('bFlip').hidden=!isTouch||sc;if(isTouch)$('bRotCam').hidden=$('bFocus').hidden=true;if(sc)$('camSel').hidden=true;$('shLive').hidden=mode!=='live'||(sc&&!S.direct);$('bScan').hidden=!(sc&&S.direct);$('bShoot').hidden=sc}
 function setSrc(v){S.src=v;saveS();drawSrc();$('focus').hidden=true;startCam()}
 $('bScanner').onclick=()=>setSrc(S.src==='scan'?'cam':'scan');
 const scWait=()=>$('scan').hidden||$('dlg').open||mode==='crop'||mode==='stick'||!$('busy').hidden||shooting;
@@ -1251,7 +1252,7 @@ async function ocr(c){
   clearTimeout(ocrT);await late(lib('tess.min.js'),20000);
   try{
     if(!ocrW){hebD=hebD||new Uint8Array(await late(fetch(here('heb.traineddata.gz')).then(r=>{if(!r.ok)throw Error('heb '+r.status);return r.arrayBuffer()}),30000));
-      ocrW=new Promise((r,j)=>Tesseract.createWorker([{code:'heb',data:hebD.slice()}],1,{workerPath:here('tess-worker.min.js'),corePath:here(simd()?'tess-core.js':'tess-core-basic.js'),workerBlobURL:false,cacheMethod:'none',errorHandler:e=>j(Error('ocr '+(e?.message||e)))}).then(r,j))}
+      ocrW=new Promise((r,j)=>Tesseract.createWorker([{code:'heb',data:hebD.slice()}],1,{workerPath:here('tess-worker2.min.js'),corePath:here(simd()?'tess-core.js':'tess-core-basic.js'),workerBlobURL:false,cacheMethod:'none',errorHandler:e=>j(Error('ocr '+(e?.message||e)))}).then(r,j))}
     const w=await late(ocrW,25000),b=await toBlob(c,'image/jpeg',.95);freeC(c);return(await late(w.recognize(b),25000)).data.text}
   catch(e){ocrStop();throw e}
   finally{clearTimeout(ocrT);ocrT=setTimeout(ocrStop,isTouch?15000:90000)}}
@@ -1434,7 +1435,7 @@ function drawMark(x,k,W,H){
 
 /* ===== צילום נזק ===== */
 let photoNext=false;const drawPhoto=()=>$('bPhoto').setAttribute('aria-pressed',photoNext);
-$('bPhoto').onclick=()=>{photoNext=!photoNext;drawPhoto();if(!photoNext)return;if(isTouch){const f=$('fPhone');f.setAttribute('capture','environment');f.click()}else toast('צלם את הסחורה. התמונה תישמר בצבעים המקוריים, בלי חיתוך')};
+$('bPhoto').onclick=()=>{photoNext=!photoNext;drawPhoto();if(!photoNext)return;toast('צלם את הסחורה. התמונה תישמר בצבעים המקוריים, בלי חיתוך')};
 $('fPhone').addEventListener('cancel',()=>{photoNext=false;drawPhoto()});
 const takePhoto=()=>{const p=photoNext;photoNext=false;drawPhoto();return p};
 
@@ -1668,7 +1669,15 @@ function directDlg(){
 
 /* --- אנשי קשר --- */
 let contacts=[];
-const saveC=()=>{contacts.sort((a,b)=>a.n.localeCompare(b.n,'he'));return kvSet('contacts',contacts)};
+/* אנשי הקשר נשמרים בשני מקומות. אם אחד לא מגיב או נמחק, הרשימה חוזרת מהשני */
+let cOk=false;
+const cCopy=v=>{try{if(v)localStorage.setItem('sorkon-c',JSON.stringify(v));else return JSON.parse(localStorage.getItem('sorkon-c')||'null')}catch(e){console.warn(e)}return null};
+const sortC=()=>contacts.sort((a,b)=>a.n.localeCompare(b.n,'he'));
+async function loadC(){
+  let v,err;try{v=await kvGet('contacts')}catch(e){err=e;console.warn('contacts',e)}
+  const c=cCopy(),mine=contacts;contacts=Array.isArray(v)?v:Array.isArray(c)?c:[];if(mine.length&&mine!==contacts)mergeC(mine);cOk=!err;
+  if(cOk&&contacts.length){cCopy(contacts);if(!Array.isArray(v)||mine.length)await kvSet('contacts',contacts).catch(e=>console.warn(e))}}
+async function saveC(){if(!cOk){const now=contacts;await loadC();if(!cOk&&!contacts.length)contacts=now}sortC();cCopy(contacts);return kvSet('contacts',contacts)}
 const digits=p=>{const d=String(p).replace(/\D/g,'');return d.startsWith('972')?'0'+d.slice(3):d};
 function findC(q,k){q=q.trim().toLowerCase();if(!q)return[];const w=q.split(/\s+/),qd=digits(q),out=[];
   for(const c of contacts)for(const v of c[k]){const n=c.n.toLowerCase(),h=n+' '+v.toLowerCase();
@@ -1920,12 +1929,13 @@ let inst;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$(
 $('bInstall').onclick=async()=>{inst?.prompt();await inst?.userChoice;$('bInstall').hidden=true};
 addEventListener('appinstalled',()=>$('bInstall').hidden=true);
 addEventListener('pagehide',putDraft);
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')putDraft();else if(!$('scan').hidden&&stream&&stream.getVideoTracks()[0].readyState==='ended')startCam()});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')putDraft();else{if(!cOk)loadC();if(stream&&video.paused)video.play().catch(()=>{});if(!$('scan').hidden&&stream&&stream.getVideoTracks()[0].readyState==='ended')startCam()}});
 
 /* --- התחלה --- */
 (async()=>{
   drawAuto();drawCats();drawFields();drawSrc();setMode('live');loop();startCam();setTimeout(backupNudge,3500);
-  try{contacts=await kvGet('contacts')||[];await refresh();setTimeout(upgradeDocs,5000);let d=await kvGet('draft');if(d?.pages?.length)try{d=await full(d,'draft')}catch(e){console.warn(e);d=null}if(d?.pages?.length&&!doc.pages.length){load(d,false);toast('המשכנו מהמסמך שלא נשמר')}}
+  await loadC();if(!cOk)setTimeout(()=>cOk||loadC(),4000);
+  try{await refresh();setTimeout(upgradeDocs,5000);let d=await kvGet('draft');if(d?.pages?.length)try{d=await full(d,'draft')}catch(e){console.warn(e);d=null}if(d?.pages?.length&&!doc.pages.length){load(d,false);toast('המשכנו מהמסמך שלא נשמר')}}
   catch(e){console.error(e);toast('הדפדפן חוסם שמירה. אל תשתמש בגלישה פרטית',true)}
   if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
