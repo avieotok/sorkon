@@ -147,7 +147,7 @@ img.res{cursor:zoom-in}.view.zoom{display:block;overflow:auto}.view.zoom img.res
 .folders button{background:var(--c);color:var(--t,#fff);font:600 17px var(--head);padding:8px 18px 10px;border-radius:12px 12px 0 0;margin-top:7px;white-space:nowrap}
 .folders button[aria-selected=true]{margin-top:0;padding-bottom:17px}
 .folders span{opacity:.9;font-weight:500;margin-inline-start:5px}
-.shelf{flex:1;min-height:0;overflow:auto;background:#fff;border-top:9px solid var(--c);border-radius:14px 14px 0 0;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 20px;align-content:start}
+.shelf{flex:1;min-height:0;overflow:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 20px;align-content:start}
 .doc{display:flex;flex-direction:column;min-width:0}
 .doc .th{background:var(--sky);border-radius:10px;height:190px;padding:12px 12px 0;width:100%;display:flex;justify-content:center;align-items:flex-start;overflow:hidden;position:relative;border-bottom:6px solid var(--c)}
 .doc .th img{max-width:78%;background:#fff;display:block;transition:transform .15s}
@@ -173,6 +173,22 @@ img.res{cursor:zoom-in}.view.zoom{display:block;overflow:auto}.view.zoom img.res
 @media(hover:hover){button:hover:enabled>svg.i,button:hover:enabled>span>svg.i{animation:ipop .45s}}button:active:enabled>svg.i{transform:scale(.88)}
 .tool svg.i{width:21px;height:21px}.bar .tool{padding-inline:9px;gap:5px}.tabs button{white-space:nowrap}
 @media(max-width:860px){.tabs button{gap:5px;padding-inline:6px}.tabs svg.i{width:23px;height:23px}.bar .tool{font-size:14.5px;padding-inline:7px}.bar .tool svg.i{width:19px;height:19px}}
+.qa{display:flex;gap:5px}.qa button{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:1px 11px 1px 9px;font-weight:700;font-size:14.5px;min-height:30px}.qa button:hover{border-color:var(--indigo)}.qa svg.i{width:20px;height:20px}
+.inp.auto{background:#FFF6D6;border-color:var(--sun)}
+.rd{grid-column:1/-1;margin:0;background:#FFF3D1;border-radius:9px;padding:5px 11px;font-size:15px;font-weight:600}.rd.on::before{content:"";display:inline-block;width:14px;height:14px;border:3px solid var(--sun-d);border-top-color:transparent;border-radius:50%;margin-inline-end:7px;vertical-align:-2px;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.rd button{background:#fff;border:2px solid var(--sun-d);border-radius:7px;padding:0 8px;margin:2px;font-weight:700;direction:ltr}
+.micb{align-self:center;width:128px;min-height:128px;border-radius:50%;background:#FFE1E3;border:5px solid #F0525D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:15px;line-height:1.15;padding:8px}.micb svg.i{width:52px;height:52px}.micb.on{background:#F0525D;color:#fff;animation:ring 1.3s infinite}@keyframes ring{0%{box-shadow:0 0 0 0 #F0525D88}100%{box-shadow:0 0 0 26px #F0525D00}}
+.vh{font-size:15.5px;text-align:center}.menu{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.menu button{border:2px solid var(--line);border-radius:14px;padding:13px 4px 9px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px}.menu button:hover,.menu button:focus-visible{border-color:var(--indigo);background:#ECEBFF}.menu svg.i{width:46px;height:46px}
+.kadd{display:flex;gap:6px}.kadd button{flex:1;border:2px solid var(--line);border-radius:10px;background:#fff;padding:5px;display:grid;place-items:center}.kadd button:hover{border-color:var(--indigo)}.kadd svg.i{width:29px;height:29px}
+.sigc{width:100%;height:210px;border:3px solid var(--indigo);border-radius:14px;background:#fff;touch-action:none;cursor:crosshair}
+.btn.sum{background:var(--mat);padding:7px 14px;min-height:42px;white-space:nowrap;margin-inline-start:auto}.btn.sum:hover:enabled{background:#0A544E}.btn.sum~.btn.xl{margin-inline-start:0}
+.shw{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border-top:9px solid var(--c);border-radius:14px 14px 0 0}.shw .shelf{flex:1;min-height:0}
+.stbar{display:flex;gap:7px;flex-wrap:wrap;padding:12px 18px 0}.stbar[hidden]{display:none}.stbar button{border:2px solid var(--c);color:var(--c);border-radius:20px;padding:2px 12px;font-weight:700;font-size:15px;min-height:34px}.stbar b{margin-inline-start:6px}.stbar button[aria-pressed=true]{background:var(--c);color:#fff}
+.stp{display:block;margin-top:5px;background:var(--c);color:#fff;border-radius:20px;padding:2px 12px;font-weight:700;font-size:14px;min-height:28px}.stp.no{background:#fff;color:var(--c);box-shadow:inset 0 0 0 2px var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tiles div{background:var(--c);color:#fff;border-radius:12px;padding:9px 6px;text-align:center;font-weight:600;font-size:14.5px;line-height:1.15}.tiles b{display:block;font:600 30px/1.1 var(--head)}
+.dayn{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center}.dayn .btn{padding:6px 14px;min-height:40px}.srow{display:flex;flex-wrap:wrap;gap:7px}.srow span{background:var(--sky);border-radius:9px;padding:4px 11px;display:inline-flex;align-items:center;gap:6px;font-weight:600}.wl{display:flex;flex-direction:column;gap:5px}.wl button{display:flex;align-items:center;gap:8px;text-align:start;border:2px solid var(--line);border-radius:10px;padding:5px 11px;font-weight:600}.wl button:hover{border-color:var(--indigo)}
+.quick .grp{border-color:var(--mail)}.quick .grp svg.i{width:21px;height:21px}
+@media(max-width:860px){.menu{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:repeat(2,1fr)}.btn.sum,.btn.xl,.search #bDelAll{padding-inline:9px;font-size:15px}.stbar{padding:10px 10px 0;gap:5px}.stbar button{padding:2px 9px;font-size:14px}.sigc{height:230px}}
+@media(max-height:800px) and (min-width:861px){.pages{flex-basis:66px;min-height:66px}.panel{gap:8px}}
 /* dialogs */
 dialog{border:0;border-radius:18px;padding:0;color:var(--ink);width:min(530px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);box-shadow:0 18px 60px #0b0a3266}
 dialog::backdrop{background:#1d1b5499}
@@ -262,14 +278,14 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
 <section id="scan">
   <div class="panel" id="panel">
     <div>
-      <label class="lbl" for="name">שם המסמך</label>
+      <div class="lrow"><label class="lbl" for="name">שם המסמך</label><span class="qa"><button id="bRead" title="קורא את מספר התעודה והספק מהצילום"><svg class="i"><use href="#read"/></svg>קרא</button><button id="bVoice" title="מילוי הפרטים בקול"><svg class="i"><use href="#mic"/></svg>הקלט</button></span></div>
       <input class="inp" id="name" autocomplete="off" maxlength="90">
     </div>
     <div class="flds">
       <input class="inp" id="fSup" list="supL" maxlength="60" autocomplete="off" placeholder="ספק" aria-label="ספק"><datalist id="supL"></datalist>
       <input class="inp" id="fNum" maxlength="40" autocomplete="off" placeholder="מספר תעודה" aria-label="מספר תעודה">
       <input class="inp" id="fNote" maxlength="200" autocomplete="off" placeholder="הערה, למשל: חסר ארגז" aria-label="הערה">
-      <p class="dup" id="dup" hidden></p>
+      <p class="rd" id="rd" role="status" hidden></p><p class="dup" id="dup" hidden></p>
     </div>
     <div class="cats" id="cats" role="group" aria-label="תיקייה"></div>
     <div class="pageshead"><h2 id="pTitle">דפים</h2>
@@ -286,15 +302,15 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
     </div>
   </div>
   <div class="panel stickp" id="stickP" hidden>
-    <div><label class="lbl" for="kT" id="kTl">מה כתוב על הפתקית</label><textarea class="inp" id="kT" rows="2" maxlength="120" placeholder="כתוב מה שתרצה"></textarea></div>
+    <div id="kTx"><label class="lbl" for="kT" id="kTl">מה כתוב על הפתקית</label><textarea class="inp" id="kT" rows="2" maxlength="120" placeholder="כתוב מה שתרצה"></textarea></div>
     <div class="cats" id="kQ" role="group" aria-label="כיתובים מוכנים"></div>
     <div id="kStamp" hidden><label class="lbl" for="kSub">שורה תחתונה</label><input class="inp" id="kSub" maxlength="40" autocomplete="off" placeholder="אפשר להשאיר ריק">
       <div class="cats" id="kSubQ" style="margin:6px 0 10px"></div><div class="seg" id="kSh" role="group" aria-label="צורת החותמת"><button data-s="rect">מלבנית</button><button data-s="round">עגולה</button><button data-s="oval">אליפסה</button></div></div>
-    <div><span class="lbl">צבע</span><div class="dots" id="kC" role="group" aria-label="צבע"></div></div>
+    <div id="kCr"><span class="lbl">צבע</span><div class="dots" id="kC" role="group" aria-label="צבע"></div></div>
     <label class="rng"><b id="kZl">גודל הפתקית</b><input type="range" id="kZ" min="12" max="95"></label>
-    <label class="rng"><b>גודל הכיתוב</b><input type="range" id="kF" min="25" max="100"></label>
+    <label class="rng" id="kFr"><b id="kFl">גודל הכיתוב</b><input type="range" id="kF" min="25" max="100"></label>
     <label class="rng"><b>סיבוב</b><input type="range" id="kR" min="-180" max="180"><output id="kRo"></output></label>
-    <div class="df"><button class="btn alt" id="kAdd"><svg class="i"><use href="#plus"/></svg>עוד פתקית</button><button class="btn alt" id="kAdd2"><svg class="i"><use href="#plus"/></svg>עוד חותמת</button><button class="link red" id="kDel" style="margin:auto"><svg class="i"><use href="#trash"/></svg>מחק את המסומנת</button></div>
+    <div><span class="lbl">הוסף עוד</span><div class="kadd" id="kMore"><button data-k="note" title="פתקית" aria-label="פתקית"><svg class="i"><use href="#sticker"/></svg></button><button data-k="stamp" title="חותמת" aria-label="חותמת"><svg class="i"><use href="#stamp"/></svg></button><button data-k="sign" title="חתימה" aria-label="חתימה"><svg class="i"><use href="#pen"/></svg></button><button data-k="arrow" title="חץ" aria-label="חץ"><svg class="i"><use href="#arrow-i"/></svg></button><button data-k="circle" title="עיגול" aria-label="עיגול"><svg class="i"><use href="#circle-i"/></svg></button></div></div><div class="df"><button class="link red" id="kDel" style="margin:auto"><svg class="i"><use href="#trash"/></svg>מחק את המסומנת</button></div>
   </div>
   <div class="stage" id="stage">
     <div class="bar" id="barLive">
@@ -305,6 +321,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
       <button class="tool" id="bAuto" aria-pressed="false" title="מצלם לבד כשהמסמך יציב"><svg class="i"><use href="#bolt"/></svg>צילום אוטומטי</button>
       <button class="tool" id="bFocus" aria-pressed="false"><svg class="i"><use href="#focus-i"/></svg>מצא מרחק</button>
       <span class="sp"></span>
+      <button class="tool" id="bPhoto" aria-pressed="false"><svg class="i"><use href="#dmg"/></svg>צילום נזק</button>
       <button class="tool" id="bFile"><svg class="i"><use href="#img"/></svg>קובץ</button>
       <input type="file" id="file" accept="image/*,application/pdf,.pdf" multiple hidden>
     </div>
@@ -312,8 +329,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
       <div class="seg0" id="filters" style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="מראה הדף"></div>
       <button class="tool" id="bSharp"></button>
       <span class="sp"></span>
-      <button class="tool sun" id="bStick"><svg class="i"><use href="#sticker"/></svg>פתקית</button>
-      <button class="tool sun" id="bStamp"><svg class="i"><use href="#stamp"/></svg>חותמת</button>
+      <button class="tool sun" id="bAdd"><svg class="i"><use href="#sticker"/></svg>הוסף למסמך</button>
       <button class="tool" id="bCrop"><svg class="i"><use href="#crop"/></svg>תקן פינות</button>
       <button class="tool" id="bRot"><svg class="i"><use href="#rot"/></svg>סובב</button>
       <button class="tool" id="bMove"><svg class="i"><use href="#move"/></svg>הקדם דף</button>
@@ -345,10 +361,11 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
 <section id="archive" hidden>
   <div class="search"><input class="inp" id="q" type="search" placeholder="ספק, מספר תעודה, שם או תאריך" aria-label="חיפוש">
     <button class="link" id="bClearQ" hidden>נקה</button>
+    <button class="btn sum" id="bSum"><svg class="i"><use href="#sum"/></svg>סיכום יומי</button>
     <button class="btn xl" id="bXl"><svg class="i"><use href="#sheet"/></svg>דוח Excel</button>
     <button class="link red" id="bDelAll" hidden><svg class="i"><use href="#trash"/></svg><span></span></button></div>
   <div class="folders" id="folders" role="tablist"></div>
-  <div class="shelf" id="shelf"></div>
+  <div class="shw"><div class="stbar" id="stbar" role="group" aria-label="סינון לפי סטטוס" hidden></div><div class="shelf" id="shelf"></div></div>
 </section>
 </main>
 <dialog id="dlg"></dialog>
@@ -385,6 +402,13 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
 <symbol id="c3" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path d="M1.500 3.500h3l3 12h11.300"/><path fill="#FFC22E" d="M5.500 7h17l-2.200 8.500H7.500z"/><path stroke-width="1.200" d="M11 7l.7 8.500M16.700 7L16 15.500"/><circle fill="#F0525D" cx="9" cy="19.500" r="2"/><circle fill="#F0525D" cx="17.500" cy="19.500" r="2"/></g></symbol>
 <symbol id="c4" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#F0525D" d="M12 21S2.500 15.300 2.500 8.900C2.500 5.800 4.800 3.700 7.500 3.700c2 0 3.600 1.100 4.500 2.800.9-1.700 2.500-2.800 4.500-2.800 2.700 0 5 2.100 5 5.200C21.500 15.300 12 21 12 21z"/><path stroke="#fff" stroke-width="1.700" d="M5.700 9c0-1.200.8-2.100 1.900-2.100"/></g></symbol>
 <symbol id="c5" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#FFC22E" d="M12 2.200l2.900 6.200 6.800.8-5 4.700 1.300 6.800L12 17.300l-6 3.400 1.300-6.800-5-4.700 6.800-.8z"/></g></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><rect fill="#F0525D" x="8" y="2" width="8" height="12.500" rx="4"/><path d="M4.500 11a7.500 7.500 0 0 0 15 0M12 18.500V22M8 22h8"/><path stroke="#fff" d="M10.500 6h3M10.500 9h3"/></g></symbol>
+<symbol id="read" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#fff" d="M3 2.500h11l3 3V21H3z"/><path stroke="#3D8BF2" d="M6 7h7M6 10.500h5M6 14h3"/><circle fill="#CFE3FF" cx="15" cy="14.500" r="4.500"/><path stroke-width="2.600" d="M18.400 18l3.400 3.600"/></g></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#FFC22E" d="M14.500 4.500l5 5L9 20l-6 1.300L4.300 15z"/><path fill="#F0525D" d="M16.500 2.500a1.700 1.700 0 0 1 2.400 0L21.500 5a1.700 1.700 0 0 1 0 2.400l-2 2.100-5-5z"/><path fill="#fff" d="M4.300 15L9 20l-6 1.300z"/><path d="M13 21.500h8"/></g></symbol>
+<symbol id="arrow-i" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#F0525D" d="M2.500 9.500h10V4L22 12l-9.500 8v-5.500h-10z"/></g></symbol>
+<symbol id="circle-i" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><ellipse fill="none" cx="12" cy="12" rx="9.500" ry="7.500" stroke-width="5"/><ellipse fill="none" cx="12" cy="12" rx="9.500" ry="7.500" stroke="#F0525D" stroke-width="2.600"/></g></symbol>
+<symbol id="dmg" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#D9924A" d="M2.500 8.500h19V21h-19z"/><path fill="#F0B878" d="M2.500 8.500L5 4h14l2.500 4.500z"/><path fill="none" stroke="#fff" stroke-width="4.200" d="M12.500 4L10 10l4 3-3 8"/><path fill="none" stroke="#F0525D" stroke-width="2.200" d="M12.500 4L10 10l4 3-3 8"/></g></symbol>
+<symbol id="sum" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><rect fill="#fff" x="2.500" y="3" width="19" height="18" rx="2.200"/><path fill="#3D8BF2" d="M6 12h3v6H6z"/><path fill="#FFC22E" d="M10.500 7h3v11h-3z"/><path fill="#22A55B" d="M15 9.500h3V18h-3z"/></g></symbol>
 </defs></svg>
 <script>
 /* ===== עיבוד תמונה: זיהוי מסמך, יישור, ניקוי, PDF ===== */
@@ -638,7 +662,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 /* --- הגדרות --- */
 const SHARP=['ללא','רגיל','חזק','מקסימום'];
-const DEF={src:'cam',front:false,direct:false,scanGray:false,model:'',sharp:3,cam:'',camRot:{},auto:false,filter:'color',cat:'משלוח',fileToo:true,sound:true,sender:'',mails:[],phones:[],mailVia:'gmail',work:false,workVia:'app',waVia:'web',url:'',key:''};
+const DEF={src:'cam',front:false,direct:false,scanGray:false,model:'',sharp:3,cam:'',camRot:{},auto:false,filter:'color',cat:'משלוח',fileToo:true,sound:true,autoRead:true,bkRemind:true,sender:'',mails:[],phones:[],mailVia:'gmail',work:false,workVia:'app',waVia:'web',url:'',key:''};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('sorkon')||'{}')}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('sorkon',JSON.stringify(S))}catch(e){}};
 
@@ -808,19 +832,19 @@ async function shoot(auto){
 }
 async function addPage(c,stay){
   if(!stay)$('busy').hidden=false;await new Promise(r=>setTimeout(r,30));
-  const d=doc;
+  const d=doc,ph=takePhoto();
   try{
-    const q=detectQuad(c,c.width,c.height,480);
-    const p={id:uid(),orig:await toBlob(c,'image/jpeg',.95),quad:q,filter:S.filter,sh:S.sharp,rot:0};
+    const q=ph?null:detectQuad(c,c.width,c.height,480);
+    const p={id:uid(),orig:await toBlob(c,'image/jpeg',.95),quad:q,filter:ph?'orig':S.filter,sh:S.sharp,rot:0,...(ph?{photo:1}:{})};
     await render(p,c);d.pages.push(p);
-    if(d!==doc)return;
+    if(d!==doc)return;autoRead(d,p);
     dirty();cur=d.pages.length-1;drawPages();
-    if(stay)toast(`דף ${d.pages.length} צולם`);else{setMode('edit');if(!q)toast('לא זוהו פינות. אפשר לסמן אותן ב"תקן פינות"');else if(docTip(q,c.width,c.height)==='far')toast('המסמך קטן בתמונה. לחץ "מצא מרחק" לפני הצילום הבא, ומצא את המרחק הטוב ביותר',true)}
+    if(stay)toast(`דף ${d.pages.length} צולם`);else{setMode('edit');if(ph)addMenu('לסמן את הנזק?');else if(!q)toast('לא זוהו פינות. אפשר לסמן אותן ב"תקן פינות"');else if(docTip(q,c.width,c.height)==='far')toast('המסמך קטן בתמונה. לחץ "מצא מרחק" לפני הצילום הבא, ומצא את המרחק הטוב ביותר',true)}
   }finally{$('busy').hidden=true}
 }
 /* דף שהגיע מסורק: בלי חיתוך ובלי שינוי, באיכות המלאה */
 async function addScan(c){const d=doc,p={id:uid(),scan:1,orig:await toBlob(c,'image/jpeg',.93),quad:null,filter:S.scanFilter||'orig',sh:S.sharp,rot:0};
-  await render(p,c);d.pages.push(p);if(d!==doc)return;dirty();cur=d.pages.length-1;drawPages()}
+  await render(p,c);d.pages.push(p);if(d!==doc)return;autoRead(d,p);dirty();cur=d.pages.length-1;drawPages()}
 async function addFile(f){if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){$('busy').hidden=false;try{await pdfCanvases(f,addScan)}finally{$('busy').hidden=true}setMode('edit')}else await addPage(await blobCanvas(f))}
 async function render(p,c){
   const my=p.tok=(p.tok||0)+1;
@@ -846,7 +870,7 @@ function showCur(){const p=doc.pages[cur];if(!p||mode!=='edit')return;$('res').s
   $('filters').innerHTML=FILTERS.map(f=>`<button class="tool" data-f="${f[0]}" aria-pressed="${p.filter===f[0]}">${f[1]}</button>`).join('');$('bMove').hidden=cur===0;$('bSharp').textContent='חידוד: '+SHARP[p.sh??S.sharp];$('bSharp').hidden=p.filter==='orig';$('view').classList.remove('zoom');$('res').style.width=''}
 $('bSharp').onclick=()=>{const p=doc.pages[cur];if(!p||!$('busy').hidden)return;p.sh=S.sharp=((p.sh??S.sharp)+1)%4;saveS();redo(p)};
 $('res').onclick=e=>{const v=$('view'),r=$('res'),b=r.getBoundingClientRect(),fx=(e.clientX-b.left)/b.width,fy=(e.clientY-b.top)/b.height;if(v.classList.toggle('zoom')){r.style.width=Math.max(b.width*2,doc.pages[cur].ow*.75)+'px';const n=r.getBoundingClientRect();v.scrollLeft+=n.left+n.width*fx-e.clientX;v.scrollTop+=n.top+n.height*fy-e.clientY}else r.style.width=''};
-$('filters').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f,p=doc.pages[cur];if(!f||!p||f===p.filter)return;p.filter=f;S[p.scan?'scanFilter':'filter']=f;saveS();redo(p)};
+$('filters').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f,p=doc.pages[cur];if(!f||!p||f===p.filter)return;p.filter=f;if(!p.photo)S[p.scan?'scanFilter':'filter']=f;saveS();redo(p)};
 function drawPages(){
   const n=doc.pages.length;$('pTitle').textContent=n?(n===1?'דף אחד':n+' דפים'):'דפים';
   $('pages').innerHTML=n?doc.pages.map((p,i)=>`<button class="pg" data-i="${i}" aria-current="${i===cur}" aria-label="דף ${i+1}"><img src="${urlOf(p.out)}" alt=""><b>${i+1}</b></button>`).join(''):'<div class="empty">הדפים שתצלם יופיעו כאן</div>';
@@ -858,7 +882,7 @@ $('cats').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)retu
 /* שם אוטומטי מתעדכן עם הפרטים, אלא אם כתבת שם משלך */
 function keepAuto(fn){const auto=!!doc.name&&doc.name===autoName(doc);fn();if(auto){doc.name=autoName(doc);$('name').value=doc.name}}
 const FL={fSup:'sup',fNum:'num',fNote:'note'};
-for(const i in FL)$(i).oninput=e=>{keepAuto(()=>doc[FL[i]]=e.target.value);dupCheck();doc.pages.length?dirty():drawSave()};
+for(const i in FL)$(i).oninput=e=>{$(i).classList.remove('auto');keepAuto(()=>doc[FL[i]]=e.target.value);dupCheck();doc.pages.length?dirty():drawSave()};
 function drawFields(){for(const i in FL)if(document.activeElement!==$(i)||$(i).value!==(doc[FL[i]]||''))$(i).value=doc[FL[i]]||'';dupCheck();
   const c=new Map();docs.forEach(d=>{const s=(d.sup||'').trim();if(s)c.set(s,(c.get(s)||0)+1)});$('supL').innerHTML=[...c].sort((a,b)=>b[1]-a[1]).slice(0,60).map(s=>`<option value="${esc(s[0])}">`).join('')}
 /* אזהרה כשאותה תעודה כבר נסרקה */
@@ -912,7 +936,7 @@ async function scanPanel(){
    :st==='on'?`<p class="live">מחכה לסריקה</p><h2>${esc(S.model||'הסורק')} מחובר</h2><p>סרוק ב־${SOFT[softOf(S.model)][0]}. הדף יופיע כאן לבד.</p><p class="fold">תיקייה: ${esc(h.name)}</p><div class="row"><button class="btn" id="pLast">הבא את הסריקה האחרונה</button><button class="btn alt" id="pSet">הגדרות סורק</button>${back}</div>`
    :`<h2>${st==='lost'?'התיקייה לא נמצאה':'צריך לאשר שוב את התיקייה'}</h2><p>${st==='lost'?'ייתכן שהיא נמחקה או הועברה. בחר אותה מחדש.':'לחץ "המשך", ואז "אפשר". אם מוצע "אפשר בכל ביקור", בחר בו.'}</p><div class="row">${st==='lost'?'':'<button class="btn" id="pAsk">המשך</button>'}<button class="btn alt" id="pSet">הגדרות סורק</button>${back}</div>`;
   const on=(i,f)=>{const b=$(i);if(b)b.onclick=f};on('pCam',()=>setSrc('cam'));on('pSet',isMac&&st==='none'?helperDlg:scanDlg);on('pAsk',async()=>{try{await h.requestPermission({mode:'read'})}catch(e){}scanPanel()});on('pLast',scLast)}
-function drawSrc(){const sc=S.src==='scan';$('bScanner').setAttribute('aria-pressed',sc);for(const i of['bRotCam','bAuto','bFocus'])$(i).hidden=sc;$('bFlip').hidden=!isTouch||sc;if(isTouch)$('bRotCam').hidden=$('bFocus').hidden=true;if(sc)$('camSel').hidden=true;$('shLive').hidden=mode!=='live'||(sc&&!S.direct);$('bScan').hidden=!(sc&&S.direct);$('bShoot').hidden=sc||isTouch}
+function drawSrc(){const sc=S.src==='scan';$('bScanner').setAttribute('aria-pressed',sc);for(const i of['bRotCam','bAuto','bFocus','bPhoto'])$(i).hidden=sc;$('bFlip').hidden=!isTouch||sc;if(isTouch)$('bRotCam').hidden=$('bFocus').hidden=true;if(sc)$('camSel').hidden=true;$('shLive').hidden=mode!=='live'||(sc&&!S.direct);$('bScan').hidden=!(sc&&S.direct);$('bShoot').hidden=sc||isTouch}
 function setSrc(v){S.src=v;saveS();drawSrc();$('focus').hidden=true;startCam()}
 $('bScanner').onclick=()=>setSrc(S.src==='scan'?'cam':'scan');
 const scWait=()=>$('scan').hidden||$('dlg').open||mode==='crop'||mode==='stick'||!$('busy').hidden||shooting;
@@ -1028,7 +1052,8 @@ function fitText(x,t,w,h,f){
   for(let i=0;i<14;i++){const s=(lo+hi)/2,l=wrap(s);if(l.length*s*1.1<=h&&l.every(v=>x.measureText(v).width<=w)){best=[s,l];lo=s}else hi=s}
   const s=best[0]*f,l=wrap(s);x.font=F(s);return[s,l]}
 const STAMPC=[['#1B4FB8','כחול'],['#C8202B','אדום'],['#0F7A3D','ירוק'],['#22223A','שחור'],['#6B2FA8','סגול']];
-const aspOf=k=>k.kk!=='stamp'?NASP:k.sh==='round'?1:k.sh==='oval'?.62:.44;
+const kind=k=>k?.kk||'note';
+const aspOf=k=>k.kk==='sign'?signAsp(k):k.kk==='arrow'?.4:k.kk==='circle'?(k.a||.7):k.kk!=='stamp'?NASP:k.sh==='round'?1:k.sh==='oval'?.62:.44;
 /* חותמת דיו: שקופה, כך שהמסמך נראה מתחתיה */
 function drawStamp(x,k,W,H){
   const w=k.s*Math.min(W,H),h=w*aspOf(k),m=x.getTransform(),q=Math.min(4,Math.hypot(m.a,m.b)||1),c=mkCanvas(w*q*1.06,h*q*1.06),y=c.getContext('2d');
@@ -1044,7 +1069,7 @@ function drawStamp(x,k,W,H){
   for(let i=0;i<230;i++){y.globalAlpha=.35+rnd()*.5;y.beginPath();y.arc((rnd()-.5)*w,(rnd()-.5)*h,w*(.0012+rnd()*rnd()*.0065),0,7);y.fill()}
   x.save();x.translate(k.x*W,k.y*H);x.rotate((k.r||0)*Math.PI/180);x.globalCompositeOperation='multiply';x.globalAlpha=.9;x.drawImage(c,-w*.53,-h*.53,w*1.06,h*1.06);x.restore()}
 function drawSticker(x,k,W,H){ // פתקית הודעה, מוטה לצד
-  if(k.kk==='stamp')return drawStamp(x,k,W,H);
+  if(k.kk==='stamp')return drawStamp(x,k,W,H);if(k.kk)return drawMark(x,k,W,H);
   const w=k.s*Math.min(W,H),h=w*NASP,f=h*.2,lw=Math.max(1,w*.012),a=w/2,b=h/2;
   const p=new Path2D();p.moveTo(-a,-b);p.lineTo(a,-b);p.lineTo(a,b);p.lineTo(-a+f,b);p.lineTo(-a,b-f);p.closePath();
   x.save();x.translate(k.x*W,k.y*H);x.rotate((k.r||0)*Math.PI/180);x.lineJoin='round';
@@ -1061,20 +1086,19 @@ function drawSticker(x,k,W,H){ // פתקית הודעה, מוטה לצד
 let ks=[],ki=-1,kimg=null,kdrag=null;
 const QUICK=['התקבל!','דחוף!','חסר בסחורה','נופק','לטיפול','תודה!'],QUICK2=['התקבל','נופק','נבדק','מאושר','שולם','דחוף','העתק','בוטל'];
 const isSt=k=>k?.kk==='stamp';
-const newK=st=>{const y=.22+.16*(ks.length%4),p=S.sp||{};return st?{kk:'stamp',t:p.t||'התקבל',u:dstr(Date.now()),sh:p.sh||'rect',c:p.c||'#1B4FB8',x:.5,y,s:p.s||.42,f:p.f||1,r:p.r??-10}
+const newK=n=>{const y=.22+.16*(ks.length%4),p=S.sp||{},st=n==='stamp';if(n==='arrow')return{kk:'arrow',t:'',c:S.mkC||'#E01F2D',x:.5,y:.45,s:.3,f:1,r:-35};if(n==='circle')return{kk:'circle',t:'',c:S.mkC||'#E01F2D',x:.5,y:.45,s:.4,a:.7,f:1,r:0};return st?{kk:'stamp',t:p.t||'התקבל',u:dstr(Date.now()),sh:p.sh||'rect',c:p.c||'#1B4FB8',x:.5,y,s:p.s||.42,f:p.f||1,r:p.r??-10}
   :{t:'',c:S.stColor||'#FFE45C',x:.5,y,s:S.stSize||.42,f:S.stFont||.75,r:S.stTilt??-8}};
-async function openStick(st){const p=doc.pages[cur];if(!p||!$('busy').hidden)return;await fontReady();const had=p.st?.length&&p.clean;kimg=await blobCanvas(had?p.clean:p.out);
-  ks=(had?p.st:[]).map(k=>({...k}));ki=ks.findLastIndex(k=>isSt(k)===st);if(ki<0)ki=ks.push(newK(st))-1;
-  setMode('stick');kPanel();drawStick();scrollTo(0,0);if(!isTouch){$('kT').focus();$('kT').select()}}
-$('bStick').onclick=()=>openStick(false);$('bStamp').onclick=()=>openStick(true);
-function kPanel(){const k=ks[ki],on=!!k,st=isSt(k);
+async function openStick(n,add){const p=doc.pages[cur];if(!p||!$('busy').hidden)return;if(mode==='stick'&&add){ki=ks.push(add)-1;kPanel();return drawStick()}await fontReady();const had=p.st?.length&&p.clean;kimg=await blobCanvas(had?p.clean:p.out);
+  ks=(had?p.st:[]).map(k=>({...k}));ki=add||n==='arrow'||n==='circle'?-1:ks.findLastIndex(k=>kind(k)===n);if(ki<0)ki=ks.push(add||newK(n))-1;
+  setMode('stick');kPanel();drawStick();scrollTo(0,0);if(!isTouch&&!$('kTx').hidden){$('kT').focus();$('kT').select()}}
+function kPanel(){const k=ks[ki],on=!!k,st=isSt(k),n=kind(k),mk=n==='arrow'||n==='circle';$('kTx').hidden=$('kQ').hidden=mk||n==='sign';$('kFl').textContent=n==='circle'?'צורה':n==='arrow'||n==='sign'?'עובי הקו':'גודל הכיתוב';
   $('kT').value=k?.t||'';for(const i of['kT','kZ','kF','kR','kDel'])$(i).disabled=!on;
-  if(k){$('kZ').value=k.s*100;$('kR').value=k.r;$('kF').value=(k.f||1)*100;$('kRo').textContent=Math.round(k.r)+'°'}
-  $('kTl').textContent=st?'מה כתוב על החותמת':'מה כתוב על הפתקית';$('kZl').textContent=st?'גודל החותמת':'גודל הפתקית';$('kStamp').hidden=!st;
+  if(k){$('kZ').value=k.s*100;$('kR').value=k.r;$('kF').value=(n==='circle'?k.a:mk||n==='sign'?(k.f||1)/2:k.f||1)*100;$('kRo').textContent=Math.round(k.r)+'°'}
+  $('kTl').textContent=st?'מה כתוב על החותמת':'מה כתוב על הפתקית';$('kZl').textContent=st?'גודל החותמת':n==='note'?'גודל הפתקית':'גודל';$('kStamp').hidden=!st;
   if(st){if(document.activeElement!==$('kSub'))$('kSub').value=k.u||'';$('kSubQ').innerHTML=[dstr(Date.now()),dstr(Date.now(),true),...(S.sender?[S.sender]:[])].map(t=>`<button data-u="${esc(t)}">${esc(t)}</button>`).join('')+'<button data-u="">ללא</button>';
     $('kSh').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k.sh))}
   $('kQ').innerHTML=[...new Set([...((st?S.spTexts:S.stTexts)||[]),...(st?QUICK2:QUICK)])].slice(0,8).map(t=>`<button data-t="${esc(t)}">${esc(t.length>16?t.slice(0,15)+'…':t)}</button>`).join('');
-  $('kC').innerHTML=(st?STAMPC:SCOL).map(c=>`<button data-c="${c[0]}" style="--c:${c[0]}" title="${c[1]}" aria-label="${c[1]}" aria-pressed="${k?.c===c[0]}"></button>`).join('')}
+  $('kC').innerHTML=(n!=='note'?[...(mk?[['#E01F2D','אדום בהיר']]:[]),...STAMPC]:SCOL).slice(0,6).map(c=>`<button data-c="${c[0]}" style="--c:${c[0]}" title="${c[1]}" aria-label="${c[1]}" aria-pressed="${k?.c===c[0]}"></button>`).join('')}
 /* ידיות: בוחרים צד שנמצא בתוך הדף */
 function kGrip(k,W,H,side){
   const w=k.s*Math.min(W,H),h=w*aspOf(k),a=k.r*Math.PI/180,cx=k.x*W,cy=k.y*H,at=(u,v)=>[cx+u*Math.cos(a)-v*Math.sin(a),cy+u*Math.sin(a)+v*Math.cos(a)],ins=p=>p[0]>10&&p[1]>10&&p[0]<W-10&&p[1]<H-10;
@@ -1083,7 +1107,7 @@ function kGrip(k,W,H,side){
 function drawStick(){
   if(mode!=='stick')return;const c=$('stc'),v=$('view'),f=Math.min((v.clientWidth-28)/kimg.width,(v.clientHeight-28)/kimg.height),r=Math.min(2,devicePixelRatio||1),W=kimg.width*f,H=kimg.height*f;
   c.style.width=W+'px';c.style.height=H+'px';c.width=W*r;c.height=H*r;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.scale(r,r);x.drawImage(kimg,0,0,W,H);
-  ks.forEach(k=>drawSticker(x,k.t.trim()||isSt(k)?k:{...k,t:'הכיתוב שלך'},W,H));
+  ks.forEach(k=>drawSticker(x,k.t.trim()||k.kk?k:{...k,t:'הכיתוב שלך'},W,H));
   const k=ks[ki];if(!k)return;const g=kGrip(k,W,H,kdrag?.side);
   x.save();x.translate(g.cx,g.cy);x.rotate(g.a);x.setLineDash([7,5]);x.lineWidth=2;x.strokeStyle='#2F2B8F';x.strokeRect(-g.w/2-7,-g.h/2-7,g.w+14,g.h+14);x.restore();
   x.strokeStyle='#2F2B8F';x.lineWidth=2;x.beginPath();x.moveTo(...g.base);x.lineTo(...g.rot);x.stroke();
@@ -1095,12 +1119,12 @@ $('kSub').oninput=e=>{if(ks[ki]){ks[ki].u=e.target.value;drawStick()}};
 $('kSubQ').onclick=e=>{const b=e.target.closest('[data-u]');if(b)kset({u:b.dataset.u})};
 $('kSh').onclick=e=>{const b=e.target.closest('[data-s]');if(b)kset({sh:b.dataset.s})};
 $('kQ').onclick=e=>{const b=e.target.closest('[data-t]');if(b)kset({t:b.dataset.t})};
-$('kC').onclick=e=>{const b=e.target.closest('[data-c]');if(b)kset({c:b.dataset.c})};
+$('kC').onclick=e=>{const b=e.target.closest('[data-c]');if(b){const m=kind(ks[ki]);if(m==='arrow'||m==='circle'){S.mkC=b.dataset.c;saveS()}kset({c:b.dataset.c})}};
 $('kZ').oninput=e=>{if(ks[ki]){ks[ki].s=e.target.value/100;drawStick()}};
-$('kF').oninput=e=>{if(ks[ki]){ks[ki].f=e.target.value/100;drawStick()}};
+$('kF').oninput=e=>{if(ks[ki]){const n=kind(ks[ki]),v=e.target.value/100;if(n==='circle')ks[ki].a=v;else ks[ki].f=n==='arrow'||n==='sign'?v*2:v;drawStick()}};
 $('kR').oninput=e=>{if(ks[ki]){const v=+e.target.value;ks[ki].r=Math.abs(v)<3?0:v;$('kRo').textContent=Math.round(ks[ki].r)+'°';drawStick()}};
-const addK=st=>{ki=ks.push(newK(st))-1;kPanel();drawStick();if(!isTouch){$('kT').focus();$('kT').select()}};
-$('kAdd').onclick=()=>addK(false);$('kAdd2').onclick=()=>addK(true);
+const addK=n=>{ki=ks.push(newK(n))-1;kPanel();drawStick();if(!isTouch&&!$('kTx').hidden){$('kT').focus();$('kT').select()}};
+$('kMore').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k==='sign')signDlg();else if(k)addK(k)};
 $('kDel').onclick=()=>{ks.splice(ki,1);ki=ks.length-1;kPanel();drawStick()};
 {const c=$('stc'),pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top,b.width,b.height]};
 const inside=(k,X,Y,W,H)=>{const dx=X-k.x*W,dy=Y-k.y*H,a=-k.r*Math.PI/180,w=k.s*Math.min(W,H),h=w*aspOf(k);return Math.abs(dx*Math.cos(a)-dy*Math.sin(a))<w/2+6&&Math.abs(dx*Math.sin(a)+dy*Math.cos(a))<h/2+6};
@@ -1114,29 +1138,217 @@ c.onpointermove=e=>{if(!kdrag)return;const[X,Y,W,H]=pt(e),k=ks[ki],g=kdrag;
   else{k.x=Math.min(1,Math.max(0,g.x+(X-g.X)/W));k.y=Math.min(1,Math.max(0,g.y+(Y-g.Y)/H))}drawStick()};
 c.onpointerup=c.onpointercancel=()=>{kdrag=null;drawStick()}}
 $('kNo').onclick=()=>setMode('edit');
-$('kOk').onclick=async()=>{const p=doc.pages[cur],l=ks.filter(k=>k.t.trim()||(isSt(k)&&k.u.trim()));if(ks.length&&!l.length)return toast('כתוב משהו, או לחץ "ביטול"',true);
+$('kOk').onclick=async()=>{const p=doc.pages[cur],l=ks.filter(k=>k.t.trim()||(isSt(k)&&k.u.trim())||(k.kk&&!isSt(k)));if(ks.length&&!l.length)return toast('כתוב משהו, או לחץ "ביטול"',true);
   $('kOk').disabled=true;
   try{const had=p.st?.length&&p.clean;
     if(!l.length){if(had){p.out=p.clean;p.clean=null;p.st=[];dirty()}}
     else{const clean=had?p.clean:p.out,o=await blobCanvas(clean);l.forEach(k=>drawSticker(o.getContext('2d'),k,o.width,o.height));const b=await toBlob(o,'image/jpeg',.9);p.tok=(p.tok||0)+1;p.clean=clean;p.out=b;p.st=l;
-      const z=l.findLast(k=>!isSt(k)),q=l.findLast(isSt),rec=(a,o)=>[...new Set([...a.map(k=>k.t.trim()).filter(Boolean),...(o||[])])].slice(0,4);
-      if(z){S.stSize=z.s;S.stFont=z.f;S.stTilt=z.r;S.stColor=z.c;S.stTexts=rec(l.filter(k=>!isSt(k)),S.stTexts)}
+      const z=l.findLast(k=>!k.kk),q=l.findLast(isSt),rec=(a,o)=>[...new Set([...a.map(k=>k.t.trim()).filter(Boolean),...(o||[])])].slice(0,4);
+      if(z){S.stSize=z.s;S.stFont=z.f;S.stTilt=z.r;S.stColor=z.c;S.stTexts=rec(l.filter(k=>!k.kk),S.stTexts)}
       if(q){S.sp={t:q.t,sh:q.sh,c:q.c,s:q.s,f:q.f,r:q.r};S.spTexts=rec(l.filter(isSt),S.spTexts)}saveS();dirty()}
     setMode('edit')}
   catch(e){console.error(e);toast('ההדבקה לא הצליחה. נסה שוב',true)}finally{$('kOk').disabled=false}};
 addEventListener('resize',()=>drawStick());
+
+/* ===== קריאה מהמסמך: ברקוד ואז טקסט. הכל על המכשיר, שום דבר לא נשלח ===== */
+const here=n=>new URL(n,location.href).href;
+async function readBars(c){
+  await lib('zxing.min.js');if(!readBars.ok){ZXingWASM.prepareZXingModule({overrides:{locateFile:()=>here('zxing.wasm')}});readBars.ok=1}
+  const k=Math.min(1,2600/Math.max(c.width,c.height)),t=mkCanvas(c.width*k,c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  const r=await ZXingWASM.readBarcodes(t.getContext('2d').getImageData(0,0,t.width,t.height),{tryHarder:true,maxNumberOfSymbols:8});
+  return r.filter(x=>x.isValid!==false&&x.text).map(x=>({t:x.text.trim(),f:String(x.format),q:['topLeft','topRight','bottomRight','bottomLeft'].map(n=>[x.position[n].x/k,x.position[n].y/k])}))}
+/* ברקוד של מוצר (EAN) הוא לא מספר תעודה */
+const barNum=b=>!/EAN|UPC|DataBar/i.test(b.f)&&/^[A-Za-z0-9][A-Za-z0-9\-\/]{2,19}$/.test(b.t)&&/\d{3}/.test(b.t);
+let ocrW=null,ocrT=0,ocrQ=Promise.resolve();
+async function ocr(c){
+  await lib('tess.min.js');clearTimeout(ocrT);
+  ocrW=ocrW||Tesseract.createWorker('heb',1,{workerPath:here('tess-worker.min.js'),corePath:here('tess-core.js'),langPath:here('.').replace(/\/$/,''),workerBlobURL:false});
+  try{const w=await ocrW,b=await toBlob(c,'image/png');return(await w.recognize(b)).data.text}
+  catch(e){ocrW=null;throw e}
+  finally{clearTimeout(ocrT);ocrT=setTimeout(()=>{ocrW?.then(w=>w.terminate()).catch(()=>{});ocrW=null},90000)}}
+const KEYN={'משלוח':/משלוח|תעוד/,'חשבונית':/חשבונית|חשבון/,'קבלה':/תעוד|קבלה|משלוח/,'הזמנה':/הזמנ/};
+function numIn(text,cat){ // המספר שליד המילים "תעודת משלוח", "חשבונית", "מספר" וכדומה
+  const L=text.split('\n').map(l=>l.replace(/[\u200e\u200f\u202a-\u202e]/g,'').trim()).filter(Boolean),own=KEYN[cat]||/תעוד|חשבונית|הזמנ/,any=/משלוח|תעוד|חשבונית|הזמנ|קבלה|מספר|מס['׳`.]|אסמכתא/;let best=null;
+  L.forEach((l,i)=>{let sc=own.test(l)?6:any.test(l)?3:0;if(!sc)return;if(/טל|פקס|נייד|ח\.?\s?פ|ע\.?\s?מ\b|עוסק|לקוח|ת\.?ד/.test(l))sc-=3;
+    for(const[s,ln]of[[0,l],[-2,L[i+1]||'']])for(const m of ln.replace(/\d{1,2}[.\/\-]\d{1,2}[.\/\-]\d{2,4}|\d{1,2}:\d{2}/g,' ').matchAll(/(?<![\d.,])[A-Z]{0,4}\d{4,12}(?![\d]|[.,]\d)/g)){
+      const v=m[0];let q=sc+s-i*.05;if(/^0\d{8,9}$/.test(v)||/^(19|20)\d\d$/.test(v))q-=4;if(ln.length<45)q+=1;if(q>0&&(!best||q>best.q))best={v,q}}});
+  return best?best.v:''}
+const plain=s=>String(s||'').toLowerCase().replace(/["'״׳`.,\-_()]/g,'').replace(/\s+/g,' ').trim();
+function lev(a,b){const p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=p[0];p[0]=i;for(let j=1;j<=b.length;j++){const t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,d+(a[i-1]!==b[j-1]));d=t}}return p[b.length]}
+const supKnown=()=>[...new Set(docs.map(d=>(d.sup||'').trim()).filter(Boolean))];
+function nearSup(s){const q=plain(s);if(q.length<2)return'';let b='',m=1;for(const k of supKnown()){const p=plain(k),r=lev(q,p)/Math.max(q.length,p.length);if(r<m){m=r;b=k}}return m<=.25?b:''}
+function supIn(text){
+  const T=plain(text.replace(/\n/g,' ')),k=supKnown().filter(s=>plain(s).length>2&&(' '+T+' ').includes(' '+plain(s)+' ')).sort((a,b)=>b.length-a.length)[0];if(k)return k;
+  const L=text.split('\n');for(let i=0;i<L.length;i++){if(/לכבוד|לקוח|עבור/.test(L[i]+(L[i-1]||'')))continue;
+    const m=L[i].match(/((?:[א-ת][א-ת"'״׳\-]*\s+){1,5})(בע["״'׳`]{1,2}מ|בעמ)/);if(m){const v=(m[1].trim()+' בע"מ').replace(/\s+/g,' '),f=(S.supFix||{})[v];return f!==undefined?f:nearSup(v)||v}}
+  return''}
+const rdSay=(t,busy)=>{const e=$('rd');e.hidden=!t;e.className='rd'+(busy?' on':'');e.innerHTML=t||''};
+function setAuto(d,k,v){if(d!==doc||!v||(doc[k]||'').trim())return false;keepAuto(()=>doc[k]=v);d.auto={...(d.auto||{}),[k]:v};drawFields();const i=Object.keys(FL).find(x=>FL[x]===k);$(i).classList.add('auto');dirty();return true}
+async function readDoc(d,p,manual){
+  if(!p)return;const live=()=>d===doc&&d.pages.includes(p);let got=[],bars=[];rdSay('קורא מהמסמך…',true);
+  try{
+    const c=await blobCanvas(p.clean||p.out);
+    try{let l=await readBars(c);l.forEach(b=>{const x=c.getContext('2d'),X=b.q.map(v=>v[0]),Y=b.q.map(v=>v[1]),m=c.width*.012;x.fillStyle='#fff';x.fillRect(Math.min(...X)-m,Math.min(...Y)-m*2,Math.max(...X)-Math.min(...X)+2*m,Math.max(...Y)-Math.min(...Y)+4*m)});if(!l.length&&p.orig)l=await readBars(await blobCanvas(p.orig));bars=[...new Map(l.map(b=>[b.t,b])).values()]}catch(e){console.warn(e)}
+    if(!live())return;const nb=bars.filter(barNum);
+    if(!(d.num||'').trim()||!(d.sup||'').trim()){
+      const h=Math.round(c.height*.45),part=(y,H)=>{const k=Math.min(1.6,Math.max(.6,2000/c.width)),t=mkCanvas(c.width*k,H*k),x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,y,c.width,H,0,0,t.width,t.height);return t};
+      const run=ocrQ.catch(()=>{}).then(()=>ocr(part(0,h)));ocrQ=run;let t=await run;if(!live())return;let n=numIn(t,d.cat);const s=supIn(t);
+      if(!n&&!nb.length&&!(d.num||'').trim()){t=await ocr(part(h,c.height-h));if(!live())return;n=numIn(t,d.cat)}
+      /* ברקוד שמכיל את המספר המודפס מאשר אותו. בלי התאמה, הברקוד קובע */
+      const ok=n&&nb.find(b=>b.t.includes(n));if(setAuto(d,'num',ok?n:nb.length===1?nb[0].t:nb.length?'':n))got.push('num');if(setAuto(d,'sup',s))got.push('sup')}
+    const more=bars.filter(b=>!((d.num||'').trim()&&b.t.includes((d.num||'').trim()))&&/^[\x20-\x7e]{3,24}$/.test(b.t)).slice(0,5);
+    const say=got.length?'מולא מהצילום. בדוק שזה נכון.':manual||more.length?((d.num||'').trim()?'לא נמצאו פרטים נוספים.':'לא נמצא מספר ברור. הקלד או הקלט אותו.'):'';
+    rdSay(say+(more.length?` <span>ברקודים: ${more.map(b=>`<button data-b="${esc(b.t)}">${esc(b.t)}</button>`).join('')}</span>`:''))}
+  catch(e){console.warn(e);if(live())rdSay(manual?'הקריאה לא הצליחה. בדוק חיבור לאינטרנט ונסה שוב.':'')}}
+const autoRead=(d,p)=>{if(S.autoRead&&!p.photo&&d===doc&&d.pages.filter(x=>!x.photo).length===1&&!((d.num||'').trim()&&(d.sup||'').trim()))readDoc(d,p)};
+$('rd').onclick=e=>{const b=e.target.closest('[data-b]');if(b){keepAuto(()=>doc.num=b.dataset.b);drawFields();dirty();rdSay('')}};
+$('bRead').onclick=()=>{const p=doc.pages[cur]||doc.pages.find(x=>!x.photo);if(!p)return toast('צלם או סרוק מסמך, ואז לחץ "קרא"',true);readDoc(doc,p,true)};
+/* לומד מתיקונים: אם ספק שנקרא תוקן ביד, בפעם הבאה ייכנס התיקון */
+function learnFix(d){const a=d.auto?.sup;if(a&&(d.sup||'').trim()!==a){S.supFix={...(S.supFix||{}),[a]:(d.sup||'').trim()};saveS()}delete d.auto}
+
+/* ===== הקלטה קולית ===== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const DIG={'אפס':0,'אחת':1,'אחד':1,'שתיים':2,'שניים':2,'שתים':2,'שנים':2,'שלוש':3,'שלושה':3,'ארבע':4,'ארבעה':4,'חמש':5,'חמישה':5,'שש':6,'שישה':6,'שבע':7,'שבעה':7,'שמונה':8,'תשע':9,'תשעה':9};
+const wre=h=>new RegExp('(^|[\\s,.])'+h.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+')+'(?=$|[\\s,.])','gi');
+const myWords=t=>[...(S.words||[])].sort((a,b)=>b.h.length-a.h.length).reduce((s,w)=>s.replace(wre(w.h),(m,p)=>p+w.w),t);
+function parseVoice(t){
+  t=myWords(' '+t.replace(/\s+/g,' ')+' ');const o={sup:'',num:'',note:'',cat:''};
+  const K=/(?:^|\s)(?:ו)?(?:(שם\s+ה?ספק|ה?ספק)|((?:ה?מספר|מס['׳]?)(?:\s+(?:ה?תעודה|ה?תעודת\s+משלוח|תעודת\s+ה?משלוח|ה?חשבונית|ה?הזמנה|ה?משלוח))?|תעודה\s+מספר)|(הערות|ה?הערה)|(סוג(?:\s+ה?מסמך)?|תיקייה))(?=\s|$)[\s:,]*/g;
+  const c=[];let m;while(m=K.exec(t)){c.push({k:m[1]?'sup':m[2]?'num':m[3]?'note':'cat',s:m.index,e:K.lastIndex});if(!m[0])K.lastIndex++}
+  const head=t.slice(0,c[0]?c[0].s:t.length).trim(),cat=s=>/תעודת\s+משלוח/.test(s)?'משלוח':/חשבונית/.test(s)?'חשבונית':/קבלת\s+סחורה/.test(s)?'קבלה':/הזמנ/.test(s)?'הזמנה':/אישי/.test(s)?'אישי':/אחר/.test(s)?'אחר':'';
+  const num=s=>{let r='';for(const w of s.split(/[\s,]+/)){if(!w)continue;const v=w.replace(/^ו(?=[א-ת]{3})/,'');if(w in DIG)r+=DIG[w];else if(v in DIG)r+=DIG[v];else if(/^[A-Za-z0-9\-\/.]+$/.test(w))r+=w;else if(r)break}return r.replace(/\.$/,'').toUpperCase()};
+  c.forEach((x,i)=>{const v=t.slice(x.e,c[i+1]?c[i+1].s:t.length).replace(/^[\s,.:]+|[\s,.]+$/g,'');if(!v)return;
+    if(x.k==='num'){const n=num(v);if(n)o.num=n}else if(x.k==='cat')o.cat=cat(v);else if(x.k==='sup'){const k=v.match(/^(.*?)\s+(\d{3,12})$/);o.sup=(k?k[1]:v);if(k&&!o.num)o.num=k[2];o.sup=nearSup(o.sup)||o.sup}else o.note=(o.note?o.note+' ':'')+v});
+  if(!c.length&&head)o.note=head;if(!o.cat)o.cat=cat(c.length?head:'');return o}
+let rec=null;
+/* מאזין ומחזיר טקסט. בטלפון המנוע עוצר אחרי כל משפט, ולכן מפעילים אותו שוב עד שלוחצים עצור */
+function listen(on,done){
+  const r=new SR();let base='',curT='',stop=false,errs=0;r.lang='he-IL';r.interimResults=true;r.continuous=!isTouch;r.maxAlternatives=4;
+  const known=()=>[...supKnown(),...(S.words||[]).map(w=>w.h)].map(plain).filter(Boolean),score=t=>{const p=plain(t);return known().filter(k=>p.includes(k)).length};
+  r.onresult=e=>{curT='';for(let i=0;i<e.results.length;i++){const R=e.results[i];let b=R[0].transcript;if(R.isFinal)for(let j=1;j<R.length;j++)if(R[j]&&score(R[j].transcript)>score(b))b=R[j].transcript;curT+=(curT&&!/\s$/.test(curT)?' ':'')+b.trim()}on((base+' '+curT).trim())};
+  r.onerror=e=>{if(e.error==='no-speech'&&errs++<3)return;if(e.error==='aborted'&&stop)return;stop=true;done(e.error)};
+  r.onend=()=>{base=(base+' '+curT).trim();curT='';if(stop){rec=null;done('');return}try{r.start()}catch(x){rec=null;done('')}};
+  rec={stop(){stop=true;try{r.stop()}catch(e){}}};r.start()}
+const recStop=()=>{rec?.stop();rec=null};
+const srErr=e=>e==='not-allowed'||e==='service-not-allowed'?(isTouch?'ההקלטה חסומה כאן. לחץ בתוך התיבה, ואז על המיקרופון שבמקלדת, ודבר.':'צריך לאשר את המיקרופון. לחץ על הסמל ליד שורת הכתובת ובחר "אפשר".'):e==='network'?'ההקלטה צריכה אינטרנט. בדוק את החיבור ונסה שוב.':e==='audio-capture'?'לא נמצא מיקרופון. חבר מיקרופון ונסה שוב.':'';
+function voiceDlg(txt=''){
+  const D=openDlg('הקלטה קולית',`<button class="micb" id="vB">${ic('mic')}<span>לחץ ודבר</span></button>
+   <p class="vh">אמור למשל: <b>"ספק אלקטרה, מספר 48213, הערה חסר ארגז"</b></p>
+   <div><div class="lrow"><label class="lbl" for="vX">מה שנשמע</label><button class="link" id="vCl">נקה</button></div><textarea class="inp" id="vX" rows="2" placeholder="הטקסט יופיע כאן. אפשר גם להקליד">${esc(txt)}</textarea></div>
+   <div class="flds"><input class="inp" id="v1" placeholder="ספק" aria-label="ספק"><input class="inp" id="v2" placeholder="מספר תעודה" aria-label="מספר תעודה"><input class="inp" id="v3" placeholder="הערה" aria-label="הערה" style="grid-column:1/-1"></div>
+   <p class="err" id="vEr" hidden></p><div class="df"><button class="btn wa" id="vF">מלא במסמך</button><button class="btn alt" id="vW">המילים שלי</button></div>`,'var(--coral)');
+  let o=parseVoice(txt),heard=o.sup;const show=()=>{o=parseVoice($('vX').value);heard=o.sup;$('v1').value=o.sup;$('v2').value=o.num;$('v3').value=o.note};if(txt)show();$('vX').oninput=show;$('vCl').onclick=()=>{recStop();$('vX').value='';show()};
+  const err=t=>{const e=$('vEr');if(e){e.textContent=t;e.hidden=!t}},st=on=>{const b=$('vB');if(!b)return;b.classList.toggle('on',on);b.querySelector('span').textContent=on?'מקשיב. לחץ לסיום':'לחץ ודבר'};
+  dlgDone=recStop;
+  $('vB').onclick=()=>{if(rec){recStop();st(false);return}err('');if(!SR){err(isTouch?srErr('not-allowed'):'הדפדפן הזה לא תומך בהקלטה. פתח את סורקון ב־Chrome או ב־Edge.');$('vX').focus();return}
+    const old=$('vX').value.trim();st(true);try{listen(t=>{if($('vX')){$('vX').value=(old+' '+t).trim();show()}},e=>{st(false);const m=srErr(e);if(m){err(m);if(isTouch)$('vX')?.focus()}})}catch(e){console.warn(e);st(false);recStop();err('ההקלטה לא נפתחה. נסה שוב.')}};
+  $('vW').onclick=()=>{const t=$('vX').value;recStop();wordsDlg(()=>voiceDlg(t))};
+  $('vF').onclick=()=>{const v={sup:$('v1').value.trim(),num:$('v2').value.trim(),note:$('v3').value.trim()};if(!v.sup&&!v.num&&!v.note&&!o.cat)return err('אין עדיין מה למלא.');recStop();
+    if(heard&&v.sup&&plain(heard)!==plain(v.sup)&&heard.length<40&&!supKnown().includes(heard)){S.words=[{h:heard,w:v.sup},...(S.words||[]).filter(w=>w.h!==heard)].slice(0,300);saveS()}
+    keepAuto(()=>{for(const k in v)if(v[k])doc[k]=v[k];if(o.cat)doc.cat=S.cat=o.cat});saveS();drawCats();for(const i in FL)$(i).classList.remove('auto');drawFields();rdSay('');doc.pages.length?dirty():drawSave();D.close();toast('הפרטים מולאו')}}
+$('bVoice').onclick=()=>voiceDlg();
+/* חלון לימוד: מה סורקון שומע, ומה לכתוב במקום */
+function wordsDlg(back){
+  const D=openDlg('המילים שלי',`<p>שם או מילה שסורקון שומע לא נכון? למד אותו פעם אחת.</p>
+   <form class="cform" id="wF1"><div class="lrow"><label class="lbl" for="wH">מה שסורקון שומע</label><button type="button" class="link" id="wM">${ic('mic')}אמור את המילה</button></div><input class="inp" id="wH" autocomplete="off"><label class="lbl" for="wW">מה לכתוב</label><input class="inp" id="wW" autocomplete="off" placeholder="למשל: אפקון"><button class="btn">${ic('plus')}שמור מילה</button></form>
+   <div class="clist" id="wL"></div>${back?'<button class="btn alt" id="wB">חזור להקלטה</button>':''}`,'var(--coral)');
+  const list=()=>$('wL').innerHTML=(S.words||[]).map((w,i)=>`<div><p><b>${esc(w.w)}</b><small style="text-align:start">נשמע: ${esc(w.h)}</small></p><button class="link" data-e="${i}">ערוך</button><button class="link red" data-d="${i}">מחק</button></div>`).join('')||'<p><small>עוד לא נשמרו מילים.</small></p>';list();
+  if(!SR)$('wM').hidden=true;dlgDone=recStop;$('wM').onclick=()=>{if(rec)return recStop();$('wM').lastChild.textContent='מקשיב…';listen(t=>{if($('wH'))$('wH').value=t},e=>{if($('wM'))$('wM').lastChild.textContent='אמור את המילה';const m=srErr(e);if(m)toast(m,true)});setTimeout(recStop,5000)};
+  $('wF1').onsubmit=e=>{e.preventDefault();const h=$('wH').value.trim(),w=$('wW').value.trim();if(!h||!w)return toast('מלא את שתי התיבות',true);S.words=[{h,w},...(S.words||[]).filter(x=>x.h!==h)].slice(0,300);saveS();$('wH').value=$('wW').value='';list();toast('נשמר. מעכשיו ייכתב "'+w+'"')};
+  $('wL').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){const w=S.words[b.dataset.e];$('wH').value=w.h;$('wW').value=w.w;$('wW').focus()}else{S.words.splice(+b.dataset.d,1);saveS();list()}};
+  if(back)$('wB').onclick=()=>{recStop();back()}}
+
+/* ===== הוספה למסמך: פתקית, חותמת, חתימה, חץ, עיגול ===== */
+function addMenu(title){
+  const D=openDlg(title||'מה להוסיף למסמך?',`<div class="menu">${[['note','sticker','פתקית'],['stamp','stamp','חותמת'],['sign','pen','חתימה'],['arrow','arrow-i','חץ'],['circle','circle-i','עיגול']].map(m=>`<button data-k="${m[0]}">${ic(m[1])}${m[2]}</button>`).join('')}</div>${title?'<button class="btn alt" id="aN">בלי סימון</button>':''}`);
+  if($('aN'))$('aN').onclick=()=>D.close();
+  D.querySelector('.menu').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;if(k==='sign')return signDlg();D.close();openStick(k)}}
+$('bAdd').onclick=()=>{if(doc.pages[cur]&&$('busy').hidden)addMenu()};
+function signDlg(){
+  const D=openDlg('חתימה על המסך',`<div class="flds"><input class="inp" id="gN" placeholder="שם החותם" aria-label="שם החותם" maxlength="40" autocomplete="off"><select class="inp" id="gR" aria-label="תפקיד"><option>מקבל</option><option>נהג</option><option>מחסנאי</option><option>לקוח</option><option value="">ללא תפקיד</option></select></div>
+   <canvas class="sigc" id="gCv" aria-label="שטח לחתימה"></canvas><p class="vh">חתום באצבע או בעכבר, בתוך המסגרת.</p><div class="df"><button class="btn" id="gA">${ic('check')}הוסף למסמך</button><button class="btn alt" id="gX">נקה</button></div>`);
+  if(S.signRole!==undefined)$('gR').value=S.signRole;const c=$('gCv'),st=[];let on=false;
+  const fit=()=>{const b=c.getBoundingClientRect(),r=Math.min(3,devicePixelRatio||1);c.width=b.width*r;c.height=b.height*r;draw()};
+  const draw=()=>{const x=c.getContext('2d'),r=c.width/c.getBoundingClientRect().width;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.scale(r,r);const b=c.getBoundingClientRect();x.strokeStyle='#A9BEDC';x.lineWidth=2;x.setLineDash([6,6]);x.beginPath();x.moveTo(20,b.height*.78);x.lineTo(b.width-20,b.height*.78);x.stroke();x.setLineDash([]);strokes(x,st,'#14306E',3)};
+  const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  c.onpointerdown=e=>{e.preventDefault();on=true;c.setPointerCapture(e.pointerId);st.push([pt(e)]);draw()};
+  c.onpointermove=e=>{if(!on)return;for(const q of e.getCoalescedEvents?.()||[e])st.at(-1).push(pt(q));draw()};c.onpointerup=c.onpointercancel=()=>on=false;
+  fit();setTimeout(fit,60);$('gX').onclick=()=>{st.length=0;draw()};
+  $('gA').onclick=()=>{const P=st.flat();if(P.length<8)return toast('חתום בתוך המסגרת',true);
+    const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(Math.max(...X)-x0,30),h=Math.max(Math.max(...Y)-y0,14),asp=Math.min(.9,Math.max(.22,h/w));S.signRole=$('gR').value;saveS();
+    const sg=st.map(l=>l.map(p=>[(p[0]-x0)/w,(p[1]-y0)/h])),k={kk:'sign',sg,asp,t:$('gN').value.trim(),u:[S.signRole,dstr(Date.now(),true)].filter(Boolean).join(', '),c:'#14306E',x:.27,y:.87,s:.4,f:1,r:0};D.close();openStick('sign',k)}}
+function strokes(x,st,col,lw){x.strokeStyle=x.fillStyle=col;x.lineWidth=lw;x.lineCap=x.lineJoin='round';for(const l of st){x.beginPath();if(l.length<3){x.arc(l[0][0],l[0][1],lw*.7,0,7);x.fill();continue}x.moveTo(...l[0]);for(let i=1;i<l.length-1;i++)x.quadraticCurveTo(...l[i],(l[i][0]+l[i+1][0])/2,(l[i][1]+l[i+1][1])/2);x.lineTo(...l.at(-1));x.stroke()}}
+/* גובה החתימה כולל שורת שם ותאריך */
+const signAsp=k=>k.asp+.2;
+function drawMark(x,k,W,H){
+  const w=k.s*Math.min(W,H),h=w*aspOf(k);x.save();x.translate(k.x*W,k.y*H);x.rotate((k.r||0)*Math.PI/180);x.lineJoin=x.lineCap='round';
+  if(k.kk==='sign'){const sh=w*k.asp;strokes(x,k.sg.map(l=>l.map(p=>[(p[0]-.5)*w*.94,-h/2+p[1]*sh])),k.c,Math.max(1.2,w*.011*(k.f||1)));
+    x.strokeStyle=k.c;x.lineWidth=Math.max(.8,w*.004);x.beginPath();x.moveTo(-w/2,-h/2+sh+w*.03);x.lineTo(w/2,-h/2+sh+w*.03);x.stroke();
+    const put=(t,y,z)=>{if(!t)return;x.font=`700 ${z}px "Assistant Variable",Arial,sans-serif`;const m=x.measureText(t).width;if(m>w)x.font=`700 ${z*w/m}px "Assistant Variable",Arial,sans-serif`;x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.fillStyle=INK;x.fillText(t,0,y)};
+    if(k.t){put(k.t,-h/2+sh+w*.08,w*.075);put(k.u,-h/2+sh+w*.155,w*.058)}else put(k.u,-h/2+sh+w*.1,w*.065)}
+  else{const lw=w*.05*(k.f||1)*(k.kk==='circle'?.6:1.5);const path=()=>{x.beginPath();if(k.kk==='circle')x.ellipse(0,0,Math.max(1,w/2-lw),Math.max(1,h/2-lw),0,0,7);else{const a=w/2-lw,b=h*.42;x.moveTo(-a,0);x.lineTo(a-lw*.6,0);x.moveTo(a-b,-b);x.lineTo(a,0);x.lineTo(a-b,b)}x.stroke()};
+    x.strokeStyle='#ffffffd9';x.lineWidth=lw*1.7;path();x.strokeStyle=k.c;x.lineWidth=lw;path()}
+  x.restore();return[w,h]}
+
+/* ===== צילום נזק ===== */
+let photoNext=false;const drawPhoto=()=>$('bPhoto').setAttribute('aria-pressed',photoNext);
+$('bPhoto').onclick=()=>{photoNext=!photoNext;drawPhoto();if(!photoNext)return;if(isTouch){const f=$('fPhone');f.setAttribute('capture','environment');f.click()}else toast('צלם את הסחורה. התמונה תישמר בצבעים המקוריים, בלי חיתוך')};
+$('fPhone').addEventListener('cancel',()=>{photoNext=false;drawPhoto()});
+const takePhoto=()=>{const p=photoNext;photoNext=false;drawPhoto();return p};
+
+/* ===== סטטוס טיפול ===== */
+const STS=[['wait','ממתין','#C77700'],['typed','הוקלד בפריוריטי','#1766D1'],['done','טופל','#12793B']],stOf=s=>STS.find(x=>x[0]===s);let stF='';
+const stPill=d=>{const s=stOf(d.status);return`<button class="stp${s?'':' no'}" data-a="st" style="--c:${s?s[2]:'#54598A'}" title="לחץ לשינוי הסטטוס">${s?s[1]:'קבע סטטוס'}</button>`};
+async function nextSt(d){const i=STS.findIndex(s=>s[0]===d.status);d.status=STS[(i+1)%3][0];if(doc.id===d.id)doc.status=d.status;await dbPut(d);await refresh();toast(`${d.num?'תעודה '+d.num:d.name}: ${stOf(d.status)[1]}`)}
+function drawSt(l){const n=k=>l.filter(d=>d.status===k).length;$('stbar').hidden=!l.length;$('stbar').innerHTML=[['','הכל','#2F2B8F',l.length],...STS.map(s=>[...s,n(s[0])])].map(s=>`<button data-s="${s[0]}" style="--c:${s[2]}" aria-pressed="${stF===s[0]}">${s[1]}<b>${s[3]}</b></button>`).join('')}
+$('stbar').onclick=e=>{const b=e.target.closest('[data-s]');if(b){stF=b.dataset.s;drawArch()}};
+
+/* ===== סיכום יומי ===== */
+$('bSum').onclick=()=>sumDlg(Date.now());
+function sumDlg(t){
+  const day=ymd(t),l=docs.filter(d=>ymd(d.created)===day),today=day===ymd(Date.now()),W=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'][new Date(t).getDay()],cnt=f=>l.filter(f).length;
+  const wait=l.filter(d=>d.status==='wait'),uns=cnt(d=>!d.sent),sup=new Map();l.forEach(d=>{const s=(d.sup||'').trim()||'ללא ספק';sup.set(s,(sup.get(s)||0)+1)});const cats=CATS.map(c=>[c,cnt(d=>d.cat===c[0])]).filter(x=>x[1]),S2=[...sup].sort((a,b)=>b[1]-a[1]);
+  const D=openDlg('סיכום יומי',`<div class="dayn"><button class="btn alt" id="dP" aria-label="יום קודם">הקודם</button><b>${today?'היום, ':''}יום ${W} ${dstr(t)}</b><button class="btn alt" id="dX" ${today?'disabled':''} aria-label="יום הבא">הבא</button></div>
+   ${l.length?`<div class="tiles"><div style="--c:#2F2B8F"><b>${l.length}</b>מסמכים</div><div style="--c:#0E6E66"><b>${l.reduce((s,d)=>s+d.pages.length,0)}</b>דפים</div><div style="--c:#C77700"><b>${wait.length}</b>ממתינים</div><div style="--c:#1766D1"><b>${uns}</b>לא נשלחו במייל</div></div>
+   <div class="srow">${cats.map(([c,n])=>`<span>${catIc(c[0])}${c[1]} <b>${n}</b></span>`).join('')}</div>
+   <div><span class="lbl">ספקים</span><div class="srow">${S2.slice(0,12).map(s=>`<span>${esc(s[0])} <b>${s[1]}</b></span>`).join('')}</div></div>
+   ${wait.length?`<div><span class="lbl">עוד ממתינים לטיפול</span><div class="wl">${wait.slice(0,8).map(d=>`<button data-o="${d.id}">${catIc(d.cat)}${esc(d.name)}</button>`).join('')}${wait.length>8?`<small>ועוד ${wait.length-8}</small>`:''}</div></div>`:''}
+   <div class="df"><button class="btn wa" id="dW">${ic('chat')}שלח בוואטסאפ</button><button class="btn alt" id="dC">העתק</button></div>`:`<div class="none" style="padding:18px 0">${ic('sum')}<h2>לא נשמרו מסמכים ביום הזה</h2></div>`}`,'var(--mat)');
+  const mv=n=>{const d=new Date(t);d.setDate(d.getDate()+n);sumDlg(d.getTime())};$('dP').onclick=()=>mv(-1);$('dX').onclick=()=>mv(1);if(!l.length)return;
+  const txt=`סיכום יומי, יום ${W} ${dstr(t)}\n\nמסמכים: ${l.length}\n${cats.map(([c,n])=>`${c[1]}: ${n}`).join('\n')}\n\nספקים: ${S2.map(s=>`${s[0]} (${s[1]})`).join(', ')}\nממתינים לטיפול: ${wait.length}${wait.length?'\n'+wait.map(d=>'- '+d.name).join('\n'):''}`;
+  $('dW').onclick=()=>window.open((isTouch?'https://wa.me/?text=':'https://web.whatsapp.com/send?text=')+encodeURIComponent(txt),'_blank');
+  $('dC').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('הסיכום הועתק')}catch(e){toast('ההעתקה לא הצליחה',true)}};
+  D.querySelector('.wl')?.addEventListener('click',async e=>{const id=e.target.closest('[data-o]')?.dataset.o,d=docs.find(x=>x.id===id);if(!d)return;D.close();if(!await okToLeave())return;load(structuredClone(d),true);go('scan')})}
+
+/* ===== תזכורת גיבוי שבועית ===== */
+function backupNudge(){
+  if(!S.bkRemind||!docs.length||$('dlg').open||$('hello')||(doc.pages.length&&!saved))return;const W=7*864e5,first=Math.min(...docs.map(d=>d.created)),from=S.lastBk||first;
+  if(Date.now()-from<W||Date.now()-(S.bkAsk||0)<20*36e5)return;const days=Math.floor((Date.now()-from)/864e5);S.bkAsk=Date.now();saveS();
+  const D=openDlg('תזכורת גיבוי',`<div class="none" style="padding:6px 0">${ic('save')}<h2>כדאי לגבות את המסמכים</h2><p>${S.lastBk?`עברו ${days} ימים מהגיבוי האחרון`:'עוד לא עשית גיבוי'}. יש כאן ${docs.length===1?'מסמך אחד':docs.length+' מסמכים'}, והם שמורים רק במכשיר הזה.</p></div><div class="df"><button class="btn" id="nB">גבה עכשיו</button><button class="btn alt" id="nL">הזכר לי מחר</button></div>`);
+  $('nB').onclick=async()=>{D.close();await backup()};$('nL').onclick=()=>D.close()}
+
+/* ===== קבוצות שליחה ===== */
+const groups=()=>S.groups||[];
+function groupsDlg(back,edit){
+  const D=openDlg('קבוצות שליחה',`<p>שולחים לכמה אנשים בלחיצה אחת.</p><form class="cform" id="gF"><label class="lbl" for="gNm">שם הקבוצה</label><input class="inp" id="gNm" maxlength="30" autocomplete="off" placeholder="למשל: צוות מחסן"><label class="lbl" for="gMm">מי בקבוצה</label><input class="inp" id="gMm" dir="auto" autocomplete="off" placeholder="הקלד שם או מייל"><div class="sug" id="gSg" hidden></div><button class="btn">שמור קבוצה</button></form><div class="clist" id="gLs"></div>${back?'<button class="btn alt" id="gBk">חזור</button>':''}`,'var(--mail)');
+  let ed=null;const fill=g=>{ed=g.id||null;$('gNm').value=g.n||'';$('gMm').value=g.m?.length?g.m.join(', ')+', ':''};
+  const list=()=>$('gLs').innerHTML=groups().map(g=>`<div><p><b>${esc(g.n)}</b><small dir="ltr">${esc(g.m.join('  '))}</small></p><button class="link" data-e="${g.id}">ערוך</button><button class="link red" data-d="${g.id}">מחק</button></div>`).join('');list();suggest($('gMm'),$('gSg'),'e');if(edit)fill(edit);
+  $('gF').onsubmit=e=>{e.preventDefault();const n=$('gNm').value.trim(),m=[...new Set($('gMm').value.split(/[,;\s]+/).filter(Boolean))],bad=m.find(x=>!mailRe.test(x));if(!n)return toast('רשום שם לקבוצה',true);if(bad)return toast(`בחר את "${bad}" מהרשימה, או רשום כתובת מייל`,true);if(m.length<2)return toast('בקבוצה צריכים להיות לפחות שניים',true);
+    const g={id:ed||uid(),n,m};S.groups=ed?groups().map(x=>x.id===ed?g:x):[...groups(),g];saveS();fill({});list();toast('הקבוצה נשמרה')};
+  let arm='';$('gLs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)return fill(groups().find(g=>g.id===b.dataset.e));if(arm!==b.dataset.d){arm=b.dataset.d;b.textContent='בטוח? מחק';return}S.groups=groups().filter(g=>g.id!==arm);saveS();arm='';list()};
+  if(back)$('gBk').onclick=back}
 
 /* --- מסמך: חדש / שמירה --- */
 async function okToLeave(){
   if(saved||!doc.pages.length)return true;
   const a=await ask('המסמך לא נשמר','לשמור אותו לפני שממשיכים?',[['s','שמור'],['d','אל תשמור','red'],['c','ביטול','alt']]);
   if(a==='s')return await saveDoc();return a==='d'}
-function load(d,s){doc=d;saved=s;$('name').value=d.name;drawCats();drawFields();cur=d.pages.length?0:-1;setMode(d.pages.length?'edit':'live');putDraft()}
+function load(d,s){doc=d;saved=s;rdSay('');for(const i in FL)$(i).classList.remove('auto');$('name').value=d.name;drawCats();drawFields();cur=d.pages.length?0:-1;setMode(d.pages.length?'edit':'live');putDraft()}
 $('bNew').onclick=async()=>{if(await okToLeave())load(blank(),true)};
 function thumb(p){return blobCanvas(p.out).then(c=>{const k=320/Math.max(c.width,c.height),t=mkCanvas(c.width*k,c.height*k),x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,t.width,t.height);return toBlob(t,'image/jpeg',.85)})}
 async function saveDoc(){
   if(!doc.pages.length)return false;const d=doc;
-  try{d.name=nameOf(d);if(d===doc)$('name').value=d.name;d.updated=Date.now();d.thumb=await thumb(d.pages[0]);
+  try{d.name=nameOf(d);if(d===doc)$('name').value=d.name;d.updated=Date.now();learnFix(d);if(!d.status&&d.cat!=='אישי'&&!docs.some(x=>x.id===d.id))d.status='wait';d.thumb=await thumb(d.pages[0]);
     let dir=null;try{if(S.fileToo)dir=await folderReady()}catch(e){}
     await dbPut(d)}
   catch(e){console.error(e);toast(e?.name==='QuotaExceededError'?'אין מספיק מקום במחשב. מחק מסמכים ישנים ונסה שוב':'השמירה לא הצליחה. המסמך עדיין פתוח, נסה שוב',true);return false}
@@ -1221,7 +1433,7 @@ async function mailDlg(d,ini={}){
   const D=openDlg('שליחה במייל',`
    <div class="fileline">${ic('folder')}<span>${esc(f.name)}</span></div>
    ${isTouch?'':`<div class="seg" id="mW2" role="group" aria-label="מאיזה מייל לשלוח"><button data-w="1">מהמייל של העבודה</button><button data-w="">מהמייל הפרטי</button></div>`}
-   <div><div class="lrow"><label class="lbl" for="mT">אל</label><button class="link" id="mC">${ic('people')}אנשי קשר</button></div><input class="inp" id="mT" type="text" inputmode="email" dir="auto" autocomplete="off" placeholder="הקלד שם או כתובת מייל" value="${esc(ini.to||'')}"><div class="sug" id="mTs" hidden></div><small class="who" id="mW"></small><div class="cats quick" id="mQ" role="group" aria-label="נמענים אחרונים"></div></div>
+   <div><div class="lrow"><label class="lbl" for="mT">אל</label><button class="link" id="mC">${ic('people')}אנשי קשר</button></div><input class="inp" id="mT" type="text" inputmode="email" dir="auto" autocomplete="off" placeholder="הקלד שם או כתובת מייל" value="${esc(ini.to||'')}"><div class="sug" id="mTs" hidden></div><small class="who" id="mW"></small><div class="cats quick" id="mQ" role="group" aria-label="קבוצות ונמענים אחרונים"></div><button class="link" id="mGs" hidden>${ic('plus')}שמור את כולם כקבוצה</button></div>
    <div><label class="lbl" for="mS">נושא</label><input class="inp" id="mS" value="${esc(ini.su??nameOf(d))}"></div>
    <div><label class="lbl" for="mB">הודעה</label><textarea class="inp" id="mB" rows="${S.url?4:5}">${esc(ini.bo??body)}</textarea></div>
    ${isTouch?'':`<div id="wk" hidden><div class="seg" id="mX" role="group" aria-label="איך לפתוח את Outlook"><button data-v="app">Outlook במחשב</button><button data-v="web">Outlook באתר</button></div><ol class="how" id="wkH"></ol></div>`}
@@ -1239,8 +1451,9 @@ async function mailDlg(d,ini={}){
   const toks=()=>$('mT').value.split(/[,;]+/).map(t=>t.trim()).filter(Boolean);
   const who=()=>{$('mW').textContent=toks().map(t=>contacts.find(c=>c.e.some(m=>m.toLowerCase()===t.toLowerCase()))?.n).filter(Boolean).join(', ')};who();
   suggest($('mT'),$('mTs'),'e',()=>{who();qk()});
-  const qk=()=>{const on=toks().map(t=>t.toLowerCase());$('mQ').innerHTML=S.mails.slice(0,6).map(m=>`<button data-m="${esc(m)}" title="${esc(m)}" aria-pressed="${on.includes(m.toLowerCase())}">${esc(contacts.find(c=>c.e.some(x=>x.toLowerCase()===m.toLowerCase()))?.n||m)}</button>`).join('')};qk();
-  $('mQ').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;const l=toks(),i=l.findIndex(t=>t.toLowerCase()===m.toLowerCase());i<0?l.push(m):l.splice(i,1);$('mT').value=l.length?l.join(', ')+', ':'';who();qk();err('')};
+  const qk=()=>{const on=toks().map(t=>t.toLowerCase());$('mGs').hidden=toks().filter(t=>mailRe.test(t)).length<2;$('mQ').innerHTML=groups().map(g=>`<button class="grp" data-g="${g.id}" title="${esc(g.m.join(', '))}" aria-pressed="${g.m.every(m=>on.includes(m.toLowerCase()))}">${ic('people')}${esc(g.n)}</button>`).join('')+S.mails.slice(0,6).map(m=>`<button data-m="${esc(m)}" title="${esc(m)}" aria-pressed="${on.includes(m.toLowerCase())}">${esc(contacts.find(c=>c.e.some(x=>x.toLowerCase()===m.toLowerCase()))?.n||m)}</button>`).join('')};qk();
+  $('mGs').onclick=()=>{const k={to:$('mT').value,su:$('mS').value,bo:$('mB').value,other:!direct&&!!S.url,work};groupsDlg(()=>mailDlg(d,k),{m:toks().filter(t=>mailRe.test(t))})};
+  $('mQ').onclick=e=>{const gi=e.target.closest('[data-g]')?.dataset.g;if(gi){const g=groups().find(x=>x.id===gi),lc=g.m.map(m=>m.toLowerCase()),l=toks(),all=lc.every(m=>l.some(t=>t.toLowerCase()===m)),n=all?l.filter(t=>!lc.includes(t.toLowerCase())):[...l,...g.m.filter(m=>!l.some(t=>t.toLowerCase()===m.toLowerCase()))];$('mT').value=n.length?n.join(', ')+', ':'';who();qk();return err('')}const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;const l=toks(),i=l.findIndex(t=>t.toLowerCase()===m.toLowerCase());i<0?l.push(m):l.splice(i,1);$('mT').value=l.length?l.join(', ')+', ':'';who();qk();err('')};
   if($('mOther'))$('mOther').onclick=()=>{direct=!direct;dv();err('')};
   $('mC').onclick=()=>{const k={to:$('mT').value,su:$('mS').value,bo:$('mB').value,other:!direct&&!!S.url,work};contactsDlg(()=>mailDlg(d,k))};
   if($('mV'))$('mV').onclick=e=>{const b=e.target.closest('button');if(b){S.mailVia=b.dataset.v;saveS();dv()}};
@@ -1390,7 +1603,9 @@ function contactsDlg(back){
 /* --- העברת הגדרות ואנשי קשר בין מכשירים --- */
 const b64u=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
 const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(T)).arrayBuffer());
-async function movePack(){const u=new TextEncoder().encode(JSON.stringify({u:S.url,k:S.url?S.key:'',s:S.sender,c:contacts.map(c=>[c.n,c.e,c.p])}));
+function mergeSet(g,w){if(Array.isArray(g)){const l=g.filter(x=>x&&x.n&&Array.isArray(x.m)).map(x=>({id:uid(),n:String(x.n).slice(0,30),m:x.m.map(String).filter(m=>mailRe.test(m))})).filter(x=>x.m.length);S.groups=[...groups(),...l.filter(x=>!groups().some(y=>y.n===x.n))]}
+  if(Array.isArray(w))S.words=[...(S.words||[]),...w.filter(x=>x&&x.h&&x.w&&!(S.words||[]).some(y=>y.h===x.h)).map(x=>({h:String(x.h).slice(0,60),w:String(x.w).slice(0,60)}))].slice(0,300);saveS()}
+async function movePack(){const u=new TextEncoder().encode(JSON.stringify({u:S.url,k:S.url?S.key:'',s:S.sender,g:groups().map(g=>({n:g.n,m:g.m})),w:S.words||[],c:contacts.map(c=>[c.n,c.e,c.p])}));
   return window.CompressionStream?'SRK2.'+b64u(await pipe(u,new CompressionStream('gzip')))+'.':'SRK3.'+b64u(u)+'.'}
 async function moveRead(t){t=t.replace(/[\s\u200b-\u200f\u202a-\u202e]/g,'');const o=t.match(/SRK1\.[A-Za-z0-9+/=]+/),m=t.match(/SRK([23])\.([A-Za-z0-9+/=]+)\./);
   if(m){let u=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));if(m[1]==='2')u=await pipe(u,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(u))}
@@ -1399,7 +1614,7 @@ async function moveRead(t){t=t.replace(/[\s\u200b-\u200f\u202a-\u202e]/g,'');con
 async function moveTake(text){
   let j;try{j=await moveRead(text)}catch(e){throw Error('הקוד לא שלם. העתק שוב את הכל מהמכשיר השני.')}
   let n=0,mail='';if(Array.isArray(j.c)&&j.c.length){n=mergeC(j.c.map(c=>({n:String(c[0]),e:(c[1]||[]).map(String).filter(m=>mailRe.test(m)),p:(c[2]||[]).map(String)})));await saveC()}
-  if(j.s&&!S.sender)S.sender=String(j.s).slice(0,80);
+  mergeSet(j.g,j.w);if(j.s&&!S.sender)S.sender=String(j.s).slice(0,80);
   if(gasRe.test(j.u||'')&&/^[0-9a-f]{20,}$/.test(j.k||'')){const old=[S.url,S.key];S.url=j.u;S.key=j.k;try{const r=await gas({ping:true});if(!r.ok)throw Error(r.error);mail='ok'}catch(e){console.warn(e);[S.url,S.key]=old;mail='bad'}}saveS();
   const c=j.c?.length?(n?`${n} אנשי קשר נוספו`:'אנשי הקשר כבר כאן'):'';
   if(mail==='bad')throw Error((c?c+'. ':'')+'המייל לא חובר. בדוק את האינטרנט ונסה שוב.');
@@ -1443,20 +1658,20 @@ function moveDlg(){
   $('vG').onclick=async()=>{err('');const b=$('vG');b.disabled=true;try{const t=await moveTake($('vT').value);D.close();toast(t)}catch(e){console.warn(e);if(b.isConnected){b.disabled=false;err(e.message)}}}}
 
 /* --- המסמכים שלי --- */
-async function refresh(){docs=(await dbAll()).sort((a,b)=>(b.updated||b.created)-(a.updated||a.created));$('cnt').textContent=docs.length;$('bXl').disabled=!docs.length;drawFields();if(!$('archive').hidden)drawArch()}
+async function refresh(){docs=(await dbAll()).sort((a,b)=>(b.updated||b.created)-(a.updated||a.created));$('cnt').textContent=docs.length;$('bXl').disabled=$('bSum').disabled=!docs.length;drawFields();if(!$('archive').hidden)drawArch()}
 let delList=[];
 const hay=d=>[d.name,d.sup,d.num,d.note,catOf(d.cat)[1],dstr(d.created)].join(' ').toLowerCase();
 function drawArch(){
   const F=[['all','הכל','#2F2B8F'],...CATS.map(c=>[c[0],c[1],c[2]])],c=F.find(f=>f[0]===folder),q=$('q').value.trim().toLowerCase();$('bClearQ').hidden=!q;
   $('folders').innerHTML=F.map(f=>{const n=f[0]==='all'?docs.length:docs.filter(d=>d.cat===f[0]).length;return`<button role="tab" data-f="${f[0]}" aria-selected="${f[0]===folder}" style="--c:${f[2]}">${f[0]==='all'?ic('folder'):catIc(f[0])}${f[1]}<span>${n}</span></button>`}).join('');
-  $('shelf').style.setProperty('--c',c[2]);
-  const l=docs.filter(d=>(folder==='all'||d.cat===folder)&&(!q||hay(d).includes(q)));
-  $('bDelAll').hidden=!l.length;$('bDelAll').querySelector('span').textContent=q?'מחק את התוצאות':folder==='all'?'מחק הכל':'מחק את התיקייה';delList=l;
-  $('shelf').innerHTML=l.length?l.map(d=>`<article class="doc" data-id="${d.id}" style="--c:${catOf(d.cat)[2]}"><button class="th" data-a="open" aria-label="פתח את ${esc(d.name)}"><img src="${urlOf(d.thumb)}" alt="">${d.pages.length>1?`<i>${d.pages.length} דפים</i>`:''}${d.sent?'<em>נשלח</em>':''}${folder==='all'?`<u>${catIc(d.cat)}</u>`:''}</button><h3>${esc(d.name).replace(/(\d)-(?=\d)/g,'$1\u2011')}</h3>${(d.sup||d.num)&&![d.sup,d.num].filter(Boolean).every(v=>d.name.includes(v.trim()))?`<p class="inf">${esc([d.sup,d.num].filter(Boolean).join(', '))}</p>`:''}${d.note?`<p class="nt">${esc(d.note)}</p>`:''}<small>${dstr(d.updated||d.created,true)}</small>
+  $('shelf').parentNode.style.setProperty('--c',c[2]);
+  const l0=docs.filter(d=>(folder==='all'||d.cat===folder)&&(!q||hay(d).includes(q))),l=l0.filter(d=>!stF||d.status===stF);drawSt(l0);
+  $('bDelAll').hidden=!l.length;$('bDelAll').querySelector('span').textContent=stF?'מחק את המוצגים':q?'מחק את התוצאות':folder==='all'?'מחק הכל':'מחק את התיקייה';delList=l;
+  $('shelf').innerHTML=l.length?l.map(d=>`<article class="doc" data-id="${d.id}" style="--c:${catOf(d.cat)[2]}"><button class="th" data-a="open" aria-label="פתח את ${esc(d.name)}"><img src="${urlOf(d.thumb)}" alt="">${d.pages.length>1?`<i>${d.pages.length} דפים</i>`:''}${d.sent?'<em>נשלח</em>':''}${folder==='all'?`<u>${catIc(d.cat)}</u>`:''}</button><h3>${esc(d.name).replace(/(\d)-(?=\d)/g,'$1\u2011')}</h3>${(d.sup||d.num)&&![d.sup,d.num].filter(Boolean).every(v=>d.name.includes(v.trim()))?`<p class="inf">${esc([d.sup,d.num].filter(Boolean).join(', '))}</p>`:''}${d.note?`<p class="nt">${esc(d.note)}</p>`:''}<small>${dstr(d.updated||d.created,true)}</small>${stPill(d)}
    <div class="r"><button data-a="mail" title="שלח במייל" aria-label="שלח במייל">${ic('mail')}</button><button data-a="wa" title="שלח בוואטסאפ" aria-label="שלח בוואטסאפ">${ic('chat')}</button><button data-a="print" title="הדפס" aria-label="הדפס">${ic('print-i')}</button><button data-a="pdf" title="הורד PDF" aria-label="הורד PDF">${ic('down')}</button><button data-a="del" class="d" title="מחק" aria-label="מחק">${ic('trash')}</button></div></article>`).join('')
-   :`<div class="none">${folder==='all'||q?ic('folder'):catIc(folder)}<h2>${q?'לא נמצא מסמך כזה':'אין כאן מסמכים עדיין'}</h2><p>${q?'נסה מילה אחרת או תאריך כמו 26.12':'צלם מסמך ולחץ "שמור מסמך", והוא יופיע כאן.'}</p>${q?'':'<button class="btn" data-a="scan">'+ic('cam')+'צלם מסמך</button>'}</div>`}
+   :`<div class="none">${folder==='all'||q?ic('folder'):catIc(folder)}<h2>${stF&&l0.length?'אין מסמכים בסטטוס הזה':q?'לא נמצא מסמך כזה':'אין כאן מסמכים עדיין'}</h2><p>${stF&&l0.length?'בחר "הכל" כדי לראות את כולם.':q?'נסה מילה אחרת או תאריך כמו 26.12':'צלם מסמך ולחץ "שמור מסמך", והוא יופיע כאן.'}</p>${q||stF?'':'<button class="btn" data-a="scan">'+ic('cam')+'צלם מסמך</button>'}</div>`}
 $('bDelAll').onclick=()=>{
-  const l=delList.slice(),n=l.length;if(!n)return;const what=n===1?'מסמך אחד':n+' מסמכים',where=$('q').value.trim()?'שמופיעים בחיפוש':folder==='all'?'מכל התיקיות':`מהתיקייה "${catOf(folder)[1]}"`;
+  const l=delList.slice(),n=l.length;if(!n)return;const what=n===1?'מסמך אחד':n+' מסמכים',where=stF?`בסטטוס "${stOf(stF)[1]}"`:$('q').value.trim()?'שמופיעים בחיפוש':folder==='all'?'מכל התיקיות':`מהתיקייה "${catOf(folder)[1]}"`;
   const D=openDlg('מחיקת מסמכים',`<p>${n===1?'יימחק':'יימחקו'} <b>${what}</b> ${esc(where)}. אי אפשר לשחזר אחרי המחיקה.</p><p>קובצי PDF שכבר ירדו למחשב לא יימחקו.</p><div class="df"><button class="btn red" id="dY">מחק ${what}</button><button class="btn alt" id="dB">גבה קודם</button><button class="btn alt" id="dN">ביטול</button></div>`,'var(--coral)');
   let armed=0;$('dN').onclick=()=>D.close();$('dB').onclick=backup;$('dN').focus();
   $('dY').onclick=async()=>{if(!armed){armed=Date.now();$('dY').textContent='בטוח? לחץ שוב למחיקה';return}if(Date.now()-armed<500)return;$('dY').disabled=true;
@@ -1495,7 +1710,7 @@ $('bXl').onclick=()=>{
   const range=k=>{pick=k;$('xF').value=ymd(R[k][1]);$('xT').value=ymd(k==='all'?Math.max(now,...docs.map(d=>d.created)):now);upd()};range('month');
   $('xR').onclick=e=>{const k=e.target.closest('[data-r]')?.dataset.r;if(k)range(k)};$('xF').onchange=$('xT').onchange=()=>{pick='';upd()};$('xC').onchange=upd;
   const build=()=>{const l=list(),by=new Map();l.forEach(d=>{const s=(d.sup||'').trim()||'ללא ספק',o=by.get(s)||[0,0,0];o[0]++;o[1]+=d.pages.length;o[2]=Math.max(o[2],d.created);by.set(s,o)});
-    const b=makeXlsx([{name:'מסמכים',cols:[19,16,24,18,38,34,8,19],rows:[['תאריך','סוג','ספק','מספר תעודה','שם המסמך','הערה','דפים','נשלח במייל'],...l.map(d=>[{d:d.created},catOf(d.cat)[1],(d.sup||'').trim(),(d.num||'').trim(),d.name,(d.note||'').trim(),d.pages.length,d.sent?{d:d.sent}:''])]},
+    const b=makeXlsx([{name:'מסמכים',cols:[19,16,24,18,38,34,8,19,18],rows:[['תאריך','סוג','ספק','מספר תעודה','שם המסמך','הערה','דפים','נשלח במייל','סטטוס'],...l.map(d=>[{d:d.created},catOf(d.cat)[1],(d.sup||'').trim(),(d.num||'').trim(),d.name,(d.note||'').trim(),d.pages.length,d.sent?{d:d.sent}:'',stOf(d.status)?.[1]||''])]},
       {name:'סיכום לפי ספק',cols:[30,14,12,19],rows:[['ספק','מסמכים','דפים','תאריך אחרון'],...[...by].sort((a,b)=>b[1][0]-a[1][0]).map(([s,o])=>[s,o[0],o[1],{d:o[2]}])]}]);
     return new File([b],`דוח מסמכים ${dstr(new Date(($('xF').value||ymd(R.all[1]))+'T12:00'))} עד ${dstr(new Date(($('xT').value||ymd(now))+'T12:00'))}.xlsx`,{type:b.type})};
   const f0=canShare(new File(['x'],'a.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));$('xH').hidden=!f0;
@@ -1505,7 +1720,7 @@ $('q').oninput=drawArch;$('bClearQ').onclick=()=>{$('q').value='';drawArch();$('
 $('shelf').onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='scan')return go('scan');
   let d=docs.find(x=>x.id===e.target.closest('[data-id]').dataset.id);if(!d)return;
   if(a==='open'){if(doc.id===d.id)return go('scan');if(!await okToLeave())return;load(structuredClone(d),true);return go('scan')}
-  if(a==='mail')return mailDlg(d);if(a==='wa')return waDlg(d);if(a==='pdf')return pdfOf(d);if(a==='print')return printDoc(d);
+  if(a==='st')return nextSt(d);if(a==='mail')return mailDlg(d);if(a==='wa')return waDlg(d);if(a==='pdf')return pdfOf(d);if(a==='print')return printDoc(d);
   if(await ask('מחיקת מסמך',`למחוק את "${d.name}"? אי אפשר לשחזר אחרי המחיקה.`,[['y','מחק','red'],['n','ביטול','alt']])==='y'){
     try{await dbDel(d.id);if(doc.id===d.id)load(blank(),true);await refresh();toast('המסמך נמחק')}catch(x){toast('המחיקה לא הצליחה. נסה שוב',true)}}};
 function go(s){const A=s==='archive';scrollTo(0,0);$('archive').hidden=!A;$('scan').hidden=A;$('tArch').setAttribute('aria-selected',A);$('tScan').setAttribute('aria-selected',!A);
@@ -1515,8 +1730,8 @@ $('tScan').onclick=()=>{if(!$('archive').hidden)go('scan')};$('tArch').onclick=(
 /* --- הגדרות וגיבוי --- */
 async function backup(){const all=await dbAll();if(!all.length&&!contacts.length)return toast('אין עדיין מה לגבות',true);toast('מכין גיבוי…');
     const parts=['{"app":"sorkon","v":1,"docs":['];
-    for(let i=0;i<all.length;i++){const{id,name,sup,num,note,cat,created,updated,sent,pages,thumb}=all[i],o={id,name,sup,num,note,cat,created,updated,sent,thumb:await b64(thumb),pages:[]};for(const p of pages)o.pages.push({out:await b64(p.out),ow:p.ow,oh:p.oh});parts.push((i?',':'')+JSON.stringify(o))}
-    parts.push('],"contacts":'+JSON.stringify(contacts)+'}');download(new Blob(parts,{type:'application/json'}),`גיבוי סורקון ${dstr(Date.now())}.json`);toast(`הגיבוי ירד למחשב (${all.length} מסמכים)`)}
+    for(let i=0;i<all.length;i++){const{id,name,sup,num,note,cat,created,updated,sent,status,pages,thumb}=all[i],o={id,name,sup,num,note,cat,created,updated,sent,status,thumb:await b64(thumb),pages:[]};for(const p of pages)o.pages.push({out:await b64(p.out),ow:p.ow,oh:p.oh});parts.push((i?',':'')+JSON.stringify(o))}
+    parts.push('],"contacts":'+JSON.stringify(contacts)+',"groups":'+JSON.stringify(groups())+',"words":'+JSON.stringify(S.words||[])+'}');S.lastBk=Date.now();saveS();download(new Blob(parts,{type:'application/json'}),`גיבוי סורקון ${dstr(Date.now())}.json`);toast(`הגיבוי ירד למחשב (${all.length} מסמכים)`)}
 async function setDlg(){
   let dn='';try{dirH=dirH===undefined?await kvGet('dir'):dirH;dn=dirH?.name||''}catch(e){}
   const pick='showDirectoryPicker'in window;
@@ -1524,14 +1739,18 @@ async function setDlg(){
   <div class="set"><div><b>שמור גם קובץ PDF במחשב</b><small>בכל לחיצה על "שמור מסמך"</small></div><button class="sw" role="switch" id="sF" aria-label="שמור גם קובץ" aria-checked="${S.fileToo}"></button></div>
   ${pick?`<div class="set"><div><b>תיקיית הקבצים</b><small>${dn?esc(dn):'הורדות'}</small></div>${dn?'<button class="link" id="sD0">חזור להורדות</button>':''}<button class="btn alt" id="sD">בחר תיקייה</button></div>`:''}
   <div class="set"><div><b>צליל בזמן צילום</b></div><button class="sw" role="switch" id="sS" aria-label="צליל" aria-checked="${S.sound}"></button></div>
+  <div class="set"><div><b>קריאה אוטומטית מהמסמך</b><small>מספר התעודה והספק מתמלאים לבד</small></div><button class="sw" role="switch" id="sAr" aria-label="קריאה אוטומטית" aria-checked="${S.autoRead}"></button></div>
+  <div class="set"><div><b>המילים שלי להקלטה</b><small>${(S.words||[]).length?(S.words.length===1?'מילה אחת':S.words.length+' מילים'):'לימוד שמות ומילים'}</small></div><button class="btn alt" id="sW">פתח</button></div>
+  <div class="set"><div><b>קבוצות שליחה</b><small>${groups().length?(groups().length===1?'קבוצה אחת':groups().length+' קבוצות'):'שליחה לכמה אנשים בלחיצה'}</small></div><button class="btn alt" id="sG">פתח</button></div>
   <div class="set"><div><b>שליחת מייל בלחיצה אחת</b><small>${S.url?'פועלת':'לא הוגדרה'}</small></div><button class="btn alt" id="sM">${S.url?'שנה':'הגדר'}</button></div>
   <div class="set"><div><b>סורק</b><small>${S.model?esc(S.model):'עוד לא הוגדר'}</small></div><button class="btn alt" id="sSc">הגדר</button></div>
   <div class="set"><div><b>אנשי קשר</b><small>${contacts.length?contacts.length+' אנשי קשר':'עוד לא הוספו'}</small></div><button class="btn alt" id="sC">פתח</button></div>
   <div class="set"><div><b>העברה בין מחשב לטלפון</b><small>המייל ואנשי הקשר יחד</small></div><button class="btn alt" id="sX">פתח</button></div>
-  <div class="set"><div><b>גיבוי</b><small>קובץ אחד עם המסמכים ואנשי הקשר</small></div><button class="btn alt" id="sB">גבה</button><button class="btn alt" id="sR">שחזר</button><input type="file" id="sRf" accept=".json,application/json" hidden></div></div>
+  <div class="set"><div><b>גיבוי</b><small>קובץ אחד עם המסמכים ואנשי הקשר</small></div><button class="btn alt" id="sB">גבה</button><button class="btn alt" id="sR">שחזר</button><input type="file" id="sRf" accept=".json,application/json" hidden></div>
+  <div class="set"><div><b>תזכורת גיבוי פעם בשבוע</b><small>${S.lastBk?'גיבוי אחרון: '+dstr(S.lastBk):'עוד לא נעשה גיבוי'}</small></div><button class="sw" role="switch" id="sBk" aria-label="תזכורת גיבוי" aria-checked="${S.bkRemind}"></button></div></div>
   <div><label class="lbl" for="sN">השם שלי בחתימת המייל</label><input class="inp" id="sN" value="${esc(S.sender)}"></div>
   <p class="credit">סורקון, פותח ע״י אבידן קוטאי</p>`);
-  const sw=(id,k)=>$(id).onclick=()=>{S[k]=!S[k];saveS();$(id).setAttribute('aria-checked',S[k])};sw('sF','fileToo');sw('sS','sound');
+  const sw=(id,k)=>$(id).onclick=()=>{S[k]=!S[k];saveS();$(id).setAttribute('aria-checked',S[k])};sw('sF','fileToo');sw('sS','sound');sw('sAr','autoRead');sw('sBk','bkRemind');$('sW').onclick=()=>wordsDlg();$('sG').onclick=()=>groupsDlg();
   $('sN').oninput=e=>{S.sender=e.target.value.trim();saveS()};$('sM').onclick=directDlg;$('sC').onclick=()=>contactsDlg();$('sX').onclick=moveDlg;$('sSc').onclick=()=>isMac?helperDlg():scanDlg();
   if($('sD'))$('sD').onclick=async()=>{try{const h=await showDirectoryPicker({mode:'readwrite',id:'sorkon'});await kvSet('dir',h);dirH=h;toast(`הקבצים יישמרו בתיקייה "${h.name}"`);setDlg()}catch(e){if(e.name!=='AbortError')toast('לא ניתן להשתמש בתיקייה הזו. בחר אחרת',true)}};
   if($('sD0'))$('sD0').onclick=async()=>{await kvSet('dir',null);dirH=null;setDlg()};
@@ -1544,7 +1763,7 @@ async function setDlg(){
         // הגיבוי מחזיק את הדף המוכן, ולכן הוא משמש גם כמקור
         await dbPut({...d,name:String(d.name),sup:String(d.sup||''),num:String(d.num||''),note:String(d.note||''),thumb:bl(d.thumb),pages:d.pages.map(p=>{const b=bl(p.out);return{id:uid(),orig:b,out:b,ow:+p.ow,oh:+p.oh,quad:null,filter:'orig',rot:0}})});n++}
       let k=0;if(Array.isArray(j.contacts)){k=mergeC(j.contacts.map(c=>({n:String(c.n),e:(c.e||[]).map(String),p:(c.p||[]).map(String)})));await saveC()}
-      await refresh();D.close();toast(n||k?`שוחזרו ${n} מסמכים ו־${k} אנשי קשר`:'כל מה שבגיבוי כבר נמצא כאן')}
+      mergeSet(j.groups,j.words);await refresh();D.close();toast(n||k?`שוחזרו ${n} מסמכים ו־${k} אנשי קשר`:'כל מה שבגיבוי כבר נמצא כאן')}
     catch(x){console.error(x);toast('זה לא קובץ גיבוי תקין של סורקון',true)}};
 }
 $('bSet').onclick=setDlg;
@@ -1556,7 +1775,7 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')
 
 /* --- התחלה --- */
 (async()=>{
-  drawAuto();drawCats();drawFields();drawSrc();setMode('live');loop();startCam();
+  drawAuto();drawCats();drawFields();drawSrc();setMode('live');loop();startCam();setTimeout(backupNudge,3500);
   try{contacts=await kvGet('contacts')||[];await refresh();const d=await kvGet('draft');if(d?.pages?.length&&!doc.pages.length){load(d,false);toast('המשכנו מהמסמך שלא נשמר')}}
   catch(e){console.error(e);toast('הדפדפן חוסם שמירה. אל תשתמש בגלישה פרטית',true)}
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
