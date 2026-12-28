@@ -31,7 +31,7 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
 h1,h2,h3{font-family:var(--head);font-weight:600;margin:0;line-height:1.15}
-svg.i{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i{width:1.6em;height:1.6em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
 
 /* header */
@@ -164,6 +164,15 @@ img.res{cursor:zoom-in}.view.zoom{display:block;overflow:auto}.view.zoom img.res
 .none{grid-column:1/-1;text-align:center;padding:50px 10px}
 .none h2{font-size:24px;margin-bottom:6px}.none p{margin:0 0 18px;color:var(--muted)}
 
+#cats button{padding:4px 9px;gap:5px}#cats button::before{display:none}#cats svg.i{width:24px;height:24px}
+.folders button{display:inline-flex;align-items:center;gap:6px;padding-inline:13px 15px}.folders svg.i{width:27px;height:27px}
+.none>svg.i{width:104px;height:104px;animation:ibob 2.8s ease-in-out infinite}
+.doc .th u{position:absolute;top:8px;inset-inline-end:8px;width:36px;height:36px;border-radius:50%;background:var(--c);display:grid;place-items:center;text-decoration:none}.doc .th u svg{width:24px;height:24px}
+.shutter svg.i{width:36px;height:36px}
+@keyframes ipop{40%{transform:scale(1.22) rotate(-9deg)}70%{transform:scale(1.08) rotate(6deg)}}@keyframes ibob{50%{transform:translateY(-9px)}}
+@media(hover:hover){button:hover:enabled>svg.i,button:hover:enabled>span>svg.i{animation:ipop .45s}}button:active:enabled>svg.i{transform:scale(.88)}
+.tool svg.i{width:21px;height:21px}.bar .tool{padding-inline:9px;gap:5px}.tabs button{white-space:nowrap}
+@media(max-width:860px){.tabs button{gap:5px;padding-inline:6px}.tabs svg.i{width:23px;height:23px}.bar .tool{font-size:14.5px;padding-inline:7px}.bar .tool svg.i{width:19px;height:19px}}
 /* dialogs */
 dialog{border:0;border-radius:18px;padding:0;color:var(--ink);width:min(530px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);box-shadow:0 18px 60px #0b0a3266}
 dialog::backdrop{background:#1d1b5499}
@@ -346,30 +355,36 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
 <div id="toast" popover="manual" role="status"></div>
 <div id="print"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></symbol>
-<symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V5h6l2 3h10v11z"/></symbol>
-<symbol id="gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
-<symbol id="down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#F0525D" d="M8.200 7l1.600-3h4.400l1.600 3z"/><rect fill="#fff" x="2" y="7" width="20" height="13" rx="3"/><circle fill="#3D8BF2" cx="12" cy="13.500" r="4.200"/><circle fill="#CFE3FF" cx="12" cy="13.500" r="1.500" stroke="none"/><circle fill="#FFC22E" cx="18.600" cy="10.200" r="1.100" stroke="none"/></g></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#E5A300" d="M2.500 18V5.500a1.500 1.500 0 0 1 1.500-1.500h5l2 2.500h8.500A1.500 1.500 0 0 1 21 8v3z"/><path fill="#fff" d="M5.500 7.500h13V14h-13z"/><path fill="#FFC22E" d="M2 10.500h20L20.500 20h-17z"/></g></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path stroke="currentColor" stroke-width="2.400" d="M3 7.500h18M3 16.500h18"/><circle fill="#FFC22E" cx="15.500" cy="7.500" r="3.200"/><circle fill="#F0525D" cx="8.500" cy="16.500" r="3.200"/></g></symbol>
+<symbol id="down" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#22A55B" d="M9.500 3h5v7H18l-6 6.500L6 10h3.500z"/><path fill="#CFE3FF" d="M3 15.500V21h18v-5.500h-3V18H6v-2.500z"/></g></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-<symbol id="save" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
-<symbol id="mail" viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></symbol>
-<symbol id="chat" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8.3 8.3 0 1 1 8.500 19zM8.500 11h7M8.500 14h4"/></symbol>
-<symbol id="print-i" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H3V9h18v8h-4M7 14h10v7H7z"/></symbol>
-<symbol id="rot" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.500-5.400M17 2v5h-5"/></symbol>
-<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
-<symbol id="img" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4"/><circle cx="16" cy="9" r="1.300"/></symbol>
-<symbol id="crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#3D8BF2" d="M3.500 5A1.500 1.500 0 0 1 5 3.500h12L20.500 7v12a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 19z"/><path fill="#CFE3FF" d="M8 3.500h7.500v5.200H8z"/><path fill="#fff" d="M7 13h10v7.500H7z"/><path stroke="#F0525D" d="M9.300 16h5.400M9.300 18.300h3.400"/></g></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><rect fill="#fff" x="2" y="5" width="20" height="14.500" rx="2.200"/><path d="M2.700 18.600l7-6.300M21.300 18.600l-7-6.300"/><path fill="#CFE3FF" d="M2.600 6l8 7.200a2 2 0 0 0 2.800 0l8-7.200a2 2 0 0 0-1.600-1H4.200a2 2 0 0 0-1.600 1z"/><circle fill="#F0525D" cx="12" cy="12.300" r="2.300"/></g></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#fff" d="M12 3.200c5.500 0 9.700 3.600 9.700 8.200s-4.200 8.200-9.700 8.200c-1.300 0-2.600-.2-3.700-.6L3.200 21l1.300-4.200c-1.400-1.400-2.200-3.300-2.200-5.400 0-4.600 4.200-8.200 9.700-8.200z"/><g fill="#22A55B" stroke="none"><circle cx="7.800" cy="11.500" r="1.500"/><circle cx="12" cy="11.500" r="1.500"/><circle cx="16.200" cy="11.500" r="1.500"/></g></g></symbol>
+<symbol id="print-i" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#fff" d="M7 2.700h10V9H7z"/><rect fill="#3D8BF2" x="2" y="8.500" width="20" height="9.500" rx="2.200"/><path fill="#fff" d="M6.500 14h11v7.300h-11z"/><path stroke="#F0525D" d="M9 17h6M9 19.200h3.500"/><circle fill="#FFC22E" cx="18.600" cy="11.300" r="1.100" stroke="none"/></g></symbol>
+<symbol id="rot" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><rect fill="#fff" x="8" y="8.500" width="7.500" height="9" rx="1.200"/><path stroke="#3D8BF2" stroke-width="1.300" d="M10 11.500h3.500M10 14h3.500"/><path stroke="#FFC22E" stroke-width="2.600" d="M20 11.500a8.300 8.300 0 1 0 .3 3"/><path fill="#FFC22E" stroke="#FFC22E" d="M21.500 6v6h-6z"/></g></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#FFC22E" d="M13.800 2L4.500 13.500h5.700L8.700 22l10.800-13h-6.700z"/></g></symbol>
+<symbol id="img" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><rect fill="#CFE3FF" x="2.500" y="4" width="19" height="16" rx="2.200"/><path fill="#22A55B" d="M2.500 17.500l5.700-6 4.800 4.700 3-2.700 5.500 4.600a2 2 0 0 1-2 1.900h-15a2 2 0 0 1-2-2.500z"/><circle fill="#FFC22E" cx="16.300" cy="8.700" r="2.100"/></g></symbol>
+<symbol id="crop" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#fff" d="M6 5.500l12.500-1.200L19.500 19 5 18z"/><path stroke="#3D8BF2" d="M9 9.500h6M9 13h6"/><g fill="#FFC22E"><circle cx="6" cy="5.500" r="2.300"/><circle cx="18.500" cy="4.500" r="2.300"/><circle cx="19.300" cy="19" r="2.300"/><circle cx="5" cy="18" r="2.300"/></g></g></symbol>
 <symbol id="move" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-<symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#F0525D" d="M5 7.500h14l-1.200 12.700a1.500 1.500 0 0 1-1.500 1.300H7.700a1.500 1.500 0 0 1-1.500-1.300z"/><path fill="#fff" d="M9 5V2.700h6V5z"/><rect fill="#FF8A93" x="3" y="4.700" width="18" height="3.300" rx="1.300"/><path stroke="#fff" d="M10 11.300v6.400M14 11.300v6.400"/></g></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></symbol>
-<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M16 5a3.300 3.300 0 0 1 0 6.500M18 14.500c2 .8 3 2.700 3 5.500"/></symbol>
-<symbol id="sticker" viewBox="0 0 24 24"><path d="M4 4h16v16H10l-6-6zM4 14h6v6M9 9h7"/></symbol>
-<symbol id="stamp" viewBox="0 0 24 24"><path d="M9 13c1-2 0-3.500-.5-5a3.600 3.600 0 1 1 7 0c-.5 1.500-1.500 3-.5 5h4v4H5v-4zM5 20.500h14"/></symbol>
-<symbol id="focus-i" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/></symbol>
-<symbol id="sheet" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M4 14.500h16M10 9v11"/></symbol>
-<symbol id="scanner" viewBox="0 0 24 24"><path d="M4 11l13-7M3 12h18v7H3zM7 16h7M18 16h.01"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#22A55B" d="M12.500 20c0-4.500 1.700-6.700 4.700-6.700S22 15.500 22 20z"/><circle fill="#FFD9A8" cx="17" cy="9.300" r="2.900"/><path fill="#3D8BF2" d="M2 21c0-5 2.200-7.500 6.500-7.500S15 16 15 21z"/><circle fill="#FFD9A8" cx="8.500" cy="7.500" r="3.900"/></g></symbol>
+<symbol id="sticker" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#FF8FB1" d="M3.500 5.200L18.700 3l2.200 15.200-5.300 3.600L5.600 20.200z"/><path fill="#fff" d="M20.900 18.200l-5.300 3.600-.7-4.700z"/><path d="M7.500 9l8.700-1.200M8 13l5.500-.8"/></g></symbol>
+<symbol id="stamp" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#F0525D" d="M9.300 13.500c1-2 .2-3.500-.4-5a3.500 3.500 0 1 1 6.200 0c-.6 1.500-1.400 3-.4 5z"/><rect fill="#9B51D6" x="4" y="13" width="16" height="4.800" rx="1.400"/><path stroke="#F0525D" stroke-width="2.200" d="M5.500 21h13"/></g></symbol>
+<symbol id="focus-i" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path stroke="#FFC22E" stroke-width="2.400" d="M3.500 8V3.500H8M16 3.500h4.500V8M20.500 16v4.500H16M8 20.500H3.500V16"/><circle fill="#fff" cx="12" cy="12" r="5"/><circle fill="#F0525D" cx="12" cy="12" r="2.200"/></g></symbol>
+<symbol id="sheet" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><rect fill="#fff" x="3" y="3" width="18" height="18" rx="2.200"/><path fill="#FFC22E" d="M3 8.500V5.200A2.200 2.200 0 0 1 5.200 3h13.600A2.200 2.200 0 0 1 21 5.200v3.300z"/><path d="M3 14.500h18M9.500 8.500V21"/><path stroke="#22A55B" stroke-width="2" d="M12.500 11.500h5.500M12.500 17.700h3.500"/></g></symbol>
+<symbol id="scanner" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#CFE3FF" d="M3 11.500L18.300 3.200l2 3.600-11 5.700z"/><rect fill="#fff" x="2" y="11.500" width="20" height="8.500" rx="2.200"/><path stroke="#22A55B" stroke-width="2" d="M5.500 15.700h8"/><circle fill="#F0525D" cx="18" cy="15.700" r="1.400" stroke="none"/></g></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H4v10h16V11h-2"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#fff" d="M4 10.500h16V21H4z"/><path fill="#3D8BF2" d="M10 15.500V8.300H6.700L12 2.500l5.300 5.800H14v7.200z"/></g></symbol>
+<symbol id="c0" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#fff" d="M1.500 5.500h12.300v11.300H1.500z"/><path fill="#FFC22E" d="M13.800 9h4.400l4.300 4v3.800h-8.700z"/><path fill="#CFE3FF" d="M16 11h1.700l2.200 2.100H16z" stroke-width="1"/><circle fill="#F0525D" cx="6.500" cy="17.500" r="2.500"/><circle fill="#F0525D" cx="17.500" cy="17.500" r="2.500"/></g></symbol>
+<symbol id="c1" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#fff" d="M5 2.500h14v19l-2.400-1.700-2.300 1.700-2.300-1.700-2.300 1.700-2.300-1.700L5 21.500z"/><path stroke="#3D8BF2" stroke-width="1.800" d="M8.300 7h7.400M8.300 10.500h4.200"/><circle fill="#FFC22E" cx="14.800" cy="14" r="2.500"/></g></symbol>
+<symbol id="c2" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#D9924A" d="M3 9.500h18V21H3z"/><path fill="#F0B878" d="M3 9.500L5.500 5h13L21 9.500z"/><path fill="#22A55B" d="M9.700 1.500h4.600V8h2.900L12 14 6.800 8h2.900z"/></g></symbol>
+<symbol id="c3" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path d="M1.500 3.500h3l3 12h11.300"/><path fill="#FFC22E" d="M5.500 7h17l-2.200 8.500H7.500z"/><path stroke-width="1.200" d="M11 7l.7 8.500M16.700 7L16 15.500"/><circle fill="#F0525D" cx="9" cy="19.500" r="2"/><circle fill="#F0525D" cx="17.500" cy="19.500" r="2"/></g></symbol>
+<symbol id="c4" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#F0525D" d="M12 21S2.500 15.300 2.500 8.900C2.500 5.800 4.800 3.700 7.500 3.700c2 0 3.600 1.100 4.500 2.800.9-1.700 2.500-2.800 4.500-2.800 2.700 0 5 2.100 5 5.200C21.500 15.300 12 21 12 21z"/><path stroke="#fff" stroke-width="1.700" d="M5.700 9c0-1.200.8-2.100 1.900-2.100"/></g></symbol>
+<symbol id="c5" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#FFC22E" d="M12 2.200l2.900 6.200 6.800.8-5 4.700 1.300 6.800L12 17.300l-6 3.400 1.300-6.800-5-4.700 6.800-.8z"/></g></symbol>
 </defs></svg>
 <script>
 /* ===== עיבוד תמונה: זיהוי מסמך, יישור, ניקוי, PDF ===== */
@@ -614,6 +629,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ic=n=>`<svg class="i"><use href="#${n}"/></svg>`;
 const CATS=[['משלוח','תעודת משלוח','#E4572E'],['חשבונית','חשבונית','#1766D1'],['קבלה','קבלת סחורה','#0E6E66'],['הזמנה','הזמנת רכש','#8A3FC7'],['אישי','אישי','#C2307E'],['אחר','אחר','#54598A']];
+const catIc=id=>ic('c'+Math.max(0,CATS.findIndex(c=>c[0]===id)));
 const catOf=id=>CATS.find(c=>c[0]===id)||CATS[5];
 const FILTERS=[['color','צבע נקי'],['gray','אפור'],['bw','שחור לבן'],['orig','מקורי']];
 const isTouch=/iPhone|iPad|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
@@ -837,7 +853,7 @@ function drawPages(){
   for(const b of ['bSave','bMail','bWa','bPrint','bPdf'])$(b).disabled=!n;
   $('bNew').hidden=!n;drawSave()}
 function drawSave(){const ok=saved&&doc.pages.length;$('bSave').classList.toggle('ok',!!ok);$('bSave').innerHTML=ic(ok?'check':'save')+`<span>${ok?'המסמך נשמר':'שמור מסמך'}</span>`;$('name').placeholder=autoName(doc)}
-function drawCats(){$('cats').innerHTML=CATS.map(c=>`<button data-c="${c[0]}" style="--c:${c[2]}" aria-pressed="${doc.cat===c[0]}">${c[1]}</button>`).join('')}
+function drawCats(){$('cats').innerHTML=CATS.map(c=>`<button data-c="${c[0]}" style="--c:${c[2]}" aria-pressed="${doc.cat===c[0]}">${catIc(c[0])}${c[1]}</button>`).join('')}
 $('cats').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;keepAuto(()=>doc.cat=S.cat=c);saveS();drawCats();doc.pages.length?dirty():drawSave()};
 /* שם אוטומטי מתעדכן עם הפרטים, אלא אם כתבת שם משלך */
 function keepAuto(fn){const auto=!!doc.name&&doc.name===autoName(doc);fn();if(auto){doc.name=autoName(doc);$('name').value=doc.name}}
@@ -1432,13 +1448,13 @@ let delList=[];
 const hay=d=>[d.name,d.sup,d.num,d.note,catOf(d.cat)[1],dstr(d.created)].join(' ').toLowerCase();
 function drawArch(){
   const F=[['all','הכל','#2F2B8F'],...CATS.map(c=>[c[0],c[1],c[2]])],c=F.find(f=>f[0]===folder),q=$('q').value.trim().toLowerCase();$('bClearQ').hidden=!q;
-  $('folders').innerHTML=F.map(f=>{const n=f[0]==='all'?docs.length:docs.filter(d=>d.cat===f[0]).length;return`<button role="tab" data-f="${f[0]}" aria-selected="${f[0]===folder}" style="--c:${f[2]}">${f[1]}<span>${n}</span></button>`}).join('');
+  $('folders').innerHTML=F.map(f=>{const n=f[0]==='all'?docs.length:docs.filter(d=>d.cat===f[0]).length;return`<button role="tab" data-f="${f[0]}" aria-selected="${f[0]===folder}" style="--c:${f[2]}">${f[0]==='all'?ic('folder'):catIc(f[0])}${f[1]}<span>${n}</span></button>`}).join('');
   $('shelf').style.setProperty('--c',c[2]);
   const l=docs.filter(d=>(folder==='all'||d.cat===folder)&&(!q||hay(d).includes(q)));
   $('bDelAll').hidden=!l.length;$('bDelAll').querySelector('span').textContent=q?'מחק את התוצאות':folder==='all'?'מחק הכל':'מחק את התיקייה';delList=l;
-  $('shelf').innerHTML=l.length?l.map(d=>`<article class="doc" data-id="${d.id}" style="--c:${catOf(d.cat)[2]}"><button class="th" data-a="open" aria-label="פתח את ${esc(d.name)}"><img src="${urlOf(d.thumb)}" alt="">${d.pages.length>1?`<i>${d.pages.length} דפים</i>`:''}${d.sent?'<em>נשלח</em>':''}</button><h3>${esc(d.name).replace(/(\d)-(?=\d)/g,'$1\u2011')}</h3>${(d.sup||d.num)&&![d.sup,d.num].filter(Boolean).every(v=>d.name.includes(v.trim()))?`<p class="inf">${esc([d.sup,d.num].filter(Boolean).join(', '))}</p>`:''}${d.note?`<p class="nt">${esc(d.note)}</p>`:''}<small>${dstr(d.updated||d.created,true)}</small>
+  $('shelf').innerHTML=l.length?l.map(d=>`<article class="doc" data-id="${d.id}" style="--c:${catOf(d.cat)[2]}"><button class="th" data-a="open" aria-label="פתח את ${esc(d.name)}"><img src="${urlOf(d.thumb)}" alt="">${d.pages.length>1?`<i>${d.pages.length} דפים</i>`:''}${d.sent?'<em>נשלח</em>':''}${folder==='all'?`<u>${catIc(d.cat)}</u>`:''}</button><h3>${esc(d.name).replace(/(\d)-(?=\d)/g,'$1\u2011')}</h3>${(d.sup||d.num)&&![d.sup,d.num].filter(Boolean).every(v=>d.name.includes(v.trim()))?`<p class="inf">${esc([d.sup,d.num].filter(Boolean).join(', '))}</p>`:''}${d.note?`<p class="nt">${esc(d.note)}</p>`:''}<small>${dstr(d.updated||d.created,true)}</small>
    <div class="r"><button data-a="mail" title="שלח במייל" aria-label="שלח במייל">${ic('mail')}</button><button data-a="wa" title="שלח בוואטסאפ" aria-label="שלח בוואטסאפ">${ic('chat')}</button><button data-a="print" title="הדפס" aria-label="הדפס">${ic('print-i')}</button><button data-a="pdf" title="הורד PDF" aria-label="הורד PDF">${ic('down')}</button><button data-a="del" class="d" title="מחק" aria-label="מחק">${ic('trash')}</button></div></article>`).join('')
-   :`<div class="none"><h2>${q?'לא נמצא מסמך כזה':'אין כאן מסמכים עדיין'}</h2><p>${q?'נסה מילה אחרת או תאריך כמו 26.12':'צלם מסמך ולחץ "שמור מסמך", והוא יופיע כאן.'}</p>${q?'':'<button class="btn" data-a="scan">'+ic('cam')+'צלם מסמך</button>'}</div>`}
+   :`<div class="none">${folder==='all'||q?ic('folder'):catIc(folder)}<h2>${q?'לא נמצא מסמך כזה':'אין כאן מסמכים עדיין'}</h2><p>${q?'נסה מילה אחרת או תאריך כמו 26.12':'צלם מסמך ולחץ "שמור מסמך", והוא יופיע כאן.'}</p>${q?'':'<button class="btn" data-a="scan">'+ic('cam')+'צלם מסמך</button>'}</div>`}
 $('bDelAll').onclick=()=>{
   const l=delList.slice(),n=l.length;if(!n)return;const what=n===1?'מסמך אחד':n+' מסמכים',where=$('q').value.trim()?'שמופיעים בחיפוש':folder==='all'?'מכל התיקיות':`מהתיקייה "${catOf(folder)[1]}"`;
   const D=openDlg('מחיקת מסמכים',`<p>${n===1?'יימחק':'יימחקו'} <b>${what}</b> ${esc(where)}. אי אפשר לשחזר אחרי המחיקה.</p><p>קובצי PDF שכבר ירדו למחשב לא יימחקו.</p><div class="df"><button class="btn red" id="dY">מחק ${what}</button><button class="btn alt" id="dB">גבה קודם</button><button class="btn alt" id="dN">ביטול</button></div>`,'var(--coral)');
