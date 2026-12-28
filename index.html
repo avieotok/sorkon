@@ -669,17 +669,51 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const SHARP=['ללא','רגיל','חזק','מקסימום'];
 const DEF={src:'cam',front:false,direct:false,scanGray:false,model:'',sharp:3,cam:'',camRot:{},auto:false,filter:'color',cat:'משלוח',fileToo:true,sound:true,autoRead:true,bkRemind:true,sender:'',mails:[],phones:[],mailVia:'gmail',work:false,workVia:'app',waVia:'web',url:'',key:''};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('sorkon')||'{}')}}catch(e){}
+if(isTouch&&!S.ft2){S.fileToo=false;S.ft2=1} // בטלפון המסמך נשמר באפליקציה, בלי להקפיץ הורדה בכל שמירה
 const saveS=()=>{try{localStorage.setItem('sorkon',JSON.stringify(S))}catch(e){}};
 
 /* --- מסד נתונים במחשב --- */
+/* התמונות נשמרות כנתונים פשוטים, כל אחת ברשומה משלה. ב־Safari באייפון שמירת קבצים (Blob) נכשלת לפעמים,
+   והחיבור למסד מתנתק כשעוברים למצלמה ובחזרה. לכן כל פעולה גם מנסה שוב עם חיבור חדש */
 let dbp;
-function db(){return dbp||(dbp=new Promise((r,j)=>{const q=indexedDB.open('sorkon',1);
+const late=(p,ms)=>{let t;return Promise.race([p,new Promise((r,j)=>t=setTimeout(()=>j(Error('timeout')),ms))]).finally(()=>clearTimeout(t))};
+function db(){return dbp||(dbp=late(new Promise((r,j)=>{const q=indexedDB.open('sorkon',1);
   q.onupgradeneeded=()=>{q.result.createObjectStore('docs',{keyPath:'id'});q.result.createObjectStore('kv')};
-  q.onsuccess=()=>r(q.result);q.onerror=()=>{dbp=null;j(q.error)}}))}
-async function tx(store,mode,fn){const d=await db();return new Promise((r,j)=>{const t=d.transaction(store,mode),q=fn(t.objectStore(store));
-  t.oncomplete=()=>r(q&&q.result);t.onerror=t.onabort=()=>j(t.error||Error('db'))})}
-const dbAll=()=>tx('docs','readonly',s=>s.getAll()),dbPut=d=>tx('docs','readwrite',s=>s.put(d)),dbDel=id=>tx('docs','readwrite',s=>s.delete(id));
+  q.onsuccess=()=>{const d=q.result;d.onclose=()=>dbp=null;d.onversionchange=()=>{d.close();dbp=null};r(d)};q.onerror=()=>j(q.error)}),8000).catch(e=>{dbp=null;throw e}))}
+async function dbReset(){const p=dbp;dbp=null;try{(await p)?.close()}catch(e){}}
+async function txs(stores,mode,fn){let err;
+  for(let n=0;n<4;n++){if(n){await dbReset();await new Promise(r=>setTimeout(r,[0,120,500,1300][n]))}
+    try{const d=await db();return await late(new Promise((r,j)=>{const t=d.transaction(stores,mode),out=fn(...[].concat(stores).map(s=>t.objectStore(s)));
+      t.oncomplete=()=>r(out);t.onerror=e=>j(t.error||e.target?.error||Error('db'));t.onabort=()=>j(t.error||Error('abort'))}),45000)}
+    catch(e){err=e;console.warn('db',n,e);if(/Quota|DataClone|DataError/.test(e?.name))break}}
+  throw err}
+const tx=(store,mode,fn)=>txs(store,mode,fn).then(q=>q&&q.result);
 const kvGet=k=>tx('kv','readonly',s=>s.get(k)),kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
+const PF=['orig','out','clean'],pre=id=>IDBKeyRange.bound(`p:${id}:`,`p:${id}:\uffff`),wrote=new Map(),isB=b=>b instanceof Blob;
+const forget=id=>{for(const k of wrote.keys())if(k.startsWith(`p:${id}:`))wrote.delete(k)};
+/* כותב מסמך: הפרטים ברשומה אחת, ורק תמונות שהשתנו */
+async function packDoc(id,d){
+  const w=[],keep=new Set(),pages=[];
+  for(const p of d.pages){const m={...p};delete m.orig;delete m.out;delete m.clean;delete m.tok;
+    if(p.lazy)for(const f in p.has)keep.add(`p:${id}:${p.id}:${f}`);
+    else{m.has={};for(const f of PF){const b=p[f];if(!isB(b))continue;if(f==='orig'&&b===p.out){m.has.orig='out';continue}
+        const k=`p:${id}:${p.id}:${f}`;keep.add(k);m.has[f]=b.type||'image/jpeg';if(wrote.get(k)?.deref()!==b)w.push([k,b,await b.arrayBuffer()])}}
+    m.lazy=true;pages.push(m)}
+  return{w,keep,meta:{...d,v:2,pages,...(isB(d.thumb)?{thumb:await d.thumb.arrayBuffer()}:{})}}}
+const putBytes=(kv,id,P)=>{P.w.forEach(x=>kv.put(x[2],x[0]));kv.getAllKeys(pre(id)).onsuccess=e=>e.target.result.forEach(k=>{if(!P.keep.has(k)){kv.delete(k);wrote.delete(k)}})};
+const done=P=>P.w.forEach(x=>wrote.set(x[0],new WeakRef(x[1])));
+async function dbPut(d){const P=await packDoc(d.id,d);await txs(['docs','kv'],'readwrite',(s,kv)=>{s.put(P.meta);putBytes(kv,d.id,P)});done(P)}
+async function dbDel(ids){ids=[].concat(ids);await txs(['docs','kv'],'readwrite',(s,kv)=>ids.forEach(i=>{s.delete(i);kv.delete(pre(i))}));ids.forEach(forget)}
+/* רשימת המסמכים נטענת בלי התמונות הגדולות, כדי לא להעמיס על הטלפון */
+const thC=new Map();
+async function dbAll(){return(await tx('docs','readonly',s=>s.getAll())).map(d=>{if(d.thumb instanceof ArrayBuffer){const k=d.id+'|'+d.updated+'|'+d.thumb.byteLength;let b=thC.get(k);if(!b){b=new Blob([d.thumb],{type:'image/jpeg'});thC.set(k,b)}d.thumb=b}return d})}
+/* מסמך שלם, עם התמונות */
+async function full(d,id=d.id){if(!d.pages.some(p=>p.lazy))return{...d,pages:d.pages.map(p=>({...p}))};
+  const[ks,vs]=await txs('kv','readonly',s=>[s.getAllKeys(pre(id)),s.getAll(pre(id))]).then(a=>a.map(q=>q.result)),M=new Map(ks.map((k,i)=>[k,vs[i]]));
+  return{...d,pages:d.pages.map(p=>{if(!p.lazy)return{...p};const o={...p,orig:null,out:null,clean:null};delete o.lazy;delete o.has;
+    for(const f of['out','orig','clean']){const h=p.has[f];if(!h)continue;if(h==='out'){o[f]=o.out;continue}const k=`p:${id}:${p.id}:${f}`,v=M.get(k);if(!v)throw Error('missing '+f);o[f]=new Blob([v],{type:h});wrote.set(k,new WeakRef(o[f]))}return o})}}
+/* מעביר בשקט מסמכים ישנים לשמירה החדשה */
+async function upgradeDocs(){for(const d of docs.filter(d=>d.v!==2))try{await dbPut(await full(d))}catch(e){console.warn('upgrade',e)}if(docs.some(d=>d.v!==2))await refresh()}
 
 /* --- מצב --- */
 let docs=[],doc=blank(),cur=-1,mode='live',saved=true,folder='all';
@@ -696,7 +730,9 @@ function toast(t,bad){const e=$('toast');e.textContent=t;e.className=bad?'bad':'
   clearTimeout(toastT);toastT=setTimeout(()=>{try{e.hidePopover()}catch(x){e.style.display='none'}},bad?6000:3500)}
 let draftT;
 function dirty(){saved=false;drawSave();clearTimeout(draftT);draftT=setTimeout(putDraft,500)}
-const putDraft=()=>{clearTimeout(draftT);return kvSet('draft',doc.pages.length&&!saved?doc:null).catch(()=>{})};
+let draftQ=Promise.resolve();
+const putDraft=()=>{clearTimeout(draftT);return draftQ=draftQ.then(async()=>{const on=doc.pages.length&&!saved;if(!on){await tx('kv','readwrite',s=>{s.put(null,'draft');s.delete(pre('draft'))});return forget('draft')}
+  const P=await packDoc('draft',doc);await tx('kv','readwrite',s=>{s.put(P.meta,'draft');putBytes(s,'draft',P)});done(P)}).catch(e=>console.warn('draft',e))};
 
 /* --- חלונות --- */
 let dlgDone=null,dlgSkip=0;
@@ -1367,7 +1403,7 @@ function sumDlg(t){
   const txt=`סיכום יומי, יום ${W} ${dstr(t)}\n\nמסמכים: ${l.length}\n${cats.map(([c,n])=>`${c[1]}: ${n}`).join('\n')}\n\nספקים: ${S2.map(s=>`${s[0]} (${s[1]})`).join(', ')}\nממתינים לטיפול: ${wait.length}${wait.length?'\n'+wait.map(d=>'- '+d.name).join('\n'):''}`;
   $('dW').onclick=()=>window.open((isTouch?'https://wa.me/?text=':'https://web.whatsapp.com/send?text=')+encodeURIComponent(txt),'_blank');
   $('dC').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('הסיכום הועתק')}catch(e){toast('ההעתקה לא הצליחה',true)}};
-  D.querySelector('.wl')?.addEventListener('click',async e=>{const id=e.target.closest('[data-o]')?.dataset.o,d=docs.find(x=>x.id===id);if(!d)return;D.close();if(!await okToLeave())return;load(structuredClone(d),true);go('scan')})}
+  D.querySelector('.wl')?.addEventListener('click',async e=>{const id=e.target.closest('[data-o]')?.dataset.o,d=docs.find(x=>x.id===id);if(!d)return;D.close();if(!await okToLeave())return;try{load(await full(d),true);go('scan')}catch(x){console.error(x);toast('המסמך לא נפתח. נסה שוב',true)}})}
 
 /* ===== תזכורת גיבוי שבועית ===== */
 function backupNudge(){
@@ -1395,12 +1431,15 @@ async function okToLeave(){
 function load(d,s){doc=d;saved=s;rdSay('');for(const i in FL)$(i).classList.remove('auto');$('name').value=d.name;drawCats();drawFields();cur=d.pages.length?0:-1;setMode(d.pages.length?'edit':'live');putDraft()}
 $('bNew').onclick=async()=>{if(await okToLeave())load(blank(),true)};
 function thumb(p){return blobCanvas(p.out).then(c=>{const k=320/Math.max(c.width,c.height),t=mkCanvas(c.width*k,c.height*k),x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,t.width,t.height);return toBlob(t,'image/jpeg',.85)})}
+/* השמירה נכשלה: המסמך עדיין פתוח, ואפשר להציל אותו כ־PDF */
+function saveFail(d,e){const q=e?.name==='QuotaExceededError',D=openDlg('המסמך עוד לא נשמר',`<p>${q?'אין מספיק מקום במכשיר. מחק מסמכים ישנים ונסה שוב.':'השמירה לא הצליחה. המסמך עדיין פתוח ושום דבר לא נמחק.'}</p><div class="df"><button class="btn" id="fA">נסה לשמור שוב</button><button class="btn alt" id="fP">${ic('down')}הורד PDF</button></div><p><small dir="ltr">${esc(String(e?.name||'')+': '+String(e?.message||e)).slice(0,160)}</small></p>`,'var(--coral)');
+  $('fA').onclick=async()=>{$('fA').disabled=true;D.close();await saveDoc()};$('fP').onclick=()=>pdfOf(d)}
 async function saveDoc(){
   if(!doc.pages.length)return false;const d=doc;
   try{d.name=nameOf(d);if(d===doc)$('name').value=d.name;d.updated=Date.now();learnFix(d);if(!d.status&&d.cat!=='אישי'&&!docs.some(x=>x.id===d.id))d.status='wait';d.thumb=await thumb(d.pages[0]);
     let dir=null;try{if(S.fileToo)dir=await folderReady()}catch(e){}
     await dbPut(d)}
-  catch(e){console.error(e);toast(e?.name==='QuotaExceededError'?'אין מספיק מקום במחשב. מחק מסמכים ישנים ונסה שוב':'השמירה לא הצליחה. המסמך עדיין פתוח, נסה שוב',true);return false}
+  catch(e){console.error(e);saveFail(d,e);return false}
   navigator.storage?.persist?.();saved=true;await putDraft();await refresh();drawSave();
   if(S.fileToo){try{const w=await toComputer(d);toast(`נשמר ב"המסמכים שלי" וגם ${w}`)}catch(e){console.error(e);toast('נשמר ב"המסמכים שלי", אבל הקובץ לא נכתב לתיקייה',true)}}
   else toast('נשמר ב"המסמכים שלי"');
@@ -1724,7 +1763,7 @@ $('bDelAll').onclick=()=>{
   const D=openDlg('מחיקת מסמכים',`<p>${n===1?'יימחק':'יימחקו'} <b>${what}</b> ${esc(where)}. אי אפשר לשחזר אחרי המחיקה.</p><p>קובצי PDF שכבר ירדו למחשב לא יימחקו.</p><div class="df"><button class="btn red" id="dY">מחק ${what}</button><button class="btn alt" id="dB">גבה קודם</button><button class="btn alt" id="dN">ביטול</button></div>`,'var(--coral)');
   let armed=0;$('dN').onclick=()=>D.close();$('dB').onclick=backup;$('dN').focus();
   $('dY').onclick=async()=>{if(!armed){armed=Date.now();$('dY').textContent='בטוח? לחץ שוב למחיקה';return}if(Date.now()-armed<500)return;$('dY').disabled=true;
-    try{const ids=new Set(l.map(d=>d.id));await tx('docs','readwrite',s=>{ids.forEach(i=>s.delete(i))});if(ids.has(doc.id)){const a=$('archive').hidden;load(blank(),true);if(!a)$('live').hidden=true}await refresh();D.close();toast(n===1?'המסמך נמחק':`${n} מסמכים נמחקו`)}
+    try{const ids=new Set(l.map(d=>d.id));await dbDel([...ids]);if(ids.has(doc.id)){const a=$('archive').hidden;load(blank(),true);if(!a)$('live').hidden=true}await refresh();D.close();toast(n===1?'המסמך נמחק':`${n} מסמכים נמחקו`)}
     catch(e){console.error(e);await refresh().catch(()=>{});D.close();toast('המחיקה לא הצליחה. נסה שוב',true)}}};
 /* --- דוח Excel --- */
 const xe=v=>String(v??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1768,8 +1807,8 @@ $('folders').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f){f
 $('q').oninput=drawArch;$('bClearQ').onclick=()=>{$('q').value='';drawArch();$('q').focus()};
 $('shelf').onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='scan')return go('scan');
   let d=docs.find(x=>x.id===e.target.closest('[data-id]').dataset.id);if(!d)return;
-  if(a==='open'){if(doc.id===d.id)return go('scan');if(!await okToLeave())return;load(structuredClone(d),true);return go('scan')}
-  if(a==='st')return nextSt(d);if(a==='mail')return mailDlg(d);if(a==='wa')return waDlg(d);if(a==='pdf')return pdfOf(d);if(a==='print')return printDoc(d);
+  if(a==='open'){if(doc.id===d.id)return go('scan');if(!await okToLeave())return;try{load(await full(d),true)}catch(x){console.error(x);return toast('המסמך לא נפתח. נסה שוב',true)}return go('scan')}
+  if(a==='st')return nextSt(d);if(a!=='del')try{d=await full(d)}catch(x){console.error(x);return toast('המסמך לא נפתח. נסה שוב',true)}if(a==='mail')return mailDlg(d);if(a==='wa')return waDlg(d);if(a==='pdf')return pdfOf(d);if(a==='print')return printDoc(d);
   if(await ask('מחיקת מסמך',`למחוק את "${d.name}"? אי אפשר לשחזר אחרי המחיקה.`,[['y','מחק','red'],['n','ביטול','alt']])==='y'){
     try{await dbDel(d.id);if(doc.id===d.id)load(blank(),true);await refresh();toast('המסמך נמחק')}catch(x){toast('המחיקה לא הצליחה. נסה שוב',true)}}};
 function go(s){const A=s==='archive';scrollTo(0,0);$('archive').hidden=!A;$('scan').hidden=A;$('tArch').setAttribute('aria-selected',A);$('tScan').setAttribute('aria-selected',!A);
@@ -1777,9 +1816,9 @@ function go(s){const A=s==='archive';scrollTo(0,0);$('archive').hidden=!A;$('sca
 $('tScan').onclick=()=>{if(!$('archive').hidden)go('scan')};$('tArch').onclick=()=>{if($('archive').hidden){if(mode==='crop'||mode==='stick')setMode('edit');go('archive')}};
 
 /* --- הגדרות וגיבוי --- */
-async function backup(){const all=await dbAll();if(!all.length&&!contacts.length)return toast('אין עדיין מה לגבות',true);toast('מכין גיבוי…');
+async function backup(){const all=docs.slice();if(!all.length&&!contacts.length)return toast('אין עדיין מה לגבות',true);toast('מכין גיבוי…');
     const parts=['{"app":"sorkon","v":1,"docs":['];
-    for(let i=0;i<all.length;i++){const{id,name,sup,num,note,cat,created,updated,sent,status,pages,thumb}=all[i],o={id,name,sup,num,note,cat,created,updated,sent,status,thumb:await b64(thumb),pages:[]};for(const p of pages)o.pages.push({out:await b64(p.out),ow:p.ow,oh:p.oh});parts.push((i?',':'')+JSON.stringify(o))}
+    for(let i=0;i<all.length;i++){const{id,name,sup,num,note,cat,created,updated,sent,status,pages,thumb}=await full(all[i]),o={id,name,sup,num,note,cat,created,updated,sent,status,thumb:await b64(thumb),pages:[]};for(const p of pages)o.pages.push({out:await b64(p.out),ow:p.ow,oh:p.oh});parts.push((i?',':'')+JSON.stringify(o))}
     parts.push('],"contacts":'+JSON.stringify(contacts)+',"groups":'+JSON.stringify(groups())+',"words":'+JSON.stringify(S.words||[])+'}');S.lastBk=Date.now();saveS();download(new Blob(parts,{type:'application/json'}),`גיבוי סורקון ${dstr(Date.now())}.json`);toast(`הגיבוי ירד למחשב (${all.length} מסמכים)`)}
 async function setDlg(){
   let dn='';try{dirH=dirH===undefined?await kvGet('dir'):dirH;dn=dirH?.name||''}catch(e){}
@@ -1825,7 +1864,7 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')
 /* --- התחלה --- */
 (async()=>{
   drawAuto();drawCats();drawFields();drawSrc();setMode('live');loop();startCam();setTimeout(backupNudge,3500);
-  try{contacts=await kvGet('contacts')||[];await refresh();const d=await kvGet('draft');if(d?.pages?.length&&!doc.pages.length){load(d,false);toast('המשכנו מהמסמך שלא נשמר')}}
+  try{contacts=await kvGet('contacts')||[];await refresh();setTimeout(upgradeDocs,5000);let d=await kvGet('draft');if(d?.pages?.length)try{d=await full(d,'draft')}catch(e){console.warn(e);d=null}if(d?.pages?.length&&!doc.pages.length){load(d,false);toast('המשכנו מהמסמך שלא נשמר')}}
   catch(e){console.error(e);toast('הדפדפן חוסם שמירה. אל תשתמש בגלישה פרטית',true)}
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
