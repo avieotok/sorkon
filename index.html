@@ -193,6 +193,7 @@ img.res{cursor:zoom-in}.view.zoom{display:block;overflow:auto}.view.zoom img.res
 .topd{margin-top:8px}.vp{display:flex;flex-wrap:wrap;gap:6px}.vp:empty{display:none}.vp span{background:#DDF3E4;border-radius:8px;padding:3px 10px;font-weight:600}.h-row2{display:flex;justify-content:space-between}.db details{background:var(--sky);border-radius:11px;padding:8px 13px}.db summary{font-weight:700;cursor:pointer}
 .barv{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3}.barv video{width:100%;height:100%;object-fit:cover;display:block}.barv i{position:absolute;inset:27% 7%;border:4px solid var(--sun);border-radius:14px}.barv i::after{content:"";position:absolute;inset-inline:4%;top:50%;height:3px;background:#F0525D;animation:bl 1.7s ease-in-out infinite alternate}@keyframes bl{from{top:12%}to{top:86%}}#bT{font-weight:700;text-align:center;margin:9px 0}.numc{border:2px solid var(--indigo);border-radius:9px;padding:4px 13px;font-weight:700;margin-top:9px}
 @media(max-width:860px){.qa button{padding:1px 8px 1px 6px;font-size:14px}}
+.hbtns .upd{background:var(--sun);color:var(--ink)}
 /* dialogs */
 dialog{border:0;border-radius:18px;padding:0;color:var(--ink);width:min(530px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);box-shadow:0 18px 60px #0b0a3266}
 dialog::backdrop{background:#1d1b5499}
@@ -275,6 +276,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
   </div>
   <div class="hbtns">
     <button id="bInstall" hidden title="התקנה במחשב"><svg class="i"><use href="#down"/></svg><span>התקנה במחשב</span></button>
+    <button id="bUpd" class="upd" hidden title="יש גרסה חדשה"><svg class="i"><use href="#rot"/></svg><span>עדכן</span></button>
     <button id="bSet" title="הגדרות" aria-label="הגדרות"><svg class="i"><use href="#gear"/></svg><span>הגדרות</span></button>
   </div>
 </header>
@@ -418,6 +420,8 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
 <script>
 /* ===== עיבוד תמונה: זיהוי מסמך, יישור, ניקוי, PDF ===== */
 function mkCanvas(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c}
+/* משחרר זיכרון של תמונה גדולה מיד. באייפון הזיכרון לתמונות מוגבל */
+const freeC=c=>{if(c)c.width=c.height=1};
 function polyArea(p){let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return Math.abs(a)/2}
 function convexHull(pts){
   pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -878,22 +882,40 @@ async function addPage(c,stay){
     const q=ph?null:detectQuad(c,c.width,c.height,480);
     const p={id:uid(),orig:await toBlob(c,'image/jpeg',.95),quad:q,filter:ph?'orig':S.filter,sh:S.sharp,rot:0,...(ph?{photo:1}:{})};
     await render(p,c);d.pages.push(p);
-    if(d!==doc)return;autoRead(d,p);
-    dirty();cur=d.pages.length-1;drawPages();
+    if(d!==doc)return;dirty();putDraft();setTimeout(()=>autoRead(d,p),60);
+    cur=d.pages.length-1;drawPages();
     if(stay)toast(`דף ${d.pages.length} צולם`);else{setMode('edit');if(ph)addMenu('לסמן את הנזק?');else if(!q)toast('לא זוהו פינות. אפשר לסמן אותן ב"תקן פינות"');else if(docTip(q,c.width,c.height)==='far')toast('המסמך קטן בתמונה. לחץ "מצא מרחק" לפני הצילום הבא, ומצא את המרחק הטוב ביותר',true)}
   }finally{$('busy').hidden=true}
 }
 /* דף שהגיע מסורק: בלי חיתוך ובלי שינוי, באיכות המלאה */
 async function addScan(c){const d=doc,p={id:uid(),scan:1,orig:await toBlob(c,'image/jpeg',.93),quad:null,filter:S.scanFilter||'orig',sh:S.sharp,rot:0};
   await render(p,c);d.pages.push(p);if(d!==doc)return;autoRead(d,p);dirty();cur=d.pages.length-1;drawPages()}
-async function addFile(f){if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){$('busy').hidden=false;try{await pdfCanvases(f,addScan)}finally{$('busy').hidden=true}setMode('edit')}else await addPage(await blobCanvas(f))}
+async function addFile(f){if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){$('busy').hidden=false;try{await pdfCanvases(f,addScan)}finally{$('busy').hidden=true}setMode('edit')}else{$('busy').hidden=false;await new Promise(r=>setTimeout(r,20));let c;try{c=await blobCanvas(f)}catch(e){$('busy').hidden=true;throw e}await addPage(c)}}
+/* החידוד הכבד רץ ברקע, בלי לתקוע את המסך. הדף מופיע מיד בגרסה מהירה, ומתחלף כשהחידוד מוכן */
+let crW,crN=0;const crJ=new Map(),jobs=new WeakMap();
+function cleanBg(c,mode,lv,up){
+  const local=()=>new Promise(r=>setTimeout(()=>r(clean(c,mode,lv,up)),20));
+  try{if(crW===undefined){const src=[blurSigma,gauss,deblur,sharpen,clean].map(String).join('\n')+`;onmessage=e=>{const{id,w,h,buf,mode,lv,up}=e.data;try{const im={data:new Uint8ClampedArray(buf),width:w,height:h},c={width:w,height:h,getContext:()=>({getImageData:()=>im,putImageData(){}})};clean(c,mode,lv,up);postMessage({id,buf},[buf])}catch(x){postMessage({id,err:String(x)})}}`;
+      crW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));crW.onmessage=e=>{const f=crJ.get(e.data.id);crJ.delete(e.data.id);f?.(e.data)};crW.onerror=()=>{crW=null;crJ.forEach(f=>f({err:1}));crJ.clear()}}}
+  catch(e){crW=null}
+  if(!crW)return local();const x=c.getContext('2d',{willReadFrequently:true}),im=x.getImageData(0,0,c.width,c.height),id=++crN,buf=im.data.buffer;
+  return late(new Promise((r,j)=>{crJ.set(id,m=>{if(m.err)return j(Error(m.err));x.putImageData(new ImageData(new Uint8ClampedArray(m.buf),c.width,c.height),0,0);r(c)});crW.postMessage({id,w:c.width,h:c.height,buf,mode,lv,up},[buf])}),60000).catch(e=>{crJ.delete(id);try{crW?.terminate()}catch(x){}crW=undefined;throw e})}
+const refined=async d=>{const l=(d.pages||[d]).map(p=>jobs.get(p)).filter(Boolean);if(!l.length)return;$('busyT').textContent='מסיים לחדד את הדף…';$('busy').hidden=false;try{await Promise.all(l)}finally{$('busy').hidden=true;$('busyT').textContent='מעבד את הדף…'}};
+/* מסמך שנשמר לפני שהחידוד הסתיים: התמונה החדה מחליפה בשקט את המהירה */
+let savingD=null;const lateD=new WeakSet();
+async function resave(d){if(doc.id===d.id&&doc!==d)return;const c=docs.find(x=>x.id===d.id);if(!c)return;d.status=c.status;d.sent=c.sent;d.thumb=await thumb(d.pages[0]);await dbPut(d);await refresh()}
+async function finish(p,o,my){
+  if(p.rot)o=rotCanvas(o,o.width,o.height,p.rot);let cl=null;if(p.st?.length){cl=await toBlob(o);await fontReady();p.st.forEach(k=>drawSticker(o.getContext('2d'),k,o.width,o.height))}
+  const b=await toBlob(o,'image/jpeg',.92);if(my!==p.tok)return false;p.clean=cl;p.out=b;p.ow=o.width;p.oh=o.height;return true}
 async function render(p,c){
-  const my=p.tok=(p.tok||0)+1;
+  const my=p.tok=(p.tok||0)+1,d=doc;jobs.delete(p);
   c=c||await blobCanvas(p.orig);
   let o;if(p.quad)o=warp(c,p.quad);else{const m=Math.min(1,(p.scan?3300:2480)/Math.max(c.width,c.height));o=mkCanvas(c.width*m,c.height*m);o.getContext('2d').drawImage(c,0,0,o.width,o.height)}
-  const lv=p.filter==='orig'?0:p.sh??S.sharp;o=clean(o,p.filter,lv,o.upscale);if(p.rot)o=rotCanvas(o,o.width,o.height,p.rot);
-  let cl=null;if(p.st?.length){cl=await toBlob(o);await fontReady();p.st.forEach(k=>drawSticker(o.getContext('2d'),k,o.width,o.height))}
-  const b=await toBlob(o,'image/jpeg',.92);if(my!==p.tok)return;p.clean=cl;p.out=b;p.ow=o.width;p.oh=o.height;
+  const lv=p.filter==='orig'?0:p.sh??S.sharp,up=o.upscale;let raw=null;if(lv){raw=mkCanvas(o.width,o.height);raw.getContext('2d',{willReadFrequently:true}).drawImage(o,0,0)}
+  if(raw)p.q=1;else delete p.q;
+  await finish(p,clean(o,p.filter,0,up),my);
+  if(raw&&my===p.tok){const job=cleanBg(raw,p.filter,lv,up).then(async o=>{const k=my===p.tok&&await finish(p,o,my);freeC(raw);return k}).then(ok=>{if(jobs.get(p)===job)jobs.delete(p);if(!ok||!d.pages.includes(p))return;delete p.q;if(d===doc){if(!saved)dirty();drawPages();if(d.pages[cur]===p)showCur(true)}
+    if(savingD===d)lateD.add(d);else if((d!==doc||saved)&&docs.some(x=>x.id===d.id))return resave(d)}).catch(e=>{console.warn('refine',e);if(jobs.get(p)===job)jobs.delete(p)});jobs.set(p,job)}
 }
 async function redo(p){$('busy').hidden=false;await new Promise(r=>setTimeout(r,30));
   try{await render(p);dirty();drawPages();showCur()}catch(e){console.error(e);toast('העיבוד לא הצליח. נסה שוב',true)}finally{$('busy').hidden=true}}
@@ -907,7 +929,7 @@ function setMode(m){
   if(L){autoArmed=!S.auto||!doc.pages.length;steadyQ=null;cur=-1}
   if(!E)$('view').classList.remove('zoom');if(!L){$('focus').hidden=true;$('bFocus').setAttribute('aria-pressed',false)}
   drawPages();if(E)showCur()}
-function showCur(){const p=doc.pages[cur];if(!p||mode!=='edit')return;$('res').src=urlOf(p.out);
+function showCur(soft){const p=doc.pages[cur];if(!p||mode!=='edit')return;$('res').src=urlOf(p.out);if(soft)return;
   $('filters').innerHTML=FILTERS.map(f=>`<button class="tool" data-f="${f[0]}" aria-pressed="${p.filter===f[0]}">${f[1]}</button>`).join('');$('bMove').hidden=cur===0;$('bSharp').textContent='חידוד: '+SHARP[p.sh??S.sharp];$('bSharp').hidden=p.filter==='orig';$('view').classList.remove('zoom');$('res').style.width=''}
 $('bSharp').onclick=()=>{const p=doc.pages[cur];if(!p||!$('busy').hidden)return;p.sh=S.sharp=((p.sh??S.sharp)+1)%4;saveS();redo(p)};
 $('res').onclick=e=>{const v=$('view'),r=$('res'),b=r.getBoundingClientRect(),fx=(e.clientX-b.left)/b.width,fy=(e.clientY-b.top)/b.height;if(v.classList.toggle('zoom')){r.style.width=Math.max(b.width*2,doc.pages[cur].ow*.75)+'px';const n=r.getBoundingClientRect();v.scrollLeft+=n.left+n.width*fx-e.clientX;v.scrollTop+=n.top+n.height*fy-e.clientY}else r.style.width=''};
@@ -1129,7 +1151,7 @@ const QUICK=['התקבל!','דחוף!','חסר בסחורה','נופק','לטי�
 const isSt=k=>k?.kk==='stamp';
 const newK=n=>{const y=.22+.16*(ks.length%4),p=S.sp||{},st=n==='stamp';if(n==='arrow')return{kk:'arrow',t:'',c:S.mkC||'#E01F2D',x:.5,y:.45,s:.3,f:1,r:-35};if(n==='circle')return{kk:'circle',t:'',c:S.mkC||'#E01F2D',x:.5,y:.45,s:.4,a:.7,f:1,r:0};return st?{kk:'stamp',t:p.t||'התקבל',u:dstr(Date.now()),sh:p.sh||'rect',c:p.c||'#1B4FB8',x:.5,y,s:p.s||.42,f:p.f||1,r:p.r??-10}
   :{t:'',c:S.stColor||'#FFE45C',x:.5,y,s:S.stSize||.42,f:S.stFont||.75,r:S.stTilt??-8}};
-async function openStick(n,add){const p=doc.pages[cur];if(!p||!$('busy').hidden)return;if(mode==='stick'&&add){ki=ks.push(add)-1;kPanel();return drawStick()}await fontReady();const had=p.st?.length&&p.clean;kimg=await blobCanvas(had?p.clean:p.out);
+async function openStick(n,add){const p=doc.pages[cur];if(!p||!$('busy').hidden)return;await refined(p);if(mode==='stick'&&add){ki=ks.push(add)-1;kPanel();return drawStick()}await fontReady();const had=p.st?.length&&p.clean;kimg=await blobCanvas(had?p.clean:p.out);
   ks=(had?p.st:[]).map(k=>({...k}));ki=add||n==='arrow'||n==='circle'?-1:ks.findLastIndex(k=>kind(k)===n);if(ki<0)ki=ks.push(add||newK(n))-1;
   setMode('stick');kPanel();drawStick();scrollTo(0,0);if(!isTouch&&!$('kTx').hidden){$('kT').focus();$('kT').select()}}
 function kPanel(){const k=ks[ki],on=!!k,st=isSt(k),n=kind(k),mk=n==='arrow'||n==='circle';$('kTx').hidden=$('kQ').hidden=mk||n==='sign';$('kFl').textContent=n==='circle'?'צורה':n==='arrow'||n==='sign'?'עובי הקו':'גודל הכיתוב';
@@ -1193,21 +1215,27 @@ addEventListener('resize',()=>drawStick());
 
 /* ===== קריאה מהמסמך: ברקוד ואז טקסט. הכל על המכשיר, שום דבר לא נשלח ===== */
 const here=n=>new URL(n,location.href).href;
+/* הקורא רץ ברקע (Worker), כדי שהמסך יישאר חופשי. אם אין אפשרות כזו, הוא רץ רגיל */
+let zxW,zxN=0;const zxJ=new Map();
+async function zxRead(im,o){
+  try{if(zxW===undefined){const src=`importScripts(${JSON.stringify(here('zxing.min.js'))});ZXingWASM.prepareZXingModule({overrides:{locateFile:()=>${JSON.stringify(here('zxing.wasm'))}}});onmessage=async e=>{const{id,b,w,h,o}=e.data;try{const r=await ZXingWASM.readBarcodes(new ImageData(new Uint8ClampedArray(b),w,h),o);postMessage({id,r:r.map(x=>({text:x.text,format:String(x.format),isValid:x.isValid,position:JSON.parse(JSON.stringify(x.position))}))})}catch(x){postMessage({id,err:String(x)})}}`;
+      zxW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));zxW.onmessage=e=>{const f=zxJ.get(e.data.id);zxJ.delete(e.data.id);f?.(e.data)};zxW.onerror=()=>{zxW=null;zxJ.forEach(f=>f({err:1}));zxJ.clear()}}}catch(e){zxW=null}
+  if(zxW){const id=++zxN,b=im.data.slice().buffer,m=await late(new Promise(r=>{zxJ.set(id,r);zxW.postMessage({id,b,w:im.width,h:im.height,o},[b])}),zxRead.up?7000:14000).catch(e=>({err:e}));zxRead.up=1;if(!m.err)return m.r;console.warn(m.err);zxW?.terminate();zxW=null}
+  await late(lib('zxing.min.js'),15000);if(!zxRead.ok){ZXingWASM.prepareZXingModule({overrides:{locateFile:()=>here('zxing.wasm')}});zxRead.ok=1}return late(ZXingWASM.readBarcodes(im,o),15000)}
 async function readBars(c,max=2600,opt={}){
-  await lib('zxing.min.js');if(!readBars.ok){ZXingWASM.prepareZXingModule({overrides:{locateFile:()=>here('zxing.wasm')}});readBars.ok=1}
-  const k=Math.min(1,max/Math.max(c.width,c.height)),t=mkCanvas(c.width*k,c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
-  const r=await ZXingWASM.readBarcodes(t.getContext('2d').getImageData(0,0,t.width,t.height),{tryHarder:true,maxNumberOfSymbols:8,...opt});
+  const k=Math.min(1,max/Math.max(c.width,c.height)),t=mkCanvas(c.width*k,c.height*k),g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,t.width,t.height);
+  const im=g.getImageData(0,0,t.width,t.height);freeC(t);const r=await zxRead(im,{tryHarder:true,maxNumberOfSymbols:8,...opt});
   return r.filter(x=>x.isValid!==false&&x.text).map(x=>({t:x.text.trim().replace(/^\*|\*$/g,''),f:String(x.format),q:['topLeft','topRight','bottomRight','bottomLeft'].map(n=>[x.position[n].x/k,x.position[n].y/k])}))}
 /* חידוד חזק לפסים של ברקוד קטן או מטושטש */
 function crisp(t,g,sh){const f=6,a=mkCanvas(t.width/f,t.height/f),b=mkCanvas(t.width,t.height),p=a.getContext('2d'),q=b.getContext('2d',{willReadFrequently:true});p.imageSmoothingQuality=q.imageSmoothingQuality='high';p.drawImage(t,0,0,a.width,a.height);q.drawImage(a,0,0,b.width,b.height);
-  const A=g.getImageData(0,0,t.width,t.height),B=q.getImageData(0,0,t.width,t.height).data,D=A.data;for(let i=0;i<D.length;i+=4){const v=D[i+1]+sh*(D[i+1]-B[i+1]);D[i]=D[i+1]=D[i+2]=v<0?0:v>255?255:v}g.putImageData(A,0,0)}
+  const A=g.getImageData(0,0,t.width,t.height),B=q.getImageData(0,0,t.width,t.height).data,D=A.data;for(let i=0;i<D.length;i+=4){const v=D[i+1]+sh*(D[i+1]-B[i+1]);D[i]=D[i+1]=D[i+2]=v<0?0:v>255?255:v}g.putImageData(A,0,0);freeC(a);freeC(b)}
 /* מחפש ברקוד בכל הדף. קודם בדף כולו, ואם אין מספר, בחלקים מוגדלים מהצילום המקורי. y הוא הגובה בדף, מ־0 עד 1 */
 async function pageBars(p,c){
-  const all=new Map(),add=(l,W,H,x=0,y=0,hh=H)=>l.forEach(b=>{if(!all.has(b.t))all.set(b.t,{t:b.t,f:b.f,y:(y+b.q.reduce((s,q)=>s+q[1],0)/4)/H,w:Math.hypot(b.q[1][0]-b.q[0][0],b.q[1][1]-b.q[0][1])/W})}),ok=()=>[...all.values()].some(barNum);
+  const t0=performance.now(),all=new Map(),add=(l,W,H,x=0,y=0,hh=H)=>l.forEach(b=>{if(!all.has(b.t))all.set(b.t,{t:b.t,f:b.f,y:(y+b.q.reduce((s,q)=>s+q[1],0)/4)/H,w:Math.hypot(b.q[1][0]-b.q[0][0],b.q[1][1]-b.q[0][1])/W})}),ok=()=>[...all.values()].some(barNum);
   const own=await readBars(c);add(own,c.width,c.height);
   if(!ok()&&p.orig){const o=await blobCanvas(p.orig);add(await readBars(o,3200),o.width,o.height);
     for(const sh of[0,3])for(let r=0;r<4&&!ok();r++)for(let k=0;k<2&&!ok();k++){const w=o.width*.56,h=o.height*.31,x=k*(o.width-w),y=r*(o.height-h)/3,z=sh?Math.min(1.5,2600/w):1,t=mkCanvas(w*z,h*z),g=t.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(o,x,y,w,h,0,0,t.width,t.height);if(sh)crisp(t,g,sh);
-      const l=await readBars(t,4000,sh?{binarizer:'GlobalHistogram'}:{});l.forEach(b=>b.q=b.q.map(q=>[q[0]/z,q[1]/z]));add(l,o.width,o.height,x,y);await new Promise(r=>setTimeout(r))}}
+      const l=await readBars(t,4000,sh?{binarizer:'GlobalHistogram'}:{});freeC(t);l.forEach(b=>b.q=b.q.map(q=>[q[0]/z,q[1]/z]));add(l,o.width,o.height,x,y);if(performance.now()-t0>14000)r=k=9}freeC(o)}
   return{own,all:[...all.values()]}}
 /* איזה ברקוד הוא מספר התעודה: זה שמכיל את המספר המודפס, או היחיד, או היחיד בראש הדף */
 function pickBar(nb,n){if(!nb.length)return'';if(n){const m=nb.filter(b=>b.t.includes(n)||n.includes(b.t));if(m.length)return m.sort((a,b)=>a.t.length-b.t.length)[0].t}
@@ -1215,12 +1243,18 @@ function pickBar(nb,n){if(!nb.length)return'';if(n){const m=nb.filter(b=>b.t.inc
 /* ברקוד של מוצר (EAN) הוא לא מספר תעודה */
 const barNum=b=>!/EAN|UPC|DataBar/i.test(b.f)&&/^[A-Za-z0-9][A-Za-z0-9\-\/]{2,19}$/.test(b.t)&&/\d{3}/.test(b.t);
 let ocrW=null,ocrT=0,ocrQ=Promise.resolve();
+/* באייפון המאגר הפנימי של הקורא נתקע, ולכן קובץ השפה נטען כאן ונמסר לו ישר. לכל שלב יש הגבלת זמן */
+const simd=()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}};
+let hebD=null;
+const ocrStop=()=>{const w=ocrW;ocrW=null;w?.then(x=>x.terminate()).catch(()=>{})};
 async function ocr(c){
-  await lib('tess.min.js');clearTimeout(ocrT);
-  ocrW=ocrW||Tesseract.createWorker('heb',1,{workerPath:here('tess-worker.min.js'),corePath:here('tess-core.js'),langPath:here('.').replace(/\/$/,''),workerBlobURL:false});
-  try{const w=await ocrW,b=await toBlob(c,'image/png');return(await w.recognize(b)).data.text}
-  catch(e){ocrW=null;throw e}
-  finally{clearTimeout(ocrT);ocrT=setTimeout(()=>{ocrW?.then(w=>w.terminate()).catch(()=>{});ocrW=null},90000)}}
+  clearTimeout(ocrT);await late(lib('tess.min.js'),20000);
+  try{
+    if(!ocrW){hebD=hebD||new Uint8Array(await late(fetch(here('heb.traineddata.gz')).then(r=>{if(!r.ok)throw Error('heb '+r.status);return r.arrayBuffer()}),30000));
+      ocrW=new Promise((r,j)=>Tesseract.createWorker([{code:'heb',data:hebD.slice()}],1,{workerPath:here('tess-worker.min.js'),corePath:here(simd()?'tess-core.js':'tess-core-basic.js'),workerBlobURL:false,cacheMethod:'none',errorHandler:e=>j(Error('ocr '+(e?.message||e)))}).then(r,j))}
+    const w=await late(ocrW,25000),b=await toBlob(c,'image/jpeg',.95);freeC(c);return(await late(w.recognize(b),25000)).data.text}
+  catch(e){ocrStop();throw e}
+  finally{clearTimeout(ocrT);ocrT=setTimeout(ocrStop,isTouch?15000:90000)}}
 const KEYN={'משלוח':/משלוח|תעוד/,'חשבונית':/חשבונית|חשבון/,'קבלה':/תעוד|קבלה|משלוח/,'הזמנה':/הזמנ/};
 function numIn(text,cat){ // המספר שליד המילים "תעודת משלוח", "חשבונית", "מספר" וכדומה
   const L=text.split('\n').map(l=>l.replace(/[\u200e\u200f\u202a-\u202e]/g,'').trim()).filter(Boolean),own=KEYN[cat]||/תעוד|חשבונית|הזמנ/,any=/משלוח|תעוד|חשבונית|הזמנ|קבלה|מספר|מס['׳`.]|אסמכתא/;let best=null;
@@ -1237,23 +1271,33 @@ function supIn(text){
   const L=text.split('\n');for(let i=0;i<L.length;i++){if(/לכבוד|לקוח|עבור/.test(L[i]+(L[i-1]||'')))continue;
     const m=L[i].match(/((?:[א-ת][א-ת"'״׳\-]*\s+){1,5})(בע["״'׳`]{1,2}מ|בעמ)/);if(m){const v=(m[1].trim()+' בע"מ').replace(/\s+/g,' '),f=(S.supFix||{})[v];return f!==undefined?f:nearSup(v)||v}}
   return''}
+let rdNow=null;
 const rdSay=(t,busy)=>{const e=$('rd');e.hidden=!t;e.className='rd'+(busy?' on':'');e.innerHTML=t||''};
-function setAuto(d,k,v){if(d!==doc||!v||(doc[k]||'').trim())return false;keepAuto(()=>doc[k]=v);d.auto={...(d.auto||{}),[k]:v};drawFields();const i=Object.keys(FL).find(x=>FL[x]===k);$(i).classList.add('auto');dirty();return true}
-async function readDoc(d,p,manual){
-  if(!p)return;const live=()=>d===doc&&d.pages.includes(p);let got=[],bars=[];rdSay('קורא מהמסמך…',true);
+/* ממלא גם מסמך שכבר נשמר או נסגר בזמן הקריאה */
+function setAuto(d,k,v){if(!v||(d[k]||'').trim())return false;
+  if(d!==doc){if(doc.id===d.id||!docs.some(x=>x.id===d.id))return false;const auto=d.name===autoName(d);d[k]=v;if(auto)d.name=autoName(d);resave(d).catch(e=>console.warn(e));return true}
+  const was=saved&&docs.some(x=>x.id===d.id);keepAuto(()=>doc[k]=v);d.auto={...(d.auto||{}),[k]:v};drawFields();const i=Object.keys(FL).find(x=>FL[x]===k);$(i).classList.add('auto');if(was){drawSave();resave(d).catch(e=>console.warn(e))}else dirty();return true}
+/* לעולם לא מסתובב בלי סוף: אחרי 45 שניות מפסיקים ומציעים דרך אחרת */
+const rdFail=e=>rdSay('לא הצלחתי לקרוא מהצילום. הקלד, הקלט, או לחץ "ברקוד". '+`<small dir="ltr">${esc(String(e?.message||e)).slice(0,70)}</small>`);
+async function readDoc(d,p,manual){const me=readNow(d,p,manual),mine=rdNow={d,p:me},on=()=>d===doc&&$('rd').classList.contains('on'),t=setTimeout(()=>{if(on())rdSay('עוד קורא. אפשר להמשיך לעבוד בינתיים…',true)},9000);
+  try{await late(me,45000)}catch(e){console.warn(e);if(on()){ocrStop();rdFail(e)}}finally{clearTimeout(t);if(rdNow===mine)rdNow=null}}
+async function readNow(d,p,manual){
+  if(!p)return;const rdSayD=(...a)=>{if(d===doc)rdSay(...a)},live=()=>d.pages.includes(p)&&(d===doc||doc.id!==d.id&&docs.some(x=>x.id===d.id)||savingD===d);let got=[],bars=[],own=[],r0;rdSayD('קורא מהמסמך…',true);
   try{
-    const c=await blobCanvas(p.clean||p.out);
-    try{const r=await pageBars(p,c);bars=r.all;r.own.forEach(b=>{const x=c.getContext('2d'),X=b.q.map(v=>v[0]),Y=b.q.map(v=>v[1]),m=c.width*.012;x.fillStyle='#fff';x.fillRect(Math.min(...X)-m,Math.min(...Y)-m*2,Math.max(...X)-Math.min(...X)+2*m,Math.max(...Y)-Math.min(...Y)+4*m)})}catch(e){console.warn(e)}
+    let c=await blobCanvas(p.clean||p.out);
+    try{const r=await pageBars(p,c);bars=r.all;own=r.own}catch(e){console.warn(e)}
+    if(!live())return;r0=c=>own.forEach(b=>{const x=c.getContext('2d'),X=b.q.map(v=>v[0]),Y=b.q.map(v=>v[1]),m=c.width*.012;x.fillStyle='#fff';x.fillRect(Math.min(...X)-m,Math.min(...Y)-m*2,Math.max(...X)-Math.min(...X)+2*m,Math.max(...Y)-Math.min(...Y)+4*m)});
     if(!live())return;const nb=bars.filter(barNum);let fromBar=false;const byBar=n=>{const v=pickBar(nb,n);if(v&&setAuto(d,'num',v)){got.push('num');fromBar=true;click()}};if(nb.length===1)byBar('');
     if(!(d.num||'').trim()||!(d.sup||'').trim()){
+      const job=jobs.get(p);if(job){await late(job,20000).catch(()=>{});if(!live())return;freeC(c);c=await blobCanvas(p.clean||p.out)}r0(c);
       const h=Math.round(c.height*.45),part=(y,H)=>{const k=Math.min(1.6,Math.max(.6,2000/c.width)),t=mkCanvas(c.width*k,H*k),x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,y,c.width,H,0,0,t.width,t.height);return t};
       const run=ocrQ.catch(()=>{}).then(()=>ocr(part(0,h)));ocrQ=run;let t=await run;if(!live())return;let n=numIn(t,d.cat);const s=supIn(t);
       if(!n&&!nb.length&&!(d.num||'').trim()){t=await ocr(part(h,c.height-h));if(!live())return;n=numIn(t,d.cat)}
       byBar(n);if(!nb.length&&setAuto(d,'num',n))got.push('num');if(setAuto(d,'sup',s))got.push('sup')}
     const more=bars.filter(b=>!((d.num||'').trim()&&b.t.includes((d.num||'').trim()))&&/^[\x20-\x7e]{3,24}$/.test(b.t)).slice(0,5);
     const say=got.length?fromBar?'מספר התעודה נקרא מהברקוד.':'מולא מהצילום. בדוק שזה נכון.':manual||more.length?((d.num||'').trim()?'לא נמצאו פרטים נוספים.':'לא נמצא מספר ברור. הקלד או הקלט אותו.'):'';
-    rdSay(say+(more.length?` <span>ברקודים: ${more.map(b=>`<button data-b="${esc(b.t)}">${esc(b.t)}</button>`).join('')}</span>`:''))}
-  catch(e){console.warn(e);if(live())rdSay(manual?'הקריאה לא הצליחה. בדוק חיבור לאינטרנט ונסה שוב.':'')}}
+    rdSayD(say+(more.length?` <span>ברקודים: ${more.map(b=>`<button data-b="${esc(b.t)}">${esc(b.t)}</button>`).join('')}</span>`:''))}
+  catch(e){console.warn(e);if(live())rdSayD((got.length?'מספר התעודה נקרא, אבל הספק לא. ':'לא הצלחתי לקרוא מהצילום. הקלד, הקלט, או לחץ "ברקוד". ')+`<small dir="ltr">${esc(String(e?.message||e)).slice(0,70)}</small>`)}}
 const autoRead=(d,p)=>{if(S.autoRead&&!p.photo&&d===doc&&(!(d.num||'').trim()||d.pages.filter(x=>!x.photo).length===1&&!(d.sup||'').trim()))readDoc(d,p)};
 $('rd').onclick=e=>{const b=e.target.closest('[data-b]');if(b){keepAuto(()=>doc.num=b.dataset.b);drawFields();dirty();rdSay('')}};
 $('bRead').onclick=()=>{const p=doc.pages[cur]||doc.pages.find(x=>!x.photo);if(!p)return toast('צלם או סרוק מסמך, ואז לחץ "קרא"',true);readDoc(doc,p,true)};
@@ -1441,19 +1485,19 @@ async function okToLeave(){
   if(saved||!doc.pages.length)return true;
   const a=await ask('המסמך לא נשמר','לשמור אותו לפני שממשיכים?',[['s','שמור'],['d','אל תשמור','red'],['c','ביטול','alt']]);
   if(a==='s')return await saveDoc();return a==='d'}
-function load(d,s){doc=d;saved=s;rdSay('');for(const i in FL)$(i).classList.remove('auto');$('name').value=d.name;drawCats();drawFields();cur=d.pages.length?0:-1;setMode(d.pages.length?'edit':'live');putDraft()}
+function load(d,s){doc=d;saved=s;rdSay('');for(const i in FL)$(i).classList.remove('auto');$('name').value=d.name;drawCats();drawFields();cur=d.pages.length?0:-1;setMode(d.pages.length?'edit':'live');putDraft();d.pages.filter(p=>p.q&&p.orig&&!jobs.get(p)).forEach(p=>render(p).catch(e=>console.warn(e)))}
 $('bNew').onclick=async()=>{if(await okToLeave())load(blank(),true)};
 function thumb(p){return blobCanvas(p.out).then(c=>{const k=320/Math.max(c.width,c.height),t=mkCanvas(c.width*k,c.height*k),x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,t.width,t.height);return toBlob(t,'image/jpeg',.85)})}
 /* השמירה נכשלה: המסמך עדיין פתוח, ואפשר להציל אותו כ־PDF */
 function saveFail(d,e){const q=e?.name==='QuotaExceededError',D=openDlg('המסמך עוד לא נשמר',`<p>${q?'אין מספיק מקום במכשיר. מחק מסמכים ישנים ונסה שוב.':'השמירה לא הצליחה. המסמך עדיין פתוח ושום דבר לא נמחק.'}</p><div class="df"><button class="btn" id="fA">נסה לשמור שוב</button><button class="btn alt" id="fP">${ic('down')}הורד PDF</button></div><p><small dir="ltr">${esc(String(e?.name||'')+': '+String(e?.message||e)).slice(0,160)}</small></p>`,'var(--coral)');
   $('fA').onclick=async()=>{$('fA').disabled=true;D.close();await saveDoc()};$('fP').onclick=()=>pdfOf(d)}
 async function saveDoc(){
-  if(!doc.pages.length)return false;const d=doc;
+  if(!doc.pages.length)return false;const d=doc;if(S.fileToo){await refined(d);if(rdNow?.d===d){$('busyT').textContent='קורא את מספר התעודה…';$('busy').hidden=false;try{await late(rdNow.p,15000)}catch(e){}$('busy').hidden=true;$('busyT').textContent='מעבד את הדף…'}}savingD=d;
   try{d.name=nameOf(d);if(d===doc)$('name').value=d.name;d.updated=Date.now();learnFix(d);if(!d.status&&d.cat!=='אישי'&&!docs.some(x=>x.id===d.id))d.status='wait';d.thumb=await thumb(d.pages[0]);
     let dir=null;try{if(S.fileToo)dir=await folderReady()}catch(e){}
     await dbPut(d)}
-  catch(e){console.error(e);saveFail(d,e);return false}
-  navigator.storage?.persist?.();saved=true;await putDraft();await refresh();drawSave();
+  catch(e){savingD=null;console.error(e);saveFail(d,e);return false}
+  navigator.storage?.persist?.();saved=true;await putDraft();await refresh();drawSave();savingD=null;if(lateD.delete(d))resave(d).catch(e=>console.warn(e));
   if(S.fileToo){try{const w=await toComputer(d);toast(`נשמר ב"המסמכים שלי" וגם ${w}`)}catch(e){console.error(e);toast('נשמר ב"המסמכים שלי", אבל הקובץ לא נכתב לתיקייה',true)}}
   else toast('נשמר ב"המסמכים שלי"');
   return true}
@@ -1479,7 +1523,7 @@ async function printIOS(d){
   $('pGo').onclick=async()=>{try{await go();S.printSeen=true;saveS();D.close()}catch(e){if(e.name!=='AbortError'){console.warn(e);toast('חלון ההדפסה לא נפתח. נסה שוב',true)}}};return true}
 async function printDoc(d){if(isIOS&&await printIOS(d))return;const p=$('print');p.innerHTML=d.pages.map(g=>`<div><img src="${urlOf(g.out)}"></div>`).join('');await Promise.all([...p.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));window.print()}
 
-$('bPdf').onclick=()=>pdfOf(doc);$('bPrint').onclick=()=>printDoc(doc);$('bMail').onclick=()=>mailDlg(doc);$('bWa').onclick=()=>waDlg(doc);
+for(const[i,f]of[['bPdf',pdfOf],['bPrint',printDoc],['bMail',mailDlg],['bWa',waDlg]])$(i).onclick=async()=>{const d=doc;await refined(d);f(d)};
 
 /* --- שליחה --- */
 const remember=(k,v)=>{if(!v)return;S[k]=[v,...S[k].filter(x=>x!==v)].slice(0,12);saveS()};
@@ -1639,7 +1683,7 @@ function suggest(inp,box,k,after){
   const pick=i=>{const o=l[i];if(!o)return;inp.value=multi?inp.value.slice(0,inp.value.length-part().length).trimEnd()+(inp.value.length>part().length?' ':'')+o.v+', ':o.v;l=[];draw();inp.focus();after?.()};
   inp.oninput=()=>{const q=part().trim();l=findC(q,k);if(l.length===1&&l[0].v.toLowerCase()===q.toLowerCase())l=[];at=0;draw();after?.()};
   inp.onkeydown=e=>{if(!l.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at=(at+(e.key==='ArrowDown'?1:l.length-1))%l.length;draw()}else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();pick(at)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();l=[];draw()}};
-  inp.onblur=()=>setTimeout(()=>{l=[];if(box.isConnected)draw()},150);
+  inp.onblur=()=>setTimeout(()=>{if(document.activeElement===inp)return;l=[];if(box.isConnected)draw()},150);
   box.onpointerdown=e=>e.preventDefault();
   box.onclick=e=>{const b=e.target.closest('[data-i]');if(b)pick(+b.dataset.i)};
 }
@@ -1868,6 +1912,10 @@ async function setDlg(){
     catch(x){console.error(x);toast('זה לא קובץ גיבוי תקין של סורקון',true)}};
 }
 $('bSet').onclick=setDlg;
+/* גרסה חדשה: הטעינה מיידית מהמכשיר, והעדכון יורד ברקע */
+let newV=false;const canSwap=()=>!doc.pages.length&&!$('dlg').open&&mode==='live'&&!(doc.num||doc.sup||doc.note||doc.name);
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data!=='new-version')return;newV=true;if(performance.now()<20000&&canSwap())location.reload();else $('bUpd').hidden=false});
+$('bUpd').onclick=async()=>{await putDraft();location.reload()};
 let inst;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('bInstall').hidden=false});
 $('bInstall').onclick=async()=>{inst?.prompt();await inst?.userChoice;$('bInstall').hidden=true};
 addEventListener('appinstalled',()=>$('bInstall').hidden=true);
@@ -1879,7 +1927,7 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')
   drawAuto();drawCats();drawFields();drawSrc();setMode('live');loop();startCam();setTimeout(backupNudge,3500);
   try{contacts=await kvGet('contacts')||[];await refresh();setTimeout(upgradeDocs,5000);let d=await kvGet('draft');if(d?.pages?.length)try{d=await full(d,'draft')}catch(e){console.warn(e);d=null}if(d?.pages?.length&&!doc.pages.length){load(d,false);toast('המשכנו מהמסמך שלא נשמר')}}
   catch(e){console.error(e);toast('הדפדפן חוסם שמירה. אל תשתמש בגלישה פרטית',true)}
-  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
 </body>
