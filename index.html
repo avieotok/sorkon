@@ -182,6 +182,7 @@ img.res{cursor:zoom-in}.view.zoom{display:block;overflow:auto}.view.zoom img.res
 .tool svg.i{width:21px;height:21px}.bar .tool{padding-inline:9px;gap:5px}.tabs button{white-space:nowrap}
 @media(max-width:860px){.tabs button{gap:5px;padding-inline:6px}.tabs svg.i{width:23px;height:23px}.bar .tool{font-size:14.5px;padding-inline:7px}.bar .tool svg.i{width:19px;height:19px}}
 .qa{display:flex;gap:5px}.qa button{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--line);border-radius:20px;padding:1px 11px 1px 9px;font-weight:700;font-size:14.5px;min-height:30px}.qa button:hover{border-color:var(--indigo)}.qa svg.i{width:20px;height:20px}
+.clr{grid-column:1/-1;justify-self:end;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border-radius:20px;background:#fff;border:2px solid #F3B4BA;color:#B3202E;font-weight:700}.clr:disabled{opacity:.45}.clr svg.i{width:18px;height:18px}
 .mf{position:relative;min-width:0}.mf .inp{padding-inline-end:46px}#fSup::-webkit-calendar-picker-indicator{display:none!important}
 .mc{display:flex;align-items:center;justify-content:center;width:42px;min-height:40px;border-radius:9px;flex:none}.mf .mc{position:absolute;inset-inline-end:2px;top:0;bottom:0;margin:auto}.mc svg.i{width:23px;height:23px}
 .expr .mc{background:#fff;border:2px solid var(--line)}#fExpT{flex:1 1 100%}#fExpT[hidden]{display:none}
@@ -303,6 +304,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
       <div class="mf"><input class="inp" id="fSup" list="supL" maxlength="60" autocomplete="off" placeholder="ספק" aria-label="ספק"><button type="button" class="mc" data-mic="fSup" aria-pressed="false" title="הקראה בקול"><svg class="i"><use href="#mic"/></svg></button></div><datalist id="supL"></datalist>
       <div class="mf"><input class="inp" id="fNum" maxlength="40" autocomplete="off" placeholder="מספר תעודה" aria-label="מספר תעודה"><button type="button" class="mc" data-mic="fNum" aria-pressed="false" title="הקראה בקול"><svg class="i"><use href="#mic"/></svg></button></div>
       <div class="mf w"><input class="inp" id="fNote" maxlength="200" autocomplete="off" placeholder="הערה, למשל: חסר ארגז" aria-label="הערה"><button type="button" class="mc" data-mic="fNote" aria-pressed="false" title="הקראה בקול"><svg class="i"><use href="#mic"/></svg></button></div>
+      <button type="button" class="clr" id="bClr" disabled></button>
       <p class="rd" id="rd" role="status" hidden></p><p class="dup" id="dup" hidden></p>
     </div>
     <div class="cats" id="cats" role="group" aria-label="תיקייה"></div>
@@ -970,10 +972,18 @@ function drawPages(){
   $('pages').innerHTML=n?doc.pages.map((p,i)=>`<button class="pg" data-i="${i}" aria-current="${i===cur}" aria-label="דף ${i+1}"><img src="${urlOf(p.out)}" alt=""><b>${i+1}</b></button>`).join(''):'<div class="empty">הדפים שתצלם יופיעו כאן</div>';
   for(const b of ['bSave','bMail','bWa','bPrint','bPdf'])$(b).disabled=!n;
   $('bNew').hidden=!n;drawSave()}
-function drawSave(){const ok=saved&&doc.pages.length;$('bSave').classList.toggle('ok',!!ok);$('bSave').innerHTML=ic(ok?'check':'save')+`<span>${ok?'המסמך נשמר':'שמור מסמך'}</span>`;$('name').placeholder=autoName(doc)}
+function drawSave(){const ok=saved&&doc.pages.length;$('bSave').classList.toggle('ok',!!ok);$('bSave').innerHTML=ic(ok?'check':'save')+`<span>${ok?'המסמך נשמר':'שמור מסמך'}</span>`;$('name').placeholder=autoName(doc);drawClr()}
 function drawCats(){const g=grpOf(doc.cat);$('cats').innerHTML=`<div class="grps">${GRPS.map(x=>`<button data-g="${x[0]}" style="--c:${x[2]}" aria-pressed="${x===g}">${ic(x[3])}${x[1]}</button>`).join('')}</div>`+g[4].map(id=>{const c=catOf(id);return`<button data-c="${id}" style="--c:${c[2]}" aria-pressed="${doc.cat===id}">${subIc(id)}${subN(id)}</button>`}).join('');const pr=isPers(doc.cat);$('fSup').placeholder=pr?'חנות או מוצר':'ספק';$('fNum').placeholder=pr?'מספר או דגם':'מספר תעודה';drawExp()}
 $('cats').onclick=e=>{const gb=e.target.closest('[data-g]')?.dataset.g,g=GRPS.find(x=>x[0]===gb);if(g&&g===grpOf(doc.cat))return;
   const c=g?(g[4].includes(S['last'+gb])?S['last'+gb]:g[4][0]):e.target.closest('[data-c]')?.dataset.c;if(!c)return;S['last'+grpOf(c)[0]]=c;keepAuto(()=>doc.cat=S.cat=c);saveS();drawCats();doc.pages.length?dirty():drawSave()};
+/* ניקוי כל השדות בלחיצה, עם אפשרות להחזיר. הדפים, הסוג והחיבורים לא משתנים */
+var clrOld=null;
+function drawClr(){const b=$('bClr'),own=!!doc.name.trim()&&doc.name!==autoName(doc),any=own||['sup','num','note','exp'].some(k=>String(doc[k]||'').trim());if(any||clrOld?.d!==doc)clrOld=null;
+  b.disabled=!any&&!clrOld;b.innerHTML=clrOld?ic('rot')+'החזר את מה שנמחק':ic('x')+'נקה שדות'}
+$('bClr').onclick=()=>{micNext=null;micEnd();let back=clrOld;const F=['sup','num','note','exp'],v={};
+  if(back)Object.assign(doc,back.v);else{F.forEach(k=>v[k]=doc[k]||'');v.name=doc.name;v.auto=doc.auto;const auto=!!doc.name&&doc.name===autoName(doc);F.forEach(k=>doc[k]='');delete doc.auto;doc.name=auto?autoName(doc):''}
+  document.activeElement?.blur?.();$('name').value=doc.name;for(const i in FL)$(i).classList.remove('auto');$('fExpT').value='';$('fExpT').hidden=true;drawFields();rdSay('');drawExp();
+  clrOld=back?null:{d:doc,v};doc.pages.length?dirty():(drawSave(),putDraft());toast(back?'השדות חזרו':'השדות נוקו')};
 /* שם אוטומטי מתעדכן עם הפרטים, אלא אם כתבת שם משלך */
 function keepAuto(fn){const auto=!!doc.name&&doc.name===autoName(doc);fn();if(auto){doc.name=autoName(doc);$('name').value=doc.name}}
 const FL={fSup:'sup',fNum:'num',fNote:'note'};
@@ -983,7 +993,7 @@ function drawFields(){for(const i in FL)if(document.activeElement!==$(i)||$(i).v
 /* אזהרה כשאותה תעודה כבר נסרקה */
 function dupCheck(){const n=(doc.num||'').trim().toLowerCase(),s=(doc.sup||'').trim().toLowerCase(),h=n&&docs.find(d=>d.id!==doc.id&&(d.num||'').trim().toLowerCase()===n&&(!s||!(d.sup||'').trim()||d.sup.trim().toLowerCase()===s));
   $('dup').hidden=!h;if(h)$('dup').textContent=`שים לב: תעודה ${doc.num.trim()} כבר שמורה מ־${dstr(h.created)}`}
-$('name').oninput=e=>{doc.name=e.target.value;if(doc.pages.length)dirty()};
+$('name').oninput=e=>{doc.name=e.target.value;doc.pages.length?dirty():drawClr()};
 $('pages').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i==null)return;cur=+i;setMode('edit')};
 $('bShoot').onclick=()=>{if(stream&&(video.paused||video.readyState<2||stream.getVideoTracks()[0].readyState==='ended')){toast('המצלמה נפתחת. עוד רגע לחץ שוב');return startCam()}shoot()}; // תמיד המצלמה של סורקון, גם בטלפון
 $('fPhone').onchange=e=>$('file').onchange(e);$('bMore').onclick=()=>{setMode('live');if(S.src==='scan'&&S.direct)hScan()};
@@ -1586,7 +1596,7 @@ const expPill=d=>{if(!d.exp)return'';const n=expDays(d.exp),k=n<0?'bad':n<=expLe
 /* שינוי קטן במסמך שמור, בלי לפתוח אותו. אם הוא פתוח בעריכה, גם שם */
 async function patchDoc(id,o){const d=docs.find(x=>x.id===id);if(!d)return;Object.assign(d,o);if(doc.id===id)Object.assign(doc,o);await dbPut(d)}
 function drawExp(){const on=isPers(doc.cat)||!!doc.exp;$('expR').hidden=!on;$('fExp').value=doc.exp||'';$('eCal').hidden=!doc.exp;$('eX').hidden=!doc.exp;$('eQ').hidden=!!doc.exp;$('bLink').hidden=!isPers(doc.cat)&&!mates(doc).length;const n=mates(doc).length;$('bLink').querySelector('span').textContent=n?`מחובר ל־${n===1?'מסמך אחד':n+' מסמכים'}`:'חבר למסמך אחר'}
-function setExp(v){doc.exp=v||'';drawExp();doc.pages.length?dirty():0}
+function setExp(v){doc.exp=v||'';drawExp();drawClr();doc.pages.length?dirty():0}
 /* אירוע ליומן: ההתראה מגיעה מהטלפון גם כשסורקון סגור */
 async function toCal(d){const e=d.exp.replace(/-/g,''),nx=ymd(+new Date(d.exp+'T12:00')+864e5).replace(/-/g,''),t=s=>s.replace(/([\\,;])/g,'\\$1').replace(/\n/g,' '),
   f=new File([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//sorkon//HE','BEGIN:VEVENT',`UID:${d.id}-${e}@sorkon`,`DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}`,`DTSTART;VALUE=DATE:${e}`,`DTEND;VALUE=DATE:${nx}`,`SUMMARY:${t('נגמר התוקף: '+nameOf(d))}`,'DESCRIPTION:המסמך שמור בסורקון','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:נגמר התוקף',`TRIGGER:-P${expLead()}DT0H`,'END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:נגמר התוקף','TRIGGER:-P1DT0H','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')],`תוקף ${exD(d.exp)}.ics`,{type:'text/calendar'});
@@ -2084,7 +2094,7 @@ async function setDlg(){
 }
 $('bSet').onclick=setDlg;
 /* גרסה חדשה: הטעינה מיידית מהמכשיר, והעדכון יורד ברקע */
-const VER='5';let verT=Date.now();
+const VER='6';let verT=Date.now();
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||Date.now()-verT<6e4||!navigator.serviceWorker?.controller)return;verT=Date.now();
   try{const r=await fetch('./?chk='+verT,{cache:'no-store'}),m=r.ok&&(await r.text()).match(/const VER='(\d+)'/);if(m&&m[1]!==VER){newV=true;if(canSwap())location.reload();else $('bUpd').hidden=false}}catch(e){}});
 let newV=false;const canSwap=()=>!doc.pages.length&&!$('dlg').open&&mode==='live'&&!(doc.num||doc.sup||doc.note||doc.name);
