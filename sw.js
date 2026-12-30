@@ -3,7 +3,7 @@ const C='sorkon-1',F=['./','manifest.json','icon-192.png','icon-512.png','icon-1
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(f=>fetch(f,{cache:'no-cache'}).then(r=>r.ok&&c.put(f,r))))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('sorkon-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
-  const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.searchParams.has('chk'))return;
   const page=e.request.mode==='navigate',key=page?new URL('./',self.registration.scope).href:u.origin+u.pathname;
   e.respondWith((async()=>{
     const c=await caches.open(C),hit=await c.match(key),old=hit&&page?hit.clone():null;

@@ -202,7 +202,7 @@ img.res{cursor:zoom-in}.view.zoom{display:block;overflow:auto}.view.zoom img.res
 @media(max-width:860px){.menu{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:repeat(2,1fr)}.btn.sum,.btn.xl,.search #bDelAll{padding-inline:9px;font-size:15px}.stbar{padding:10px 10px 0;gap:5px}.stbar button{padding:2px 9px;font-size:14px}.sigc{height:230px}}
 @media(max-height:800px) and (min-width:861px){.pages{flex-basis:66px;min-height:66px}.panel{gap:8px}}
 .kb{display:flex;align-items:center;gap:13px;background:#FFF3D1;border-radius:12px;padding:9px 13px;font-size:16.5px;line-height:1.3}.kbp{direction:ltr;display:grid;grid-template-columns:18px 18px 46px 30px;gap:4px;align-items:end;background:#C9CEDA;border-radius:9px;padding:9px 7px 6px;flex:none}.kbp i{height:21px;background:#fff;border-radius:4px}.kbp u{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;text-decoration:none;animation:ring 1.4s infinite}.kbp svg.i{width:23px;height:23px}
-.topd{margin-top:8px}.vp{display:flex;flex-wrap:wrap;gap:6px}.vp:empty{display:none}.vp span{background:#DDF3E4;border-radius:8px;padding:3px 10px;font-weight:600}.h-row2{display:flex;justify-content:space-between}.db details{background:var(--sky);border-radius:11px;padding:8px 13px}.db summary{font-weight:700;cursor:pointer}
+.stps{display:flex;flex-direction:column;gap:6px}.stpr{display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 12px;border:2px solid var(--line);border-radius:12px;background:#fff}.stpr>b{flex:0 0 96px;font-size:15px;line-height:1.15}.stpr>span{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}.stpr .inp{flex:1;min-width:0;border:0;min-height:38px;padding:2px 4px;background:none;font-weight:600;box-shadow:none}.stpr.now{border-color:#F0525D;background:#FFF1F2;box-shadow:0 0 0 2px #F0525D55}.stpr.now>b::before{content:'● ';color:#F0525D}.topd{margin-top:8px}.vp{display:flex;flex-wrap:wrap;gap:6px}.vp:empty{display:none}.vp span{background:#DDF3E4;border-radius:8px;padding:3px 10px;font-weight:600}.h-row2{display:flex;justify-content:space-between}.db details{background:var(--sky);border-radius:11px;padding:8px 13px}.db summary{font-weight:700;cursor:pointer}
 .barv{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3}.barv video{width:100%;height:100%;object-fit:cover;display:block}.barv i{position:absolute;inset:27% 7%;border:4px solid var(--sun);border-radius:14px}.barv i::after{content:"";position:absolute;inset-inline:4%;top:50%;height:3px;background:#F0525D;animation:bl 1.7s ease-in-out infinite alternate}@keyframes bl{from{top:12%}to{top:86%}}#bT{font-weight:700;text-align:center;margin:9px 0}.numc{border:2px solid var(--indigo);border-radius:9px;padding:4px 13px;font-weight:700;margin-top:9px}
 @media(max-width:860px){.qa button{padding:1px 8px 1px 6px;font-size:14px}}
 .hbtns .upd{background:var(--sun);color:var(--ink)}
@@ -1341,14 +1341,14 @@ const DIG={'אפס':0,'אחת':1,'אחד':1,'שתיים':2,'שניים':2,'שת�
 const wre=h=>new RegExp('(^|[\\s,.])'+h.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+')+'(?=$|[\\s,.])','gi');
 const myWords=t=>[...(S.words||[])].sort((a,b)=>b.h.length-a.h.length).reduce((s,w)=>s.replace(wre(w.h),(m,p)=>p+w.w),t);
 /* "עבור שדה": מעבר לשדה הבא באותה הקלטה */
-const NXT=/[\s,.]*(?:^|[\s,.])(?:(?:ו?ת?[עא]בור|ו?לעבור|ו?תעבור|עובר)\s+(?:לה?|ה)?[שס]ד(?:ה|י|א)(?:\s+הבאה?)?|ה?שדה\s+הבא)(?=$|[\s,.])/g,BARE=/(?:^|[\s,.]+)ו?ת?עבור[\s,.]*$/;
-const cutNext=t=>t.split(NXT).map((g,i)=>i?g.replace(/^[\s,.]+/,''):g);
+const NXT=/[\s,.]*(?:^|[\s,.])(?:(?:ו?ת?[עא]בור|ו?[למ]עבור|מעבר|עובר|תעברי?)\s+(?:את\s+|אל\s+|ל\s+)?(?:לה?|ה)?[שס]ד(?:ה|י|א)(?:\s+הבאה?)?|ה?שדה\s+הבא)(?=$|[\s,.])/g,BARE=/(?:^|[\s,.]+)ו?ת?עבור[\s,.]*$/;
+const cutNext=t=>String(t).replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\u0591-\u05c7]/g,'').split(NXT).map((g,i)=>i?g.replace(/^[\s,.]+/,''):g);
 function parseVoice(t){
-  const G=cutNext(t);if(G.length>1){const KW=/(?:^|\s)ו?(?:(?:שם\s+)?(ה?ספק)|(ה?מספר|מס['׳]?|תעודה\s+מספר)|(הערות|ה?הערה))(?=[\s:,]|$)/g,N=['ספק','מספר','הערה'];let i=0,exp='';const L=[];
-    G.forEach(g=>{g=g.trim().replace(/[.,]+$/,'');const c=g&&CATS.find(x=>plain(x[1])===plain(g));if(c){L.push('סוג '+c[1]);return}
-      const k=[...g.matchAll(KW)].pop();if(k){L.push(g);i=k[1]?1:k[2]?2:3;return}
+  const G=cutNext(t);if(G.length>1){const KW=/(?:^|\s)ו?(?:(?:שם\s+)?(ה?ספק)|(ה?מספר|מס['׳]?|תעודה\s+מספר)|(הערות|ה?הערה))(?=[\s:,]|$)/g,N=['ספק','מספר','הערה'];let i=0,at=0,exp='';const L=[];
+    G.forEach(g=>{at=i;g=g.trim().replace(/[.,]+$/,'');const c=g&&CATS.find(x=>plain(x[1])===plain(g));if(c){L.push('סוג '+c[1]);return}
+      const k=[...g.matchAll(KW)].pop();if(k){L.push(g);i=k[1]?1:k[2]?2:3;at=i-1;return}
       if(i===3&&g){const e=sayDate(g,doc.created);if(e)exp=e;else L.push('הערה '+g)}else if(g)L.push(N[i]+' '+g);i=Math.min(3,i+1)});
-    const o=L.length?parseVoice(L.join(' ')):{sup:'',num:'',note:'',cat:''};if(exp)o.exp=exp;return o}
+    const o=L.length?parseVoice(L.join(' ')):{sup:'',num:'',note:'',cat:''};if(exp)o.exp=exp;o.at=at;return o}
   t=t.replace(BARE,'');
   t=myWords(' '+t.replace(/\s+/g,' ')+' ');const o={sup:'',num:'',note:'',cat:''};
   const K=/(?:^|\s)(?:ו)?(?:(שם\s+ה?ספק|ה?ספק)|((?:ה?מספר|מס['׳]?)(?:\s+(?:ה?תעודה|ה?תעודת\s+משלוח|תעודת\s+ה?משלוח|ה?חשבונית|ה?הזמנה|ה?משלוח))?|תעודה\s+מספר)|(הערות|ה?הערה)|(סוג(?:\s+ה?מסמך)?|תיקייה))(?=\s|$)[\s:,]*/g;
@@ -1357,7 +1357,7 @@ function parseVoice(t){
   const num=s=>{let r='';for(const w of s.split(/[\s,]+/)){if(!w)continue;const v=w.replace(/^ו(?=[א-ת]{3})/,'');if(w in DIG)r+=DIG[w];else if(v in DIG)r+=DIG[v];else if(/^[\d\-.]+$/.test(w))r+=w.replace(/\D/g,'');else if(/^[A-Za-z0-9\-\/.]+$/.test(w))r+=w;else if(r)break}return r.replace(/\.$/,'').toUpperCase()};
   c.forEach((x,i)=>{const v=t.slice(x.e,c[i+1]?c[i+1].s:t.length).replace(/^[\s,.:]+|[\s,.]+$/g,'');if(!v)return;
     if(x.k==='num'){const n=num(v);if(n)o.num=n}else if(x.k==='cat')o.cat=cat(v);else if(x.k==='sup'){const k=v.match(/^(.*?)\s+(\d{3,12})$/);o.sup=(k?k[1]:v);if(k&&!o.num)o.num=k[2];o.sup=nearSup(o.sup)||o.sup}else o.note=(o.note?o.note+' ':'')+v});
-  if(!c.length&&head)o.note=head;if(!o.cat)o.cat=cat(c.length?head:'');return o}
+  if(!c.length&&head){const k=CATS.find(x=>plain(x[1])===plain(head));if(k)o.cat=k[0];else o.sup=nearSup(head)||head.replace(/[.,]+$/,'')}if(!o.cat&&c.length)o.cat=cat(head);const z=c.filter(x=>x.k!=='cat').pop();o.at=z?['sup','num','note'].indexOf(z.k):0;return o}
 let rec=null;
 /* מאזין ומחזיר טקסט. בטלפון המנוע עוצר אחרי כל משפט, ולכן מפעילים אותו שוב עד שלוחצים עצור */
 function listen(on,done){
@@ -1369,17 +1369,18 @@ function listen(on,done){
   rec={stop(){stop=true;try{r.stop()}catch(e){}}};r.start()}
 const recStop=()=>{rec?.stop();rec=null};
 const srErr=e=>e==='not-allowed'||e==='service-not-allowed'?(isTouch?'ההקלטה חסומה כאן. לחץ בתוך התיבה, ואז על המיקרופון שבמקלדת, ודבר.':'צריך לאשר את המיקרופון. לחץ על הסמל ליד שורת הכתובת ובחר "אפשר".'):e==='network'?'ההקלטה צריכה אינטרנט. בדוק את החיבור ונסה שוב.':e==='audio-capture'?'לא נמצא מיקרופון. חבר מיקרופון ונסה שוב.':'';
-function voiceDlg(txt=''){
+const vFlds=()=>[['sup'],['num'],['note'],...(isPers(doc.cat)?[['exp','בתוקף עד']]:[])],vNow=(box,at)=>box?.querySelectorAll('.stpr').forEach(r=>r.classList.toggle('now',+r.dataset.i===at));
+function voiceDlg(txt=''){const VF=vFlds();
   const D=openDlg('הקלטה קולית',`<button class="micb" id="vB">${ic('mic')}<span>לחץ ודבר</span></button>
    <p class="vh">אמור למשל: <b>"אלקטרה, עבור שדה, 48213, עבור שדה, חסר ארגז"</b></p>
-   <div><div class="lrow"><label class="lbl" for="vX">מה שנשמע</label><button class="link" id="vCl">נקה</button></div><textarea class="inp" id="vX" rows="2" placeholder="הטקסט יופיע כאן. אפשר גם להקליד">${esc(txt)}</textarea></div>
-   <div class="flds"><input class="inp" id="v1" placeholder="ספק" aria-label="ספק"><input class="inp" id="v2" placeholder="מספר תעודה" aria-label="מספר תעודה"><input class="inp" id="v3" placeholder="הערה" aria-label="הערה" style="grid-column:1/-1"></div><p class="vh" id="vE"></p>
+   <div class="stps" id="vS1">${VF.map((f,i)=>`<label class="stpr" data-i="${i}"><b>${i<3?[$('fSup').placeholder,$('fNum').placeholder,'הערה'][i]:f[1]}</b>${i<3?`<input class="inp" id="v${i+1}" autocomplete="off">`:'<span id="vE"></span>'}</label>`).join('')}</div>
+   <details id="vDt"><summary>מה שנשמע</summary><div><div class="lrow"><span></span><button class="link" id="vCl">נקה</button></div><textarea aria-label="מה שנשמע" class="inp" id="vX" rows="2" placeholder="הטקסט יופיע כאן. אפשר גם להקליד">${esc(txt)}</textarea></div></details>
    <p class="err" id="vEr" hidden></p><div class="df"><button class="btn wa" id="vF">מלא במסמך</button><button class="btn alt" id="vW">המילים שלי</button></div>`,'var(--coral)');
-  let o=parseVoice(txt),heard=o.sup;const show=()=>{o=parseVoice($('vX').value);heard=o.sup;$('v1').value=o.sup;$('v2').value=o.num;$('v3').value=o.note;$('vE').textContent=o.exp?'בתוקף עד '+exD(o.exp):''};if(txt)show();$('vX').oninput=show;$('vCl').onclick=()=>{recStop();$('vX').value='';show()};
+  let o=parseVoice(txt),heard=o.sup;const show=()=>{o=parseVoice($('vX').value);heard=o.sup;$('v1').value=o.sup;$('v2').value=o.num;$('v3').value=o.note;if($('vE'))$('vE').textContent=o.exp?exD(o.exp):'';vNow($('vS1'),Math.min(o.at||0,VF.length-1))};show();if(txt)show();$('vX').oninput=show;$('vCl').onclick=()=>{recStop();$('vX').value='';show()};
   const err=t=>{const e=$('vEr');if(e){e.textContent=t;e.hidden=!t}},st=on=>{const b=$('vB');if(!b)return;b.classList.toggle('on',on);b.querySelector('span').textContent=on?'מקשיב. לחץ לסיום':'לחץ ודבר'};
   dlgDone=()=>{recStop();if(isIOS&&!stream&&!$('scan').hidden&&mode==='live')startCam()};
-  $('vB').onclick=()=>{if(rec){recStop();st(false);return}err('');if(!SR){err(isTouch?srErr('not-allowed'):'הדפדפן הזה לא תומך בהקלטה. פתח את סורקון ב־Chrome או ב־Edge.');$('vX').focus();return}
-    const old=$('vX').value.trim();let heardAny=false;if(isIOS){stopCam();setTimeout(()=>{if(!heardAny&&rec&&$('vB')){S.srBad=true;saveS();recStop();dictDlg(old)}},9000)}st(true);try{listen(t=>{heardAny=true;if($('vX')){$('vX').value=(old+' '+t).trim();show()}},e=>{st(false);const m=srErr(e);if(m&&isIOS&&$('vB')){S.srBad=true;saveS();return dictDlg(old)}if(m){err(m);if(isTouch)$('vX')?.focus()}})}catch(e){console.warn(e);st(false);recStop();err('ההקלטה לא נפתחה. נסה שוב.')}};
+  $('vB').onclick=()=>{if(rec){recStop();st(false);return}err('');if(!SR){err(isTouch?srErr('not-allowed'):'הדפדפן הזה לא תומך בהקלטה. פתח את סורקון ב־Chrome או ב־Edge.');$('vDt').open=true;$('vX').focus();return}
+    const old=$('vX').value.trim();let heardAny=false;if(isIOS){stopCam();setTimeout(()=>{if(!heardAny&&rec&&$('vB')){S.srBad=true;saveS();recStop();dictDlg(old)}},9000)}st(true);try{listen(t=>{heardAny=true;if($('vX')){$('vX').value=(old+' '+t).trim();show()}},e=>{st(false);const m=srErr(e);if(m&&isIOS&&$('vB')){S.srBad=true;saveS();return dictDlg(old)}if(m){err(m);if(isTouch&&$('vX')){$('vDt').open=true;$('vX').focus()}}})}catch(e){console.warn(e);st(false);recStop();err('ההקלטה לא נפתחה. נסה שוב.')}};
   $('vW').onclick=()=>{const t=$('vX').value;recStop();wordsDlg(()=>voiceDlg(t))};
   $('vF').onclick=()=>{const v={sup:$('v1').value.trim(),num:$('v2').value.trim(),note:$('v3').value.trim()};if(!v.sup&&!v.num&&!v.note&&!o.cat&&!o.exp)return err('אין עדיין מה למלא.');recStop();
     if(heard&&v.sup&&plain(heard)!==plain(v.sup)&&heard.length<40&&!supKnown().includes(heard)){S.words=[{h:heard,w:v.sup},...(S.words||[]).filter(w=>w.h!==heard)].slice(0,300);saveS()}
@@ -1389,13 +1390,13 @@ const homeApp=()=>navigator.standalone===true||matchMedia('(display-mode: standa
 $('bVoice').onclick=()=>{micEnd();byKeys()?dictDlg():voiceDlg()};
 function dictDlg(txt=''){
   const D=openDlg('מילוי בקול',`<div class="kb"><div class="kbp" aria-hidden="true"><i></i><i></i><i class="sp"></i><u>${ic('mic')}</u></div><p>לחץ על <b>המיקרופון שבמקלדת</b>, למטה, ודבר. בין שדה לשדה אמור <b>"עבור שדה"</b>.</p></div>
-   <textarea class="inp" id="vX" rows="3" lang="he" autocapitalize="off" autocomplete="off" placeholder="אלקטרה עבור שדה 48213 עבור שדה חסר ארגז">${esc(txt)}</textarea>
-   <div class="vp" id="vP" aria-live="polite"></div><p class="err" id="vEr" hidden></p>
+   <textarea class="inp" id="vX" rows="2" lang="he" autocapitalize="off" autocomplete="off" placeholder="אלקטרה עבור שדה 48213 עבור שדה חסר ארגז">${esc(txt)}</textarea>
+   <div class="stps" id="vP" aria-live="polite"></div><p class="err" id="vEr" hidden></p>
    <div class="df"><button class="btn wa" id="vF">מלא במסמך</button><button class="btn alt" id="vCl">נקה</button></div>
    <div class="h-row2"><button class="link" id="vW">המילים שלי</button>${SR&&!homeApp()?'<button class="link" id="vS">הקלטה רגילה</button>':''}</div>
    <details><summary>אין מיקרופון במקלדת?</summary><p>באייפון: הגדרות, כללי, מקלדת, והפעל "הכתבה". ודא שמקלדת בעברית פתוחה כשאתה מדבר עברית.</p></details>`,'var(--coral)');
-  D.classList.add('topd');const X=$('vX'),out=()=>{const o=parseVoice(X.value);$('vP').innerHTML=[['ספק',o.sup],['מספר',o.num],['הערה',o.note],['סוג',o.cat&&catOf(o.cat)[1]],['בתוקף עד',o.exp&&exD(o.exp)]].filter(x=>x[1]).map(x=>`<span>${x[0]}: <b>${esc(x[1])}</b></span>`).join('');return o};
-  X.oninput=()=>{$('vEr').hidden=true;out()};out();X.focus();X.setSelectionRange(X.value.length,X.value.length);
+  D.classList.add('topd');const X=$('vX'),out=()=>{const o=parseVoice(X.value);const F=vFlds(),v=[o.sup,o.num,o.note,o.exp&&exD(o.exp)];$('vP').innerHTML=F.map((f,i)=>`<div class="stpr" data-i="${i}"><b>${[$('fSup').placeholder,$('fNum').placeholder,'הערה',f[1]][i]}</b><span>${esc(v[i]||'')}</span></div>`).join('')+(o.cat?`<div class="stpr"><b>סוג</b><span>${catOf(o.cat)[1]}</span></div>`:'');vNow($('vP'),Math.min(o.at||0,F.length-1));return o};
+  X.oninput=()=>{$('vEr').hidden=true;out()};let pv='';const pt=setInterval(()=>{if(!X.isConnected||!D.open)return clearInterval(pt);if(X.value!==pv){pv=X.value;out()}},400);out();X.focus();X.setSelectionRange(X.value.length,X.value.length);
   $('vCl').onclick=()=>{X.value='';out();X.focus()};$('vW').onclick=()=>{const t=X.value;wordsDlg(()=>dictDlg(t))};if($('vS'))$('vS').onclick=()=>{S.srBad=false;saveS();voiceDlg()};
   $('vF').onclick=()=>{const o=out();if(!o.sup&&!o.num&&!o.note&&!o.cat&&!o.exp){$('vEr').textContent='עוד לא נכתב כאן כלום. לחץ בתיבה, ואז על המיקרופון שבמקלדת.';$('vEr').hidden=false;return X.focus()}voiceFill(o);D.close()}}
 function voiceFill(o){keepAuto(()=>{for(const k of['sup','num','note'])if(o[k])doc[k]=o[k];if(o.cat)doc.cat=S.cat=o.cat});if(o.exp)doc.exp=o.exp;saveS();drawCats();for(const i in FL)$(i).classList.remove('auto');drawFields();rdSay('');doc.pages.length?dirty():drawSave();toast('הפרטים מולאו')}
@@ -1464,11 +1465,13 @@ function micKeys(id,moved){const e=id==='fExp'?$('fExpT'):$(id);if(id==='fExp'){
   const inp=ev=>{if(!ev.isTrusted)return;clearTimeout(keyT);keyT=setTimeout(tidy,1500)},out=()=>{e.removeEventListener('input',inp);const ok=tidy();if(id==='fExp'){if(!ok&&e.value.trim())toast('לא הבנתי את התאריך. אמור למשל: 30 ביוני 2027',true);e.hidden=true}};
   e.addEventListener('input',inp);e.addEventListener('blur',out,{once:true})}
 /* "עבור שדה" גם בהכתבה מהמקלדת, בכל שדה */
-let hopT=0;$('panel').addEventListener('input',ev=>{const e=ev.target,id=e.id==='fExpT'?'fExp':e.id;if(!ev.isTrusted||!(id in MF)||mic)return;clearTimeout(hopT);if(e.type==='date'||cutNext(e.value).length<2)return;
-  hopT=setTimeout(()=>{const G=cutNext(e.value);if(G.length<2)return;clearTimeout(keyT);let f=id;
+let hopT=0;const hopChk=e=>{const id=e.id==='fExpT'?'fExp':e.id;if(!(id in MF)||mic)return;clearTimeout(hopT);hopT=0;if(e.type==='date'||cutNext(e.value).length<2)return;
+  hopT=setTimeout(()=>{hopT=0;const G=cutNext(e.value);if(G.length<2)return;clearTimeout(keyT);let f=id;
     for(let i=0;i<G.length;i++){const g=G[i].trim();if(f==='fExp'){if(g&&i<G.length-1)sayExp(g)}else if(i===0||g)putField(f,g?fieldSay(f,g):'');if(i<G.length-1){const n=nextF(f);if(!n){f='';break}f=n}}
     if(!f){if(id==='fExp')e.value='';e.blur();return toast('זה היה השדה האחרון')}
-    const rest=G[G.length-1].trim();micKeys(f,true);const x=f==='fExp'?$('fExpT'):$(f);if(rest){if(f==='fExp'){x.value=rest;keyT=setTimeout(()=>{if(sayExp(rest,true)){x.value='';x.hidden=true}},1500)}else x.setSelectionRange?.(x.value.length,x.value.length)}},600)});
+    const rest=G[G.length-1].trim();micKeys(f,true);const x=f==='fExp'?$('fExpT'):$(f);if(rest){if(f==='fExp'){x.value=rest;keyT=setTimeout(()=>{if(sayExp(rest,true)){x.value='';x.hidden=true}},1500)}else x.setSelectionRange?.(x.value.length,x.value.length)}},600)};
+$('panel').addEventListener('input',ev=>hopChk(ev.target));
+let hopE=null,hopV='';setInterval(()=>{const e=document.activeElement;if(!e||mic||!e.closest?.('#panel')||e.tagName!=='INPUT'){hopE=null;return}if(e!==hopE||e.value!==hopV){hopE=e;hopV=e.value;if(e.type!=='date'&&cutNext(e.value).length>1&&!hopT)hopChk(e)}},400);
 $('panel').addEventListener('click',ev=>{const b=ev.target.closest('[data-mic]');if(!b)return;const id=b.dataset.mic;
   if(byKeys())return micKeys(id);if(!SR)return toast(isTouch?'לחץ בתוך השדה, ואז על המיקרופון שבמקלדת, ודבר':'הדפדפן הזה לא תומך בהקלטה. פתח את סורקון ב־Chrome או ב־Edge.',true);
   if(mic){const same=mic.id===id;if(!same)micNext=id;micEnd();return}if(rec){micNext=id;return recStop()}micStart(id)});
@@ -2053,6 +2056,7 @@ async function setDlg(){
   <div class="set"><div><b>קריאה אוטומטית מהמסמך</b><small>מספר התעודה והספק מתמלאים לבד</small></div><button class="sw" role="switch" id="sAr" aria-label="קריאה אוטומטית" aria-checked="${S.autoRead}"></button></div>
   <div class="set"><div><b>תזכורת לפני שהתוקף נגמר</b><small>אחריות, ביטוח, טסט ועוד</small></div><select class="inp" id="sEx" aria-label="כמה זמן לפני" style="width:auto">${[[7,'שבוע לפני'],[14,'שבועיים לפני'],[30,'חודש לפני'],[60,'חודשיים לפני']].map(x=>`<option value="${x[0]}"${expLead()===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></div>
   <div class="set"><div><b>המילים שלי להקלטה</b><small>${(S.words||[]).length?(S.words.length===1?'מילה אחת':S.words.length+' מילים'):'לימוד שמות ומילים'}</small></div><button class="btn alt" id="sW">פתח</button></div>
+  <div class="set"><div><b>גרסה ${VER}</b><small>מתעדכן לבד כשיש אינטרנט</small></div></div>
   <div class="set"><div><b>קבוצות שליחה</b><small>${groups().length?(groups().length===1?'קבוצה אחת':groups().length+' קבוצות'):'שליחה לכמה אנשים בלחיצה'}</small></div><button class="btn alt" id="sG">פתח</button></div>
   <div class="set"><div><b>שליחת מייל בלחיצה אחת</b><small>${S.url?'פועלת':'לא הוגדרה'}</small></div><button class="btn alt" id="sM">${S.url?'שנה':'הגדר'}</button></div>
   <div class="set"><div><b>סורק</b><small>${S.model?esc(S.model):'עוד לא הוגדר'}</small></div><button class="btn alt" id="sSc">הגדר</button></div>
@@ -2080,6 +2084,9 @@ async function setDlg(){
 }
 $('bSet').onclick=setDlg;
 /* גרסה חדשה: הטעינה מיידית מהמכשיר, והעדכון יורד ברקע */
+const VER='5';let verT=Date.now();
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||Date.now()-verT<6e4||!navigator.serviceWorker?.controller)return;verT=Date.now();
+  try{const r=await fetch('./?chk='+verT,{cache:'no-store'}),m=r.ok&&(await r.text()).match(/const VER='(\d+)'/);if(m&&m[1]!==VER){newV=true;if(canSwap())location.reload();else $('bUpd').hidden=false}}catch(e){}});
 let newV=false;const canSwap=()=>!doc.pages.length&&!$('dlg').open&&mode==='live'&&!(doc.num||doc.sup||doc.note||doc.name);
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data!=='new-version')return;newV=true;if(performance.now()<20000&&canSwap())location.reload();else $('bUpd').hidden=false});
 $('bUpd').onclick=async()=>{await putDraft();location.reload()};
