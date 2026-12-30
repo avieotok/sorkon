@@ -60,6 +60,8 @@ main{flex:1;min-height:0;min-width:0;display:flex}main>section{min-width:0}
 .dup{margin:0;background:#FFF3D1;border-radius:8px;padding:5px 10px;font-weight:700;font-size:15px}
 .btn.xl{background:var(--wa);margin-inline-start:auto;white-space:nowrap;padding:7px 14px;min-height:42px}.btn.xl:hover:enabled{background:#0B5E2C}.btn.xl~#bDelAll{margin-inline-start:0}
 .cats{display:flex;flex-wrap:wrap;gap:6px}
+.grps{display:flex;gap:6px;flex:1 0 100%}.grps button{flex:1;justify-content:center;min-height:44px;font:600 18px var(--head)}.grps svg.i{width:26px;height:26px}
+.cats[hidden]{display:none}#subF{padding:12px 14px 0}#subF button{min-height:38px;padding:4px 10px}#subF button::before{display:none}#subF svg.i{width:23px;height:23px}#subF span{opacity:.85;font-weight:500}
 .cats button{border-radius:8px;padding:5px 10px;font-weight:600;font-size:15px;background:#fff;border:2px solid var(--line);display:flex;align-items:center;gap:6px}
 .cats button::before{content:"";width:11px;height:11px;border-radius:3px;background:var(--c)}
 .cats button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--t,#fff)}
@@ -371,7 +373,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
     <button class="btn xl" id="bXl"><svg class="i"><use href="#sheet"/></svg>דוח Excel</button>
     <button class="link red" id="bDelAll" hidden><svg class="i"><use href="#trash"/></svg><span></span></button></div>
   <div class="folders" id="folders" role="tablist"></div>
-  <div class="shw"><div class="stbar" id="stbar" role="group" aria-label="סינון לפי סטטוס" hidden></div><div class="shelf" id="shelf"></div></div>
+  <div class="shw"><div class="cats" id="subF" role="group" aria-label="סוג מסמך" hidden></div><div class="stbar" id="stbar" role="group" aria-label="סינון לפי סטטוס" hidden></div><div class="shelf" id="shelf"></div></div>
 </section>
 </main>
 <dialog id="dlg"></dialog>
@@ -402,6 +404,9 @@ details summary{cursor:pointer;font-weight:700;color:var(--indigo);padding:4px 0
 <symbol id="scanner" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#CFE3FF" d="M3 11.500L18.300 3.200l2 3.600-11 5.700z"/><rect fill="#fff" x="2" y="11.500" width="20" height="8.500" rx="2.200"/><path stroke="#22A55B" stroke-width="2" d="M5.500 15.700h8"/><circle fill="#F0525D" cx="18" cy="15.700" r="1.400" stroke="none"/></g></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="share" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#fff" d="M4 10.500h16V21H4z"/><path fill="#3D8BF2" d="M10 15.500V8.300H6.700L12 2.500l5.300 5.800H14v7.200z"/></g></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#fff" d="M8.500 7V4.500A1.500 1.500 0 0 1 10 3h4a1.500 1.500 0 0 1 1.500 1.500V7"/><path fill="#D9924A" d="M2.500 7h19v13h-19z"/><path fill="#F0B878" d="M2.500 7h19v6.500h-19z"/><path fill="#FFC22E" d="M10 11.500h4v4h-4z"/></g></symbol>
+<symbol id="c6" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#fff" d="M8 6.500V6a4 4 0 0 1 8 0v.5"/><path fill="#FF9A5A" d="M4 7.500h16l1.200 14H2.800z"/><path fill="#fff" d="M8 11h8v7.500H8z"/><path stroke="#3D8BF2" d="M10 13.500h4M10 16h2.500"/></g></symbol>
+<symbol id="c7" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#3FBF75" d="M12 2l8.500 3v6.500c0 5-3.500 8.500-8.500 10.500-5-2-8.500-5.500-8.500-10.500V5z"/><path stroke="#fff" stroke-width="2.400" d="M8 11.800l3 3 5.200-5.600"/></g></symbol>
 <symbol id="c0" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#fff" d="M1.500 5.500h12.300v11.300H1.500z"/><path fill="#FFC22E" d="M13.800 9h4.400l4.300 4v3.800h-8.700z"/><path fill="#CFE3FF" d="M16 11h1.700l2.200 2.100H16z" stroke-width="1"/><circle fill="#F0525D" cx="6.500" cy="17.500" r="2.500"/><circle fill="#F0525D" cx="17.500" cy="17.500" r="2.500"/></g></symbol>
 <symbol id="c1" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#fff" d="M5 2.500h14v19l-2.400-1.700-2.300 1.700-2.300-1.700-2.300 1.700-2.300-1.700L5 21.500z"/><path stroke="#3D8BF2" stroke-width="1.800" d="M8.300 7h7.400M8.300 10.500h4.200"/><circle fill="#FFC22E" cx="14.800" cy="14" r="2.500"/></g></symbol>
 <symbol id="c2" viewBox="0 0 24 24"><g stroke="#1D1B54" stroke-width="1.500"><path fill="#D9924A" d="M3 9.500h18V21H3z"/><path fill="#F0B878" d="M3 9.500L5.500 5h13L21 9.500z"/><path fill="#22A55B" d="M9.700 1.500h4.600V8h2.900L12 14 6.800 8h2.900z"/></g></symbol>
@@ -661,7 +666,11 @@ async function makePdf(pages,title){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ic=n=>`<svg class="i"><use href="#${n}"/></svg>`;
-const CATS=[['משלוח','תעודת משלוח','#E4572E'],['חשבונית','חשבונית','#1766D1'],['קבלה','קבלת סחורה','#0E6E66'],['הזמנה','הזמנת רכש','#8A3FC7'],['אישי','אישי','#C2307E'],['אחר','אחר','#54598A']];
+const CATS=[['משלוח','תעודת משלוח','#E4572E'],['חשבונית','חשבונית','#1766D1'],['קבלה','קבלת סחורה','#0E6E66'],['הזמנה','הזמנת רכש','#8A3FC7'],['אישי','אישי','#C2307E'],['אחר','אחר','#54598A'],['קנייה','חשבונית קנייה','#B4531A'],['אחריות','תעודת אחריות','#1E7F4F']];
+/* שני נושאים: עבודה ואישי. סוגים חדשים נוספים בסוף CATS, כי הסמל נקבע לפי המקום. "אישי" ו"אחר" הם ה"אחר" של כל נושא */
+const GRPS=[['g0','עבודה','#2F2B8F','bag',['משלוח','חשבונית','קבלה','הזמנה','אחר']],['g1','אישי','#C2307E','c4',['קנייה','אחריות','אישי']]];
+const grpOf=cat=>GRPS.find(g=>g[4].includes(cat))||GRPS[0],isPers=cat=>grpOf(cat)[0]==='g1',subN=id=>id==='אישי'?'אחר':catOf(id)[1],subIc=id=>id==='אישי'?ic('c5'):catIc(id);
+const inF=(d,f)=>f==='all'||(f[0]==='g'?grpOf(d.cat)[0]===f:d.cat===f),folN=f=>(GRPS.find(g=>g[0]===f)||[0,f==='אישי'?'אישי, אחר':catOf(f)[1]])[1];
 const catIc=id=>ic('c'+Math.max(0,CATS.findIndex(c=>c[0]===id)));
 const catOf=id=>CATS.find(c=>c[0]===id)||CATS[5];
 const FILTERS=[['color','צבע נקי'],['gray','אפור'],['bw','שחור לבן'],['orig','מקורי']];
@@ -942,8 +951,9 @@ function drawPages(){
   for(const b of ['bSave','bMail','bWa','bPrint','bPdf'])$(b).disabled=!n;
   $('bNew').hidden=!n;drawSave()}
 function drawSave(){const ok=saved&&doc.pages.length;$('bSave').classList.toggle('ok',!!ok);$('bSave').innerHTML=ic(ok?'check':'save')+`<span>${ok?'המסמך נשמר':'שמור מסמך'}</span>`;$('name').placeholder=autoName(doc)}
-function drawCats(){$('cats').innerHTML=CATS.map(c=>`<button data-c="${c[0]}" style="--c:${c[2]}" aria-pressed="${doc.cat===c[0]}">${catIc(c[0])}${c[1]}</button>`).join('')}
-$('cats').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;keepAuto(()=>doc.cat=S.cat=c);saveS();drawCats();doc.pages.length?dirty():drawSave()};
+function drawCats(){const g=grpOf(doc.cat);$('cats').innerHTML=`<div class="grps">${GRPS.map(x=>`<button data-g="${x[0]}" style="--c:${x[2]}" aria-pressed="${x===g}">${ic(x[3])}${x[1]}</button>`).join('')}</div>`+g[4].map(id=>{const c=catOf(id);return`<button data-c="${id}" style="--c:${c[2]}" aria-pressed="${doc.cat===id}">${subIc(id)}${subN(id)}</button>`}).join('')}
+$('cats').onclick=e=>{const gb=e.target.closest('[data-g]')?.dataset.g,g=GRPS.find(x=>x[0]===gb);if(g&&g===grpOf(doc.cat))return;
+  const c=g?(g[4].includes(S['last'+gb])?S['last'+gb]:g[4][0]):e.target.closest('[data-c]')?.dataset.c;if(!c)return;S['last'+grpOf(c)[0]]=c;keepAuto(()=>doc.cat=S.cat=c);saveS();drawCats();doc.pages.length?dirty():drawSave()};
 /* שם אוטומטי מתעדכן עם הפרטים, אלא אם כתבת שם משלך */
 function keepAuto(fn){const auto=!!doc.name&&doc.name===autoName(doc);fn();if(auto){doc.name=autoName(doc);$('name').value=doc.name}}
 const FL={fSup:'sup',fNum:'num',fNote:'note'};
@@ -1256,7 +1266,7 @@ async function ocr(c){
     const w=await late(ocrW,25000),b=await toBlob(c,'image/jpeg',.95);freeC(c);return(await late(w.recognize(b),25000)).data.text}
   catch(e){ocrStop();throw e}
   finally{clearTimeout(ocrT);ocrT=setTimeout(ocrStop,isTouch?15000:90000)}}
-const KEYN={'משלוח':/משלוח|תעוד/,'חשבונית':/חשבונית|חשבון/,'קבלה':/תעוד|קבלה|משלוח/,'הזמנה':/הזמנ/};
+const KEYN={'משלוח':/משלוח|תעוד/,'חשבונית':/חשבונית|חשבון/,'קבלה':/תעוד|קבלה|משלוח/,'הזמנה':/הזמנ/,'קנייה':/חשבונית|חשבון|קבלה/,'אחריות':/אחריות|תעוד|סידורי/};
 function numIn(text,cat){ // המספר שליד המילים "תעודת משלוח", "חשבונית", "מספר" וכדומה
   const L=text.split('\n').map(l=>l.replace(/[\u200e\u200f\u202a-\u202e]/g,'').trim()).filter(Boolean),own=KEYN[cat]||/תעוד|חשבונית|הזמנ/,any=/משלוח|תעוד|חשבונית|הזמנ|קבלה|מספר|מס['׳`.]|אסמכתא/;let best=null;
   L.forEach((l,i)=>{let sc=own.test(l)?6:any.test(l)?3:0;if(!sc)return;if(/טל|פקס|נייד|ח\.?\s?פ|ע\.?\s?מ\b|עוסק|לקוח|ת\.?ד/.test(l))sc-=3;
@@ -1314,7 +1324,7 @@ function parseVoice(t){
   t=myWords(' '+t.replace(/\s+/g,' ')+' ');const o={sup:'',num:'',note:'',cat:''};
   const K=/(?:^|\s)(?:ו)?(?:(שם\s+ה?ספק|ה?ספק)|((?:ה?מספר|מס['׳]?)(?:\s+(?:ה?תעודה|ה?תעודת\s+משלוח|תעודת\s+ה?משלוח|ה?חשבונית|ה?הזמנה|ה?משלוח))?|תעודה\s+מספר)|(הערות|ה?הערה)|(סוג(?:\s+ה?מסמך)?|תיקייה))(?=\s|$)[\s:,]*/g;
   const c=[];let m;while(m=K.exec(t)){c.push({k:m[1]?'sup':m[2]?'num':m[3]?'note':'cat',s:m.index,e:K.lastIndex});if(!m[0])K.lastIndex++}
-  const head=t.slice(0,c[0]?c[0].s:t.length).trim(),cat=s=>/תעודת\s+משלוח/.test(s)?'משלוח':/חשבונית/.test(s)?'חשבונית':/קבלת\s+סחורה/.test(s)?'קבלה':/הזמנ/.test(s)?'הזמנה':/אישי/.test(s)?'אישי':/אחר/.test(s)?'אחר':'';
+  const head=t.slice(0,c[0]?c[0].s:t.length).trim(),cat=s=>/אחריות/.test(s)?'אחריות':/חשבונית\s+קני/.test(s)?'קנייה':/תעודת\s+משלוח/.test(s)?'משלוח':/חשבונית/.test(s)?'חשבונית':/קבלת\s+סחורה/.test(s)?'קבלה':/הזמנ/.test(s)?'הזמנה':/אישי/.test(s)?'אישי':/אחר/.test(s)?'אחר':'';
   const num=s=>{let r='';for(const w of s.split(/[\s,]+/)){if(!w)continue;const v=w.replace(/^ו(?=[א-ת]{3})/,'');if(w in DIG)r+=DIG[w];else if(v in DIG)r+=DIG[v];else if(/^[\d\-.]+$/.test(w))r+=w.replace(/\D/g,'');else if(/^[A-Za-z0-9\-\/.]+$/.test(w))r+=w;else if(r)break}return r.replace(/\.$/,'').toUpperCase()};
   c.forEach((x,i)=>{const v=t.slice(x.e,c[i+1]?c[i+1].s:t.length).replace(/^[\s,.:]+|[\s,.]+$/g,'');if(!v)return;
     if(x.k==='num'){const n=num(v);if(n)o.num=n}else if(x.k==='cat')o.cat=cat(v);else if(x.k==='sup'){const k=v.match(/^(.*?)\s+(\d{3,12})$/);o.sup=(k?k[1]:v);if(k&&!o.num)o.num=k[2];o.sup=nearSup(o.sup)||o.sup}else o.note=(o.note?o.note+' ':'')+v});
@@ -1494,7 +1504,7 @@ function saveFail(d,e){const q=e?.name==='QuotaExceededError',D=openDlg('המס�
   $('fA').onclick=async()=>{$('fA').disabled=true;D.close();await saveDoc()};$('fP').onclick=()=>pdfOf(d)}
 async function saveDoc(){
   if(!doc.pages.length)return false;const d=doc;if(S.fileToo){await refined(d);if(rdNow?.d===d){$('busyT').textContent='קורא את מספר התעודה…';$('busy').hidden=false;try{await late(rdNow.p,15000)}catch(e){}$('busy').hidden=true;$('busyT').textContent='מעבד את הדף…'}}savingD=d;
-  try{d.name=nameOf(d);if(d===doc)$('name').value=d.name;d.updated=Date.now();learnFix(d);if(!d.status&&d.cat!=='אישי'&&!docs.some(x=>x.id===d.id))d.status='wait';d.thumb=await thumb(d.pages[0]);
+  try{d.name=nameOf(d);if(d===doc)$('name').value=d.name;d.updated=Date.now();learnFix(d);if(!d.status&&!isPers(d.cat)&&!docs.some(x=>x.id===d.id))d.status='wait';d.thumb=await thumb(d.pages[0]);
     let dir=null;try{if(S.fileToo)dir=await folderReady()}catch(e){}
     await dbPut(d)}
   catch(e){savingD=null;console.error(e);saveFail(d,e);return false}
@@ -1814,18 +1824,19 @@ function moveDlg(){
 /* --- המסמכים שלי --- */
 async function refresh(){docs=(await dbAll()).sort((a,b)=>(b.updated||b.created)-(a.updated||a.created));$('cnt').textContent=docs.length;$('bXl').disabled=$('bSum').disabled=!docs.length;drawFields();if(!$('archive').hidden)drawArch()}
 let delList=[];
-const hay=d=>[d.name,d.sup,d.num,d.note,catOf(d.cat)[1],dstr(d.created)].join(' ').toLowerCase();
+const hay=d=>[d.name,d.sup,d.num,d.note,catOf(d.cat)[1],grpOf(d.cat)[1],dstr(d.created)].join(' ').toLowerCase();
 function drawArch(){
-  const F=[['all','הכל','#2F2B8F'],...CATS.map(c=>[c[0],c[1],c[2]])],c=F.find(f=>f[0]===folder),q=$('q').value.trim().toLowerCase();$('bClearQ').hidden=!q;
-  $('folders').innerHTML=F.map(f=>{const n=f[0]==='all'?docs.length:docs.filter(d=>d.cat===f[0]).length;return`<button role="tab" data-f="${f[0]}" aria-selected="${f[0]===folder}" style="--c:${f[2]}">${f[0]==='all'?ic('folder'):catIc(f[0])}${f[1]}<span>${n}</span></button>`}).join('');
+  const F=[['all','הכל','#0E6E66','folder'],...GRPS],g=GRPS.find(x=>x[0]===folder||x[4].includes(folder)),top=g?g[0]:'all',c=F.find(f=>f[0]===top),q=$('q').value.trim().toLowerCase();$('bClearQ').hidden=!q;
+  $('folders').innerHTML=F.map(f=>{const n=docs.filter(d=>inF(d,f[0])).length;return`<button role="tab" data-f="${f[0]}" aria-selected="${f[0]===top}" style="--c:${f[2]}">${ic(f[3])}${f[1]}<span>${n}</span></button>`}).join('');
+  $('subF').hidden=!g;$('subF').innerHTML=g?[[g[0],'הכל',g[2],ic('folder')],...g[4].map(id=>[id,subN(id),catOf(id)[2],subIc(id)])].map(f=>`<button data-f="${f[0]}" style="--c:${f[2]}" aria-pressed="${f[0]===folder}">${f[3]}${f[1]}<span>${docs.filter(d=>inF(d,f[0])).length}</span></button>`).join(''):'';
   $('shelf').parentNode.style.setProperty('--c',c[2]);
-  const l0=docs.filter(d=>(folder==='all'||d.cat===folder)&&(!q||hay(d).includes(q))),l=l0.filter(d=>!stF||d.status===stF);drawSt(l0);
+  const l0=docs.filter(d=>inF(d,folder)&&(!q||hay(d).includes(q))),l=l0.filter(d=>!stF||d.status===stF);drawSt(l0);
   $('bDelAll').hidden=!l.length;$('bDelAll').querySelector('span').textContent=stF?'מחק את המוצגים':q?'מחק את התוצאות':folder==='all'?'מחק הכל':'מחק את התיקייה';delList=l;
-  $('shelf').innerHTML=l.length?l.map(d=>`<article class="doc" data-id="${d.id}" style="--c:${catOf(d.cat)[2]}"><button class="th" data-a="open" aria-label="פתח את ${esc(d.name)}"><img src="${urlOf(d.thumb)}" alt="">${d.pages.length>1?`<i>${d.pages.length} דפים</i>`:''}${d.sent?'<em>נשלח</em>':''}${folder==='all'?`<u>${catIc(d.cat)}</u>`:''}</button><h3>${esc(d.name).replace(/(\d)-(?=\d)/g,'$1\u2011')}</h3>${(d.sup||d.num)&&![d.sup,d.num].filter(Boolean).every(v=>d.name.includes(v.trim()))?`<p class="inf">${esc([d.sup,d.num].filter(Boolean).join(', '))}</p>`:''}${d.note?`<p class="nt">${esc(d.note)}</p>`:''}<small>${dstr(d.updated||d.created,true)}</small>${stPill(d)}
+  $('shelf').innerHTML=l.length?l.map(d=>`<article class="doc" data-id="${d.id}" style="--c:${catOf(d.cat)[2]}"><button class="th" data-a="open" aria-label="פתח את ${esc(d.name)}"><img src="${urlOf(d.thumb)}" alt="">${d.pages.length>1?`<i>${d.pages.length} דפים</i>`:''}${d.sent?'<em>נשלח</em>':''}${folder==='all'||folder[0]==='g'?`<u>${catIc(d.cat)}</u>`:''}</button><h3>${esc(d.name).replace(/(\d)-(?=\d)/g,'$1\u2011')}</h3>${(d.sup||d.num)&&![d.sup,d.num].filter(Boolean).every(v=>d.name.includes(v.trim()))?`<p class="inf">${esc([d.sup,d.num].filter(Boolean).join(', '))}</p>`:''}${d.note?`<p class="nt">${esc(d.note)}</p>`:''}<small>${dstr(d.updated||d.created,true)}</small>${stPill(d)}
    <div class="r"><button data-a="mail" title="שלח במייל" aria-label="שלח במייל">${ic('mail')}</button><button data-a="wa" title="שלח בוואטסאפ" aria-label="שלח בוואטסאפ">${ic('chat')}</button><button data-a="print" title="הדפס" aria-label="הדפס">${ic('print-i')}</button><button data-a="pdf" title="הורד PDF" aria-label="הורד PDF">${ic('down')}</button><button data-a="del" class="d" title="מחק" aria-label="מחק">${ic('trash')}</button></div></article>`).join('')
-   :`<div class="none">${folder==='all'||q?ic('folder'):catIc(folder)}<h2>${stF&&l0.length?'אין מסמכים בסטטוס הזה':q?'לא נמצא מסמך כזה':'אין כאן מסמכים עדיין'}</h2><p>${stF&&l0.length?'בחר "הכל" כדי לראות את כולם.':q?'נסה מילה אחרת או תאריך כמו 26.12':'צלם מסמך ולחץ "שמור מסמך", והוא יופיע כאן.'}</p>${q||stF?'':'<button class="btn" data-a="scan">'+ic('cam')+'צלם מסמך</button>'}</div>`}
+   :`<div class="none">${folder==='all'||q||folder[0]==='g'?ic('folder'):catIc(folder)}<h2>${stF&&l0.length?'אין מסמכים בסטטוס הזה':q?'לא נמצא מסמך כזה':'אין כאן מסמכים עדיין'}</h2><p>${stF&&l0.length?'בחר "הכל" כדי לראות את כולם.':q?'נסה מילה אחרת או תאריך כמו 26.12':'צלם מסמך ולחץ "שמור מסמך", והוא יופיע כאן.'}</p>${q||stF?'':'<button class="btn" data-a="scan">'+ic('cam')+'צלם מסמך</button>'}</div>`}
 $('bDelAll').onclick=()=>{
-  const l=delList.slice(),n=l.length;if(!n)return;const what=n===1?'מסמך אחד':n+' מסמכים',where=stF?`בסטטוס "${stOf(stF)[1]}"`:$('q').value.trim()?'שמופיעים בחיפוש':folder==='all'?'מכל התיקיות':`מהתיקייה "${catOf(folder)[1]}"`;
+  const l=delList.slice(),n=l.length;if(!n)return;const what=n===1?'מסמך אחד':n+' מסמכים',where=stF?`בסטטוס "${stOf(stF)[1]}"`:$('q').value.trim()?'שמופיעים בחיפוש':folder==='all'?'מכל התיקיות':`מהתיקייה "${folN(folder)}"`;
   const D=openDlg('מחיקת מסמכים',`<p>${n===1?'יימחק':'יימחקו'} <b>${what}</b> ${esc(where)}. אי אפשר לשחזר אחרי המחיקה.</p><p>קובצי PDF שכבר ירדו למחשב לא יימחקו.</p><div class="df"><button class="btn red" id="dY">מחק ${what}</button><button class="btn alt" id="dB">גבה קודם</button><button class="btn alt" id="dN">ביטול</button></div>`,'var(--coral)');
   let armed=0;$('dN').onclick=()=>D.close();$('dB').onclick=backup;$('dN').focus();
   $('dY').onclick=async()=>{if(!armed){armed=Date.now();$('dY').textContent='בטוח? לחץ שוב למחיקה';return}if(Date.now()-armed<500)return;$('dY').disabled=true;
@@ -1857,9 +1868,9 @@ $('bXl').onclick=()=>{
   const now=new Date(),day=n=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+n),R={day:['היום',day(0)],week:['השבוע',day(-now.getDay())],month:['החודש',new Date(now.getFullYear(),now.getMonth(),1)],all:['הכל',new Date(Math.min(...docs.map(d=>d.created)))]};let pick='month';
   const D=openDlg('דוח Excel',`<div class="seg" id="xR">${Object.entries(R).map(([k,v])=>`<button data-r="${k}">${v[0]}</button>`).join('')}</div>
    <div class="dates"><div><label class="lbl" for="xF">מתאריך</label><input class="inp" type="date" id="xF"></div><div><label class="lbl" for="xT">עד תאריך</label><input class="inp" type="date" id="xT"></div></div>
-   <div><label class="lbl" for="xC">תיקייה</label><select class="inp" id="xC"><option value="all">כל התיקיות</option>${CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>
+   <div><label class="lbl" for="xC">תיקייה</label><select class="inp" id="xC"><option value="all">כל התיקיות</option>${GRPS.map(g=>`<optgroup label="${g[1]}"><option value="${g[0]}">${g[1]}, הכל</option>${g[4].map(id=>`<option value="${id}">${subN(id)}</option>`).join('')}</optgroup>`).join('')}</select></div>
    <p class="sum" id="xS" role="status"></p><div class="df"><button class="btn xl" id="xD">${ic('down')}הורד Excel</button><button class="btn alt" id="xH">${ic('share')}שתף</button></div>`,'var(--wa)');
-  $('xC').value=folder;const list=()=>docs.filter(d=>{const y=ymd(d.created);return(!$('xF').value||y>=$('xF').value)&&(!$('xT').value||y<=$('xT').value)&&($('xC').value==='all'||d.cat===$('xC').value)}).sort((a,b)=>a.created-b.created);
+  $('xC').value=folder;const list=()=>docs.filter(d=>{const y=ymd(d.created);return(!$('xF').value||y>=$('xF').value)&&(!$('xT').value||y<=$('xT').value)&&inF(d,$('xC').value)}).sort((a,b)=>a.created-b.created);
   const upd=()=>{const l=list(),n=l.length,s=new Set(l.map(d=>(d.sup||'').trim()).filter(Boolean)).size;$('xS').textContent=n?`${n===1?'מסמך אחד':n+' מסמכים'}${s?`, ${s===1?'ספק אחד':s+' ספקים'}`:''}`:'אין מסמכים בתאריכים האלה';$('xD').disabled=$('xH').disabled=!n;D.querySelectorAll('#xR button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===pick))};
   const range=k=>{pick=k;$('xF').value=ymd(R[k][1]);$('xT').value=ymd(k==='all'?Math.max(now,...docs.map(d=>d.created)):now);upd()};range('month');
   $('xR').onclick=e=>{const k=e.target.closest('[data-r]')?.dataset.r;if(k)range(k)};$('xF').onchange=$('xT').onchange=()=>{pick='';upd()};$('xC').onchange=upd;
@@ -1869,7 +1880,7 @@ $('bXl').onclick=()=>{
     return new File([b],`דוח מסמכים ${dstr(new Date(($('xF').value||ymd(R.all[1]))+'T12:00'))} עד ${dstr(new Date(($('xT').value||ymd(now))+'T12:00'))}.xlsx`,{type:b.type})};
   const f0=canShare(new File(['x'],'a.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));$('xH').hidden=!f0;
   $('xD').onclick=()=>{const f=build();download(f,f.name);D.close();toast('הדוח ירד לתיקיית ההורדות')};$('xH').onclick=async()=>{if(await share(build()))D.close()}};
-$('folders').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f){folder=f;drawArch()}};
+$('folders').onclick=$('subF').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f){folder=f;drawArch()}};
 $('q').oninput=drawArch;$('bClearQ').onclick=()=>{$('q').value='';drawArch();$('q').focus()};
 $('shelf').onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='scan')return go('scan');
   let d=docs.find(x=>x.id===e.target.closest('[data-id]').dataset.id);if(!d)return;
